@@ -1,6 +1,6 @@
 # BizPlug Chambers of Commerce & Business Associations
 
-Version 0.69.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
+Version 0.70.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
 
 - Main function: Chamber information, membership enquiries and member businesses
 - MCP server URL: `https://mcp.bizplug.ai/plugin/chambers` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.69.0. Chamber information, membership enquiries and member businesses 
 
 ## Changes
 
+- **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
 - **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.
 - **0.67.0** (29 November 2026): Check before sending: a request is sent only after the customer has seen their details and said yes.
 - **0.66.0** (28 November 2026): A question sent from the card to the chat scrolls the chat to it, and the card says the answer is below it.
