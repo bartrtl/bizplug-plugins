@@ -5,6 +5,7 @@
 // quoted before anything is built.
 import type { Engine, Span } from "@/lib/industry-functions";
 import { CUSTOMER_LINKS, type CustomerLinkKey } from "@/lib/customer-links";
+import { CONVEX_PATH, CONVEX_SECRET_ENV, CONVEX_TABLE } from "@/lib/convex-table";
 import { SUPABASE_SQL, SUPABASE_TABLE } from "@/lib/supabase-table";
 
 export type AddonStatus = "included" | "setup" | "custom";
@@ -231,6 +232,19 @@ const SUPABASE: Addon = {
     "Open Project Settings: copy the Project URL (Data API) and the publishable key (API Keys). A secret key also works without the policy, but it can read and change your whole database.",
     `Paste them here; name another table if you made one with the same columns. Press Save: BizPlug checks the key and the table with Supabase first. ${DEST_END}`,
     `Press Add a test row and look for it in the Table editor, in ${SUPABASE_TABLE}.`,
+  ],
+  link: destLink,
+};
+const CONVEX: Addon = {
+  id: "convex", name: "Convex", group: "requests", status: "included",
+  what: "Every request added as a document in a table of your own Convex project.",
+  needs: [`A Convex project where you can add a file and deploy (the code is on the how-to page).`, `A secret of your own, set on the deployment as ${CONVEX_SECRET_ENV}.`],
+  value: "Each request lands in your own Convex database, live in every query your app already runs.",
+  steps: [
+    `Add the file convex/bizplug.ts and the route ${CONVEX_PATH} in convex/http.ts to your Convex project: copy both from the how-to page (link below). With a convex/schema.ts, add the table ${CONVEX_TABLE} there too.`,
+    `Set a secret of at least 16 characters on the deployment: npx convex env set ${CONVEX_SECRET_ENV} <your secret> (add --prod for production), then deploy with npx convex deploy.`,
+    `Paste the HTTP Actions URL (Settings, URL & Deploy Key, ending in .convex.site) and the same secret here. Press Save: BizPlug checks the route and the secret first, and writes nothing. ${DEST_END}`,
+    `Press Add a test document and look for it in the dashboard's Data tab, in ${CONVEX_TABLE}.`,
   ],
   link: destLink,
 };
@@ -545,7 +559,7 @@ const TICKET_TAILOR: Addon = {
   link: { label: "How Ticket Tailor works with your plug-in", href: "/how-to/plug-in/ticket-tailor" },
 };
 
-export const GUIDED_ADDONS = { passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, dibsy: DIBSY, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, calendarLimit };
+export const GUIDED_ADDONS = { passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, dibsy: DIBSY, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, convex: CONVEX, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, calendarLimit };
 
 /** The add-ons offered for a plug-in, by what its engine does. */
 export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] {
@@ -557,7 +571,7 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] 
   const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS] : [];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.
   const ticketing = show ? [TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
-  const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, ...direct, ...ticketing, FORMS, ...checkout, ...LINK_ADDONS, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
+  const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, ...direct, ...ticketing, FORMS, ...checkout, ...LINK_ADDONS, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
   return engine === "appt" || engine === "stay" ? [...base, ...CALENDARS] : base;
 }
 
