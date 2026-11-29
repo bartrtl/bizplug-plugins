@@ -1,0 +1,118 @@
+{
+  "slug": "school-clubs",
+  "name": "School Clubs",
+  "group": "Community & public",
+  "engine": "stay",
+  "span": "single",
+  "title": "Find a club and see what is on",
+  "tools": {
+    "lookup": "check_club_calendar",
+    "request": "request_club_event_place",
+    "status": "get_club_request_status"
+  },
+  "noun": "club event",
+  "ask": "Which clubs fit my interests, and what is on this month?",
+  "covers": "the school's clubs, what each one does, when it meets, the club events calendar and how clubs can work together",
+  "rule": "Never name a student or give a student's personal contact details. Share only what the school's clubs have published.",
+  "rules": [
+    "When someone asks which club to join, ask what they enjoy and which days they are free, then use find_members and suggest up to three clubs.",
+    "To help clubs work together, match one club's looking-for with another club's offers, and offer the joint event form."
+  ],
+  "options": [
+    "members"
+  ],
+  "menuTitles": {
+    "lookup": "Club calendar",
+    "members": "Find a club",
+    "question": "Ask about clubs",
+    "contact": "Contact the council"
+  },
+  "memberWords": {
+    "one": "club",
+    "many": "clubs",
+    "category": "category",
+    "categories": "categories",
+    "place": "meeting day",
+    "places": "meeting days"
+  },
+  "forms": [
+    {
+      "key": "submit_club_event",
+      "title": "Post an event",
+      "when": "A club officer or advisor wants an event added to the club calendar.",
+      "fields": [
+        {
+          "key": "club",
+          "label": "Club",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "event",
+          "label": "Event name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "event_date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "start_time",
+          "label": "Start time",
+          "type": "time"
+        },
+        {
+          "key": "room",
+          "label": "Where",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "about",
+          "label": "About the event",
+          "type": "textarea"
+        }
+      ],
+      "done": "The council reviews it before it appears on the calendar."
+    },
+    {
+      "key": "propose_joint_event",
+      "title": "Propose a joint event",
+      "when": "A club officer or advisor wants to run something together with another club.",
+      "fields": [
+        {
+          "key": "your_club",
+          "label": "Your club",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "partner_club",
+          "label": "Club to work with",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "idea",
+          "label": "The idea",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "key": "preferred_date",
+          "label": "Preferred date",
+          "type": "date"
+        }
+      ],
+      "done": "The council passes the idea to both club advisors."
+    }
+  ],
+  "author": "BizPlug",
+  "icon": "Sun",
+  "accent": "lime",
+  "added": "2026-11-29",
+  "who": "Schools and student councils that list their clubs, so students can find one and see what is on."
+}
