@@ -1,6 +1,6 @@
 # BizPlug Local & Home Services
 
-Version 0.66.0. Estimate a local home service for local & home services businesses.
+Version 0.67.0. Estimate a local home service for local & home services businesses.
 
 - Main function: Estimate a local home service
 - MCP server URL: `https://mcp.bizplug.ai/plugin/home-services` (streamable HTTP, no sign-in)
@@ -32,6 +32,7 @@ Version 0.66.0. Estimate a local home service for local & home services business
 
 ## Changes
 
+- **0.67.0** (29 November 2026): Check before sending: a request is sent only after the customer has seen their details and said yes.
 - **0.66.0** (28 November 2026): A question sent from the card to the chat scrolls the chat to it, and the card says the answer is below it.
 - **0.65.0** (28 November 2026): The concierge speaks your industry's words: a marina's picks and its berths, not a host's and homes.
 - **0.64.0** (28 November 2026): Industry forms: request forms your industry gives every business, such as a warranty claim, sent to your own inbox.

@@ -8,7 +8,7 @@ import { pricing } from "@/lib/pricing";
 import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 
-export const PLUGIN_VERSION = "0.66.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.67.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -120,7 +120,7 @@ const membersDirect = (slug: string) =>
   `Contact is direct: the person writes or calls the member themselves, and neither ${MEMBERS_HOST[slug] ?? "the business"} nor BizPlug introduces, forwards or vouches.`;
 
 // [look-up, request, status] descriptions per engine. {n} is the industry's noun.
-const TOOL_COPY: Record<Engine, [string, string, string]> = {
+export const TOOL_COPY: Record<Engine, [string, string, string]> = {
   order: [
     "List or search what this business sells, with ids and prices, from its published {n} list. Creates nothing.",
     "Send the customer's order to the business with a priced summary. Use only once the customer has confirmed the items. The business confirms and takes payment itself; nothing is charged in chat.",

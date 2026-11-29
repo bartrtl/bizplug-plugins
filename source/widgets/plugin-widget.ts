@@ -847,7 +847,7 @@ function track() {
   const same = was && was.v === cur.v && (cur.v !== "form" || was.open === cur.open) && (["item", "option", "member", "mwrite", "speaker", "exhibitor", "tday"].indexOf(cur.v) < 0 || was.sel === cur.sel);
   if (same) return;
   if (["menu", "sent", "whatsapp", "visit", "loading"].indexOf(cur.v) >= 0) state.hist = [];
-  else if (!state.going && was && ["menu", "loading", "asked", "sent", "whatsapp", "visit"].indexOf(was.v) < 0) state.hist = state.hist.concat([was]).slice(-12);
+  else if (!state.going && was && ["menu", "loading", "asked", "sent", "whatsapp", "visit", "confirm"].indexOf(was.v) < 0) state.hist = state.hist.concat([was]).slice(-12);
   state.going = false; state.shown = cur;
 }
 function goBack() {
@@ -2389,6 +2389,14 @@ function sentView() {
   const others = box ? (s.links || []).filter((l) => !s.pay || l.href !== s.pay.url) : s.links;
   return '<div class="sent"><b>' + esc(s.title || "Request sent") + '</b><p>Reference <strong>'  + esc(s.reference) + "</strong></p>" + s.lines.map((l) => "<p>" + esc(l) + "</p>").join("") + '<p class="note">' + esc(s.note) + "</p></div>" + box + '<div class="actions" style="margin-top:12px"><button class="btn" data-view="menu">← Menu</button>' + (s.whatsapp ? '<button class="btn wa" data-href="' + esc(s.whatsapp) + '">' + icon("whatsapp") + "Message on WhatsApp</button>" : "") + linkButtons(others) + contactButton() + "</div>";
 }
+// 0.67.0: what a request would send, before anything is sent. Send sends it with the customer's yes; Change goes back
+// to the form it came from (or the menu, when the assistant asked for it in the chat).
+function confirmView() {
+  const c = state.data.confirm || { lines: [] };
+  return top("Check before sending") + '<div class="sent"><b>' + esc(c.title || "Your request") + "</b><p><strong>" + esc(c.business || "") + "</strong></p>" + (c.lines || []).map((l) => "<p>" + esc(l) + "</p>").join("") +
+    '<p class="note">Nothing has been sent yet. Check your details, then press Send.</p></div>' + errLine() +
+    '<div class="actions" style="margin-top:12px">' + primary("Send", "confirmsend") + (nav() && state.hist.length ? '<button class="btn" data-act="back">Change</button>' : '<button class="btn" data-view="menu">← Menu</button>') + "</div>";
+}
 // 0.4.0: from a sent request, the business's contact details are one tap away.
 function contactButton() {
   const i = state.options.findIndex((o) => o.kind === "contact");
@@ -2671,7 +2679,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView };
+  const views = { cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView };
   const body = state.view === "loading" || !state.plugin ? '<div class="empty">Loading…</div>' : (views[state.view] || menuView)();
   const ownHead = state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
   // A tool run from the menu (Availability and price on a hotel, Members, Agenda…) stays on the menu while it works and
@@ -2739,6 +2747,15 @@ function render() {
   const layFilter = app.querySelector(".lay input[data-lay-filter]");
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
   on("[data-href]", (b) => openLink(b.dataset.href));
+  on('[data-act="confirmsend"]', () => {
+    const c = state.data.confirm;
+    if (!c || !c.tool) return;
+    run(c.tool, Object.assign({}, c.args || {}, { confirmed: true }), "Yes, please send it.").then(() => {
+      // A form of the business's own, once sent, is cleared like after its own Send (below).
+      const f = state.view === "sent" ? cform(c.tool) : null;
+      if (f) { (f.fields || []).forEach((x) => { state.f["c_" + f.key + "_" + x.key] = ""; }); save(); }
+    });
+  });
   on('[data-act="send"]', () => guard(() => {
     const o = state.options[state.open], f = formFor(o);
     if (!(inCard() && f.args)) { ask(f.prompt()); return; }

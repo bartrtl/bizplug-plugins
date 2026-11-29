@@ -127,6 +127,7 @@ A published plug-in keeps the version it was published with until you press Upgr
 | 0.64.0 | 2026-11-28 | Your industry may come with request forms of its own (for example a warranty claim or a group enquiry). They show on your card next to your own forms and are sent only to your own channels: your requests inbox, webhook, Slack or another destination. Without a channel set up they are not offered. |
 | 0.65.0 | 2026-11-28 | Where your industry names them, the concierge's answers use its own words for the host, a home and the house guide (for example the marina, a berth and the berth guide). It also points the assistant to your industry's own availability tool. Vacation rentals are unchanged. |
 | 0.66.0 | 2026-11-28 | When a customer's question goes from your card to the chat, the chat scrolls to it where ChatGPT allows, and the card now says the answer is in the chat below it, with an arrow pointing down, so customers on a phone know to scroll. |
+| 0.67.0 | 2026-11-29 | Before a request, an enquiry or a form goes to you, the customer sees what will be sent (their name, email, phone and message) and presses Send, or says yes in the chat. Nothing is sent before that. The look-up and status tools now say which reference each one takes: a reference you gave the customer yourself, or the one your plug-in gave them when they sent a request. A status shown to a customer never includes an email address or phone number, even when your status list has one in a note. |
 
 ## Testing
 
