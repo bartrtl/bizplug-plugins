@@ -1,6 +1,6 @@
 # BizPlug SaaS & Software
 
-Version 0.67.0. Book a product demo for saas & software businesses.
+Version 0.69.0. Book a product demo for saas & software businesses.
 
 - Main function: Book a product demo
 - MCP server URL: `https://mcp.bizplug.ai/plugin/saas` (streamable HTTP, no sign-in)
@@ -36,6 +36,7 @@ Version 0.67.0. Book a product demo for saas & software businesses.
 
 ## Changes
 
+- **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.
 - **0.67.0** (29 November 2026): Check before sending: a request is sent only after the customer has seen their details and said yes.
 - **0.66.0** (28 November 2026): A question sent from the card to the chat scrolls the chat to it, and the card says the answer is below it.
 - **0.65.0** (28 November 2026): The concierge speaks your industry's words: a marina's picks and its berths, not a host's and homes.

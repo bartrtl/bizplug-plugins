@@ -1012,6 +1012,7 @@ function shortOf(o) {
   const e = p().engine;
   if (o.kind === "lookup") return e === "stay" ? (p().span === "nights" && !p().homeWords ? "Rooms" : "Dates") : e === "order" ? "Menu" : e === "appt" ? "Times" : e === "quote" ? "Prices" : "Look up";
   if (o.kind === "request") return e === "stay" || e === "appt" ? "Book" : e === "order" ? "Order" : "Request";
+  if (o.kind === "members" && p().memberWords) return p().memberWords.many.charAt(0).toUpperCase() + p().memberWords.many.slice(1);
   return LAYOUT_SHORT[o.kind] || o.title;
 }
 function layoutIcon(o) { const stay = p().engine === "stay"; return icon(stay && o.kind === "lookup" ? "calendar" : stay && o.kind === "request" ? "bed" : o.icon || o.kind); }
@@ -1388,8 +1389,11 @@ function collectionItemView() {
 // The business's published member businesses: a search box, its own industries and sites as filters, a member
 // on its own screen, and "Find a collaborator". The card only shows what the business lists for each member; the customer
 // writes or calls the member themselves.
+// 0.69.0: an industry's own words for the list (plugin.memberWords: clubs, categories, meeting days); null keeps the members' wording.
+const mw = () => p().memberWords || null;
+const memberCap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const memberArgs = (over) => { const d = state.data.members || {}; return clean(Object.assign({ query: v("mq"), industry: d.industry, location: d.location }, over || {})); };
-const membersAsk = (a) => (a.query ? "Which member businesses match " + a.query + "?" : "Which businesses are members here" + (a.industry ? " in " + a.industry : "") + (a.location ? " at " + a.location : "") + "?");
+const membersAsk = (a) => mw() ? (a.query ? "Which " + mw().many + " match " + a.query + "?" : "Which " + mw().many + " are there" + (a.industry ? " in " + a.industry : "") + (a.location ? ", " + mw().place + " " + a.location : "") + "?") : (a.query ? "Which member businesses match " + a.query + "?" : "Which businesses are members here" + (a.industry ? " in " + a.industry : "") + (a.location ? " at " + a.location : "") + "?");
 const findMembers = (over) => { const o = opt("members"), a = memberArgs(over); run(o && o.tool, a, membersAsk(a)); };
 // 0.25.0: a member's logo, from BizPlug's site (card-logos.ts), or its initials when it has none or it fails to load.
 const LEAVE = /^(of|the|and|for|in|at|llp|llc|inc|ltd|wll|qfc|co|plc|sa|ag|gmbh)$/i;
@@ -1400,13 +1404,14 @@ function membersView() {
   const o = opt("members");
   const inds = d.industries || [], locs = d.locations || [];
   const chips = (list, attr, all, on) => '<div class="qs">' + chip(all, attr, "", !on) + list.map((x) => chip(esc(x.name) + " <small>" + x.count + "</small>", attr, x.name, x.name === on)).join("") + "</div>";
-  const head = top(o ? o.title : "Members") +
-    '<div class="find"><input type="search" data-f="mq" data-enter="mfind" value="' + esc(state.f.mq || "") + '" placeholder="A name, a kind of business, or what you need"><button class="btn" data-act="mfind">Search</button></div>' +
+  const w = mw();
+  const head = top(o ? o.title : w ? memberCap(w.many) : "Members") +
+    '<div class="find"><input type="search" data-f="mq" data-enter="mfind" value="' + esc(state.f.mq || "") + '" placeholder="' + (w ? "A name, a " + esc(w.category) + ", or what you need" : "A name, a kind of business, or what you need") + '"><button class="btn" data-act="mfind">Search</button></div>' +
     (inds.length ? chips(inds, "data-mind", "All", d.industry) : "") +
-    (locs.length > 1 ? '<div class="qlabel" style="margin-top:8px">Where</div>' + chips(locs, "data-mloc", "Anywhere", d.location) : "") +
+    (locs.length > 1 ? '<div class="qlabel" style="margin-top:8px">' + (w ? esc(memberCap(w.place)) : "Where") + "</div>" + chips(locs, "data-mloc", w ? "Any " + esc(w.place) : "Anywhere", d.location) : "") +
     '<div class="actions" style="margin:12px 0"><button class="btn go" data-act="collab">Find a collaborator</button></div>';
   const items = d.items || [];
-  if (!items.length) return head + '<div class="empty">No member matches' + (d.query ? ' "' + esc(d.query) + '"' : "") + ". Try other words or another filter.</div>" + errLine() + links("members");
+  if (!items.length) return head + '<div class="empty">No ' + (w ? esc(w.one) : "member") + " matches" + (d.query ? ' "' + esc(d.query) + '"' : "") + ". Try other words or another filter.</div>" + errLine() + links("members");
   // 0.25.0: each member with its logo, and the list's size at the top when nothing narrows it.
   const logos = items.some((x) => "logo" in x);
   const text = (x) => '<div class="nm"><b>' + esc(x.name) + (x.level ? '<span class="lvl">' + esc(x.level) + "</span>" : "") + '</b><span class="qlabel">' + esc(x.industry) + "</span></div>" +
@@ -1419,10 +1424,10 @@ function membersView() {
     ? '<div class="it mb"><button class="rowb" data-member="' + esc(x.id) + '">' + mlogo(x) + "<div>" + text(x) + "</div></button></div>"
     : '<div class="it"><button class="rowb" data-member="' + esc(x.id) + '">' + text(x) + "</button></div>").join("");
   const stats = logos && !d.query && !d.industry && !d.location && d.total
-    ? '<div class="stats"><div class="stat"><b>' + d.total + "</b><span>members</span></div>" + (inds.length ? '<div class="stat"><b>' + inds.length + "</b><span>industries</span></div>" : "") + (locs.length > 1 ? '<div class="stat"><b>' + locs.length + "</b><span>areas</span></div>" : "") + "</div>"
+    ? '<div class="stats"><div class="stat"><b>' + d.total + "</b><span>" + (w ? esc(w.many) : "members") + "</span></div>" + (inds.length ? '<div class="stat"><b>' + inds.length + "</b><span>" + (w ? esc(w.categories) : "industries") + "</span></div>" : "") + (locs.length > 1 ? '<div class="stat"><b>' + locs.length + "</b><span>" + (w ? esc(w.places) : "areas") + "</span></div>" : "") + "</div>"
     : "";
   return head.replace('<div class="find">', stats + '<div class="find">') + '<div class="' + (grid ? "lgrid" : "list") + '">' + rows + "</div>" + (d.more ? '<div class="note">' + d.more + " more: search or choose a filter to narrow the list.</div>" : "") + errLine() +
-    '<div class="note">These are the details ' + esc(d.business || "the business") + " lists for its members. You contact a member directly; nobody introduces you or passes a message on.</div>" + links("members") +
+    '<div class="note">These are the details ' + esc(d.business || "the business") + " lists for its " + (w ? esc(w.many) + ". You contact one" : "members. You contact a member") + " directly; nobody introduces you or passes a message on.</div>" + links("members") +
     (state.fly && state.mem[state.fly] && listPanel() ? memberFly(state.mem[state.fly], "member") : "");
 }
 function memberView() {
@@ -1441,19 +1446,19 @@ function memberView() {
     (m.description ? '<p class="about" style="margin:0 0 4px">' + esc(m.description) + "</p>" : "") + (facts ? '<table class="tbl">' + facts + "</table>" : "") +
     (web || mail || p().memberWrite ? '<div class="actions" style="margin-top:14px">' + (p().memberWrite ? '<button class="primary" data-act="mwrite">Write to them</button>' : "") + (web ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") +
       (mail ? '<button class="btn" data-href="mailto:' + esc(m.email) + '">' + icon("mail") + "Email</button>" : "") + (li ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") + "</div>" : "") +
-    (more ? '<button class="tile wide morebtn" ' + (listMode() === "chat" ? 'data-own="1" data-ask="' + esc("Tell me more about " + m.name + (web ? " (" + m.website + ")" : "") + ": what they do, recent news, and how I could work with them. You may use what you know and search the web; tell me which parts are not from " + ((state.data.members || {}).business || "the business") + "'s member list.") + '"' : 'data-act="mfly"') + '><span class="ic">' + icon("lookup") + '</span><div><div class="tt">More about ' + esc(m.name) + '</div><div class="dd">' + (m.about || (m.highlights || []).length ? "What they do, their main services and where it comes from" : "Ask " + AI() + " what it knows or finds about them") + "</div></div></button>" : "") +
-    '<div class="note">These are the contact details listed for ' + esc(m.name) + ". You write or call them yourself: " + esc((state.data.members || {}).business || "the business") + " and BizPlug do not introduce you, pass a message on or vouch for a member.</div>" +
+    (more ? '<button class="tile wide morebtn" ' + (listMode() === "chat" ? 'data-own="1" data-ask="' + esc("Tell me more about " + m.name + (web ? " (" + m.website + ")" : "") + ": what they do, recent news, and how I could work with them. You may use what you know and search the web; tell me which parts are not from " + ((state.data.members || {}).business || "the business") + "'s " + (mw() ? mw().one : "member") + " list.") + '"' : 'data-act="mfly"') + '><span class="ic">' + icon("lookup") + '</span><div><div class="tt">More about ' + esc(m.name) + '</div><div class="dd">' + (m.about || (m.highlights || []).length ? (mw() ? "What they do and where it comes from" : "What they do, their main services and where it comes from") : "Ask " + AI() + " what it knows or finds about them") + "</div></div></button>" : "") +
+    '<div class="note">These are the contact details listed for ' + esc(m.name) + ". You write or call them yourself: " + esc((state.data.members || {}).business || "the business") + " and BizPlug do not introduce you, pass a message on or vouch for " + (mw() ? "any " + esc(mw().one) : "a member") + ".</div>" +
     (more && state.fly === state.sel ? memberFly(m) : "");
 }
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 // 0.26.0: the More about panel. What the business lists for the member; anything more comes from the chat, and says so.
 function memberFly(m, profile) {
   const biz = (state.data.members || {}).business || "the business";
-  return companyFly(m, biz, [m.industry, m.location].filter(Boolean).join(" · "), m.level, "member list", profile);
+  return companyFly(m, biz, [m.industry, m.location].filter(Boolean).join(" · "), m.level, (mw() ? mw().one : "member") + " list", profile, mw() ? mw().one : "");
 }
 // The More about panel for a member (0.26.0), an exhibitor or a sponsor (0.28.0): what the business lists for the
 // company; anything more comes from the chat, and says so.
-function companyFly(m, biz, sub, badge, listName, profile) {
+function companyFly(m, biz, sub, badge, listName, profile, kind) {
   // 0.43.0: opened straight from a list on a computer, the panel also leads to the company's own screen; "off" drops Ask for more.
   const ask = listMode() !== "off";
   const sites = (m.sources || []).map(hostOf).filter((h, i, a) => h && a.indexOf(h) === i);
@@ -1467,8 +1472,8 @@ function companyFly(m, biz, sub, badge, listName, profile) {
     (sites.length ? '<div class="note">From ' + sites.map(esc).join(", ") + ", listed by " + esc(biz) + ".</div>" : "") +
     '<div class="actions" style="margin-top:14px">' + (ask ? '<button class="primary" data-own="1" data-ask="' + esc(prompt) + '">Ask ' + esc(AI()) + ' for more</button>' : "") + (/^https:\/\//.test(m.website || "") ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") + (/^https:\/\//.test(m.linkedin || "") ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") +
       (profile ? '<button class="btn" data-profile="' + profile + '">Contact details</button>' : "") + "</div>" +
-    (ask ? '<div class="note"><b>The answer appears in the chat below this card: scroll down to read it.</b> Ask ' + esc(AI()) + ' for more continues in the chat, where ' + esc(AI()) + ' may add what it knows or finds on the web. That part does not come from ' + esc(biz) + "&rsquo;s list; check anything important with the company.</div>"
-      : '<div class="note">As listed by ' + esc(biz) + ". Check anything important with the company.</div>") + "</div></div>";
+    (ask ? '<div class="note"><b>The answer appears in the chat below this card: scroll down to read it.</b> Ask ' + esc(AI()) + ' for more continues in the chat, where ' + esc(AI()) + ' may add what it knows or finds on the web. That part does not come from ' + esc(biz) + "&rsquo;s list; check anything important with the " + esc(kind || "company") + ".</div>"
+      : '<div class="note">As listed by ' + esc(biz) + ". Check anything important with the " + esc(kind || "company") + ".</div>") + "</div></div>";
 }
 // ---- Committees, and news, events and newsletter (version 0.25.0, showcase) ----
 // What the business published, with links to its own pages. Nothing is sent from these screens.
@@ -1579,30 +1584,31 @@ function videoView() {
     '<div class="note">' + (state.vidBlocked ? "This video cannot play inside the card here. Open it on YouTube." : "The player is YouTube&rsquo;s own and loads from YouTube. If it does not play here, open it on YouTube.") + "</div>";
 }
 function collabView() {
-  return '<div class="form">' + top("Find a collaborator") + '<div class="hint">Say what you need, what you can offer, or both, to see the members whose entries match.</div>' +
-    field("mneed", "What do you need?", { optional: true, placeholder: "e.g. help with a website" }) + field("moffer", "What can you offer?", { optional: true, placeholder: "e.g. bookkeeping for small teams" }) + errLine() +
-    '<div class="actions">' + primary("Show matching members", "match") + "</div>" +
-    '<div class="note" style="margin-top:0">Your words are matched against each member&rsquo;s entry, above all what it offers and what it is looking for. You contact a member directly.</div></div>';
+  const w = mw();
+  return '<div class="form">' + top("Find a collaborator") + '<div class="hint">Say what you need, what you can offer, or both, to see the ' + (w ? esc(w.many) : "members") + ' whose entries match.</div>' +
+    field("mneed", "What do you need?", { optional: true, placeholder: w ? "e.g. help with an event" : "e.g. help with a website" }) + field("moffer", "What can you offer?", { optional: true, placeholder: w ? "e.g. a short workshop" : "e.g. bookkeeping for small teams" }) + errLine() +
+    '<div class="actions">' + primary(w ? "Show matching " + w.many : "Show matching members", "match") + "</div>" +
+    '<div class="note" style="margin-top:0">Your words are matched against each ' + (w ? esc(w.one) : "member") + '&rsquo;s entry, above all what it offers and what it is looking for. You contact ' + (w ? "one" : "a member") + ' directly.</div></div>';
 }
 // 0.21.0: a first message to one member, drafted by write_to_member for the person to send themselves.
 function mwriteView() {
   const m = state.mem[state.sel];
   if (!m) return membersView();
   return '<div class="form">' + top("Write to " + m.name) + '<div class="hint">Say who you are and what you would like to discuss. The card drafts a first message; you read it and send it yourself.</div>' +
-    field("wname", "Your name", { placeholder: "First and last name" }) + field("wcompany", "Your company", { optional: true }) + field("wemail", "Your email", { optional: true, type: "email", placeholder: "To sign the message" }) +
-    field("wmsg", "What would you like to discuss?", { type: "textarea", placeholder: "e.g. We are looking for a logistics partner for our new plant." }) + errLine() +
+    field("wname", "Your name", { placeholder: "First and last name" }) + field("wcompany", mw() ? "Your " + mw().one : "Your company", { optional: true }) + field("wemail", "Your email", { optional: true, type: "email", placeholder: "To sign the message" }) +
+    field("wmsg", "What would you like to discuss?", { type: "textarea", placeholder: mw() ? "e.g. We would like to run something together this term." : "e.g. We are looking for a logistics partner for our new plant." }) + errLine() +
     '<div class="actions">' + primary("Draft my message", "mdraft") + "</div>" +
-    '<div class="note" style="margin-top:0">Nothing is sent from here. ' + esc((state.data.members || {}).business || "The business") + " and BizPlug do not introduce you, pass a message on or vouch for a member.</div></div>";
+    '<div class="note" style="margin-top:0">Nothing is sent from here. ' + esc((state.data.members || {}).business || "The business") + " and BizPlug do not introduce you, pass a message on or vouch for " + (mw() ? "any " + esc(mw().one) : "a member") + ".</div></div>";
 }
 function memberMessageView() {
   const d = state.data.memberMessage || {};
   const routes = d.routes || [];
   const label = { email: "Open in email", whatsapp: "Open in WhatsApp", website: "Website" };
   const btn = (r, i) => '<button class="btn' + (r.kind === "whatsapp" ? " wa" : i === 0 ? " go" : "") + '" data-href="' + esc(r.url) + '">' + (r.kind === "whatsapp" ? icon("whatsapp") : r.kind === "email" ? icon("mail") : "") + esc(label[r.kind] || r.label) + "</button>";
-  return top("Your message to " + ((d.member || {}).name || "the member")) +
+  return top("Your message to " + ((d.member || {}).name || "the " + (mw() ? mw().one : "member"))) +
     '<div class="sum"><div><b>' + esc(d.subject || "") + '</b><span>Subject</span></div></div>' +
     '<div class="draft" style="white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.5">' + esc(d.body || "") + "</div>" +
-    (routes.length ? '<div class="actions">' + routes.map(btn).join("") + "</div>" : '<div class="empty">This member published no email, WhatsApp number or website here. Copy the message and use another way you know.</div>') +
+    (routes.length ? '<div class="actions">' + routes.map(btn).join("") + "</div>" : '<div class="empty">This ' + (mw() ? esc(mw().one) : "member") + ' published no email, WhatsApp number or website here. Copy the message and use another way you know.</div>') +
     '<div class="note">You send it yourself from your own email or WhatsApp. Nothing was sent by this card, ' + esc(d.business || "the business") + " or BizPlug. Check that a number uses WhatsApp before relying on it.</div>";
 }
 

@@ -6,6 +6,7 @@
 //   appt  : find open slots, request an appointment, check status
 //   quote : get a price estimate from published rules, request a quote or visit, check status
 //   track : look up a reference, submit a request, check status
+import type { MemberWords } from "@/lib/member-words";
 import { contributions, functionOf } from "@/lib/contributed-industries";
 import { isPreviewSlug, previewFunctions } from "@/lib/preview-registry";
 import type { CollectionDef } from "@/lib/collections";
@@ -55,6 +56,8 @@ export type IndustryFunction = {
   forms?: CustomForm[];
   /** 0.65.0 (`industryNouns`): the concierge's words for the host, a home, the homes and the house guide (concierge.ts wordsOf). Contributed industries only. */
   nouns?: { host?: string; home?: string; homes?: string; houseGuide?: string };
+  /** 0.69.0 (`memberWords`): the industry's words for its member list (member-words.ts). Contributed industries only. */
+  memberWords?: MemberWords;
   show?: boolean; // events: from 0.18.0 a show or conference that published its programme gets the event guide (Agenda, Speakers, Exhibitors & sponsors, Enquiry; event-guide.ts)
 };
 

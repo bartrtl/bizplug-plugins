@@ -682,6 +682,57 @@
         }
       }
     },
+    "memberWords": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "one",
+        "many",
+        "category",
+        "categories",
+        "place",
+        "places"
+      ],
+      "description": "With the members option: its words for a member, its industry and its location, lower case.",
+      "properties": {
+        "one": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "e.g. club"
+        },
+        "many": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "e.g. clubs"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "e.g. category"
+        },
+        "categories": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "e.g. categories"
+        },
+        "place": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "e.g. meeting day"
+        },
+        "places": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "e.g. meeting days"
+        }
+      }
+    },
     "forms": {
       "type": "array",
       "minItems": 1,

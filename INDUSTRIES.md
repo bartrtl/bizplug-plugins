@@ -200,7 +200,7 @@ Only these fields are required. A file like this already passes the check and gi
 | `added` | no | YYYY-MM-DD | The day it was added. Without it, the day the file was first merged |
 | `page` | no | | The words of the industry's page on the website. `headline`, `problem` (one paragraph), 3 `valueProps`, 4 `moments` and 2 `faqs` written as `"Title::description"`, and 4 short `journeys`. Without it the page uses the engine's general words |
 | `chat` | no | | The worked example on that page (below). Most contributors leave it out: the page then shows a plain example made from `example` |
-| `options`, `collections`, `menuTitles`, `rules`, `cardTheme`, `nouns`, `forms` | no | | See [Make it richer](#make-it-richer) |
+| `options`, `collections`, `menuTitles`, `rules`, `cardTheme`, `nouns`, `memberWords`, `forms` | no | | See [Make it richer](#make-it-richer) |
 | `$schema` | no | | The schema's address, for your editor (below) |
 
 `chat` is optional. If you write one, each line of `chat.answer` is one element of the plug-in's answer: an option as `emoji|name|detail|price` (detail and price may be empty; `*` in front marks the one the customer picks), open times as `@Friday: 17:00, *19:00`, a status as `!reference|what|state|detail` with progress as `#Step>*Step>Step`, or a short note as `~text`.
@@ -430,6 +430,12 @@ When your industry switches on the `concierge` option, its answers speak of "the
 ```
 
 `homes` defaults to `home` with an s, and `houseGuide` to `home` and "guide".
+
+When your industry switches on the `members` option and its list is not of member businesses, name it with `memberWords` (from plug-in version 0.69.0): all six words, lower case. `category` is what the `industry` column holds and `place` what the `location` column holds. The data file and the tools keep their names.
+
+```json
+"memberWords": { "one": "club", "many": "clubs", "category": "category", "categories": "categories", "place": "meeting day", "places": "meeting days" }
+```
 
 ### Request forms in your file
 

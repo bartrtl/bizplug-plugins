@@ -263,6 +263,20 @@ function industryFileProblems(p: Record<string, unknown>, rules: IndustryFileRul
       }
     }
   }
+  // The words for the member list (only with the members option).
+  if (p.memberWords !== undefined) {
+    const w = p.memberWords;
+    const keys = ["one", "many", "category", "categories", "place", "places"];
+    if (!w || typeof w !== "object" || Array.isArray(w)) out.push(`memberWords must be an object with ${keys.join(", ")}, for example { "one": "club", "many": "clubs", "category": "category", "categories": "categories", "place": "meeting day", "places": "meeting days" }.`);
+    else {
+      if (!(Array.isArray(p.options) && p.options.includes("members"))) out.push("memberWords are the member list's words: add \"members\" to options, or remove memberWords.");
+      for (const k of keys) {
+        const v = (w as Record<string, unknown>)[k];
+        if (!isText(v) || v.length > 20 || !/^[a-z][a-z -]*$/.test(v)) out.push(`memberWords.${k} must be lower-case letters, spaces or hyphens, at most 20 characters (it is used inside sentences).`);
+      }
+      for (const k of Object.keys(w)) if (!keys.includes(k)) out.push(`memberWords: ${k} is not one of ${keys.join(", ")}.`);
+    }
+  }
   if (p.cardTheme !== undefined && !(typeof p.cardTheme === "string" && /^[a-z][a-z0-9-]{1,40}$/.test(p.cardTheme))) out.push("cardTheme must be a theme's id, as in themes/<id>.json or THEMES.md.");
   // Request forms every business in the industry gets (sent to the business's own channels only).
   if (p.forms !== undefined) {
@@ -311,7 +325,7 @@ function industryFileProblems(p: Record<string, unknown>, rules: IndustryFileRul
       });
     }
   }
-  const known = ["slug", "name", "group", "engine", "title", "tools", "noun", "ask", "covers", "rule", "span", "perGuest", "example", "who", "author", "authorUrl", "github", "icon", "accent", "added", "page", "chat", "options", "collections", "menuTitles", "rules", "cardTheme", "forms", "nouns", "$schema"];
+  const known = ["slug", "name", "group", "engine", "title", "tools", "noun", "ask", "covers", "rule", "span", "perGuest", "example", "who", "author", "authorUrl", "github", "icon", "accent", "added", "page", "chat", "options", "collections", "menuTitles", "rules", "cardTheme", "forms", "nouns", "memberWords", "$schema"];
   // An editor's pointer to industries/industry.schema.json (dropdowns and autocomplete); it changes nothing.
   if (p.$schema !== undefined && typeof p.$schema !== "string") out.push("$schema must be the address of industry.schema.json.");
   for (const k of Object.keys(p)) if (!known.includes(k)) out.push(`unknown field: ${k}.`);

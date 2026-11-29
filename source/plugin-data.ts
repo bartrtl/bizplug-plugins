@@ -4,6 +4,7 @@
 // The client portal (/portal) and the plug-in packages (plugins/<slug>/data/, written by build-plugins.ts)
 // both render from this file. Per-industry differences come from industry-functions.ts (engine, noun, note),
 // plugin-examples.ts (the example row in each template) and INDUSTRY_NOTES below.
+import { capOf, type MemberWords } from "@/lib/member-words";
 import type { CollectionDef } from "@/lib/collections";
 import { industries, getIndustry } from "@/lib/industries";
 import { getFunction, type Engine } from "@/lib/industry-functions";
@@ -305,6 +306,19 @@ const membersDataset: Dataset = {
 };
 
 // A chamber's members are spread over a city or region: the location column is where the member is based.
+/** 0.69.0: an industry that names its member list asks for the same file in its own words. */
+const wordedMembersDataset = (w: MemberWords): Dataset => ({
+  ...membersDataset,
+  title: capOf(w.many),
+  why: `The ${w.many} people can find in the plug-in and contact directly. List only those that agreed to be listed.`,
+  columns: membersDataset.columns.map((c) =>
+    c.key === "name" ? col("name", capOf(w.one), true, "text", c.example, `The ${w.one}'s name.`)
+    : c.key === "industry" ? col("industry", capOf(w.category), false, "text", c.example, `A short label people can filter by. Use the same label for similar ${w.many}.`)
+    : c.key === "location" ? col("location", capOf(w.place), false, "text", c.example, `The ${w.place}, so people can filter by it.`)
+    : c),
+  collect: [`List only ${w.many} that agreed to be listed in the plug-in.`, "Shared contact details only, such as a group mailbox. Never a named person's own email, phone number or address; leave the cell empty instead."],
+});
+
 const chamberMembersDataset: Dataset = {
   ...membersDataset,
   columns: membersDataset.columns.map((c) =>
@@ -852,7 +866,7 @@ export function dataSpec(industry: string): PluginDataSpec | null {
       servicesDataset(ex),
       faqDataset(ex),
       // A member list is spread over a city or region, except in one building of a coworking business (as membersSchemaFor in plugin-mcp.ts).
-      ...(fn.members ? [industry === "coworking" ? membersDataset : chamberMembersDataset] : []),
+      ...(fn.members ? [fn.memberWords ? wordedMembersDataset(fn.memberWords) : industry === "coworking" ? membersDataset : chamberMembersDataset] : []),
       ...(fn.visits ? [locationsDataset] : []),
       ...(fn.concierge ? [placesDataset, areaDataset, eventsDataset, houseDataset] : []),
       ...(fn.itinerary ? [tripsDataset(fn.itinerary === "dmc"), tripDaysDataset, tripItemsDataset, ...(fn.itinerary === "dmc" ? [tripPricesDataset] : [])] : []),

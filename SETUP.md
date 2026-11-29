@@ -128,6 +128,7 @@ A published plug-in keeps the version it was published with until you press Upgr
 | 0.65.0 | 2026-11-28 | Where your industry names them, the concierge's answers use its own words for the host, a home and the house guide (for example the marina, a berth and the berth guide). It also points the assistant to your industry's own availability tool. Vacation rentals are unchanged. |
 | 0.66.0 | 2026-11-28 | When a customer's question goes from your card to the chat, the chat scrolls to it where ChatGPT allows, and the card now says the answer is in the chat below it, with an arrow pointing down, so customers on a phone know to scroll. |
 | 0.67.0 | 2026-11-29 | Before a request, an enquiry or a form goes to you, the customer sees what will be sent (their name, email, phone and message) and presses Send, or says yes in the chat. Nothing is sent before that. The look-up and status tools now say which reference each one takes: a reference you gave the customer yourself, or the one your plug-in gave them when they sent a request. A status shown to a customer never includes an email address or phone number, even when your status list has one in a note. |
+| 0.69.0 | 2026-11-29 | An industry that names its member list has those words in the menu, in the answers and on the card, in place of member, industry and location. An events calendar now carries your industry's own title for it, where the industry has one. Nothing changes for an industry that names neither. |
 
 ## Testing
 
