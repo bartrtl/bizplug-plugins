@@ -233,6 +233,10 @@ html,body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,syste
 .sent{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .sent b{display:block;margin-bottom:4px}
 .sent p{color:var(--muted);font-size:13px}
+.askhint .askdown{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:14px}
+.askhint .arrow{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;color:var(--ink);background:linear-gradient(110deg,var(--a1),var(--a2));animation:askdown 1.4s ease-in-out infinite}
+@keyframes askdown{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.askhint .arrow{animation:none}}
 .note{color:var(--muted);font-size:12px;margin-top:10px}
 label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0}label.check input{width:auto;min-height:0;margin:2px 0 0;flex:none}
 .list{display:grid;gap:10px}
@@ -613,7 +617,8 @@ function ask(prompt) {
   if (!prompt) return;
   state.fly = "";
   save();
-  if (oa() && oa().sendFollowUpMessage) oa().sendFollowUpMessage({ prompt });
+  // 0.66.0 (askHint): the chat scrolls to the question, so on a phone the answer is in view as it arrives.
+  if (oa() && oa().sendFollowUpMessage) oa().sendFollowUpMessage(p().askHint ? { prompt, scrollToBottom: true } : { prompt });
   else window.parent.postMessage({ jsonrpc: "2.0", id: Date.now(), method: "ui/message", params: { role: "user", content: [{ type: "text", text: prompt }] } }, "*");
   state.asked = prompt; state.view = "asked"; state.error = ""; render();
 }
@@ -1100,6 +1105,8 @@ function formView() {
     (o.kind === "request" ? '<div class="note">The assistant confirms the details with you before anything is sent. The business confirms every request itself.</div>' : "") + "</div>";
 }
 function askedView() {
+  // 0.66.0 (askHint): the question itself is already in the chat, so the card stays short and points down to the answer.
+  if (p().askHint) return '<div class="sent askhint"><b>Asked \u2713</b><p>The answer appears in the chat below this card.</p><p class="askdown"><span class="arrow" aria-hidden="true">\u2193</span> <span>Scroll down to read it.</span></p></div><div class="actions" style="margin-top:12px"><button class="btn" data-view="menu">\u2190 Menu</button></div>';
   return '<div class="sent"><b>Sent to the chat</b><p>' + esc(state.asked) + '</p></div><div class="actions" style="margin-top:12px"><button class="btn" data-view="menu">← Menu</button></div>';
 }
 

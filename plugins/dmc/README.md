@@ -1,6 +1,6 @@
 # BizPlug Destination Management Companies
 
-Version 0.65.0. Tailor-made packages with a price breakdown, and proposals day by day for destination management companies businesses.
+Version 0.66.0. Tailor-made packages with a price breakdown, and proposals day by day for destination management companies businesses.
 
 - Main function: Tailor-made packages with a price breakdown, and proposals day by day
 - MCP server URL: `https://mcp.bizplug.ai/plugin/dmc` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.65.0. Tailor-made packages with a price breakdown, and proposals day b
 
 ## Changes
 
+- **0.66.0** (28 November 2026): A question sent from the card to the chat scrolls the chat to it, and the card says the answer is below it.
 - **0.65.0** (28 November 2026): The concierge speaks your industry's words: a marina's picks and its berths, not a host's and homes.
 - **0.64.0** (28 November 2026): Industry forms: request forms your industry gives every business, such as a warranty claim, sent to your own inbox.
 - **0.63.0** (28 November 2026): Industry words: an industry's menu speaks its own language, with its own titles and rules.

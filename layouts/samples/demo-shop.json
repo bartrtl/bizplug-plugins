@@ -50,6 +50,7 @@
     "listingGrid": true,
     "eventPanels": true,
     "askMore": true,
+    "askHint": true,
     "slug": "demo-shop",
     "quick": {
       "categories": [

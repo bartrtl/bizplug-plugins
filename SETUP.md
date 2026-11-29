@@ -126,6 +126,7 @@ A published plug-in keeps the version it was published with until you press Upgr
 | 0.63.0 | 2026-11-28 | Your industry may name its menu options in its own words (for example "Find a session" instead of "Availability and price") and give the assistant more of its own rules. Only industries that define them change. |
 | 0.64.0 | 2026-11-28 | Your industry may come with request forms of its own (for example a warranty claim or a group enquiry). They show on your card next to your own forms and are sent only to your own channels: your requests inbox, webhook, Slack or another destination. Without a channel set up they are not offered. |
 | 0.65.0 | 2026-11-28 | Where your industry names them, the concierge's answers use its own words for the host, a home and the house guide (for example the marina, a berth and the berth guide). It also points the assistant to your industry's own availability tool. Vacation rentals are unchanged. |
+| 0.66.0 | 2026-11-28 | When a customer's question goes from your card to the chat, the chat scrolls to it where ChatGPT allows, and the card now says the answer is in the chat below it, with an arrow pointing down, so customers on a phone know to scroll. |
 
 ## Testing
 

@@ -1,6 +1,6 @@
 # BizPlug Events & Conferences
 
-Version 0.65.0. Venue availability, pricing and date holds for events & conferences businesses.
+Version 0.66.0. Venue availability, pricing and date holds for events & conferences businesses.
 
 - Main function: Venue availability, pricing and date holds
 - MCP server URL: `https://mcp.bizplug.ai/plugin/events` (streamable HTTP, no sign-in)
@@ -35,6 +35,7 @@ Version 0.65.0. Venue availability, pricing and date holds for events & conferen
 
 ## Changes
 
+- **0.66.0** (28 November 2026): A question sent from the card to the chat scrolls the chat to it, and the card says the answer is below it.
 - **0.65.0** (28 November 2026): The concierge speaks your industry's words: a marina's picks and its berths, not a host's and homes.
 - **0.64.0** (28 November 2026): Industry forms: request forms your industry gives every business, such as a warranty claim, sent to your own inbox.
 - **0.63.0** (28 November 2026): Industry words: an industry's menu speaks its own language, with its own titles and rules.
