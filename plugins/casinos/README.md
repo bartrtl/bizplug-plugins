@@ -1,6 +1,6 @@
 # BizPlug Casinos & Gaming
 
-Version 0.70.0. Hotel rooms and show tickets (no wagering) for casinos & gaming businesses.
+Version 0.71.0. Hotel rooms and show tickets (no wagering) for casinos & gaming businesses.
 
 - Main function: Hotel rooms and show tickets (no wagering)
 - MCP server URL: `https://mcp.bizplug.ai/plugin/casinos` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.70.0. Hotel rooms and show tickets (no wagering) for casinos & gaming 
 
 ## Changes
 
+- **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.
 - **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
 - **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.
 - **0.67.0** (29 November 2026): Check before sending: a request is sent only after the customer has seen their details and said yes.

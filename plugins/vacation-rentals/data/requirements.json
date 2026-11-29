@@ -288,7 +288,8 @@
       "collect": [
         "Copy each bookable option and its standard published rate from the website or booking engine.",
         "Use the rate customers see before discounts. Note in faqs.csv whether taxes and fees are included."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "blocked",
@@ -325,7 +326,8 @@
       ],
       "collect": [
         "Add closures and sold-out periods the owner knows about. This is not a live calendar; BizPlug confirms each request with the business."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "rates",
@@ -370,7 +372,8 @@
       ],
       "collect": [
         "Copy the business's own published seasonal or holiday rates. Only rates customers can see; BizPlug confirms each request with the business."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "services",

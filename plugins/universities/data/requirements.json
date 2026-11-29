@@ -183,7 +183,8 @@
       ],
       "collect": [
         "List each appointment, class, tour or call type from the booking page or price list, with its length and published price."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "hours",
@@ -220,7 +221,8 @@
       ],
       "collect": [
         "Use the hours appointments are taken, which can differ from opening hours. One row per open day."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "services",

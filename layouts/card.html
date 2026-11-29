@@ -726,7 +726,7 @@ function receive(sc) {
     // 0.50.0: a trip asked for one day opens on that day.
     if (sc.view === "itinerary" && sc.itinerary) state.texp = sc.itinerary.day || 0;
     if (sc.view === "collection" && sc.collection) { state.f.cq = sc.collection.query || ""; if (sc.collection.open) { state.sel = sc.collection.open; sc.view = "collitem"; } }
-    if (sc.view === "members" && sc.members) { (sc.members.items || []).forEach((x) => { state.mem[x.id] = x; }); state.f.mq = sc.members.query || ""; }
+    if (sc.view === "members" && sc.members) { (sc.members.items || []).forEach((x) => { state.mem[x.id] = x; }); state.f.mq = sc.members.query || ""; state.mpage = 0; }
     state.view = sc.view;
   }
   state.busy = false; state.error = "";
@@ -1814,7 +1814,11 @@ function membersView() {
     (inds.length ? chips(inds, "data-mind", "All", d.industry) : "") +
     (locs.length > 1 ? '<div class="qlabel" style="margin-top:8px">' + (w ? esc(memberCap(w.place)) : "Where") + "</div>" + chips(locs, "data-mloc", w ? "Any " + esc(w.place) : "Anywhere", d.location) : "") +
     '<div class="actions" style="margin:12px 0"><button class="btn go" data-act="collab">Find a collaborator</button></div>';
-  const items = d.items || [];
+  // 0.71.0 (memberPages): the whole list arrives, and the card shows d.page of it at a time with Show more.
+  const all = d.items || [];
+  const upTo = d.page ? (state.mpage || d.page) : all.length;
+  const items = all.slice(0, upTo);
+  const moreBtn = all.length > upTo ? '<div class="actions" style="margin:12px 0"><button class="btn" data-act="mmore">Show ' + Math.min(d.page, all.length - upTo) + ' more</button><span class="qlabel" style="margin-left:8px">' + upTo + ' of ' + all.length + '</span></div>' : "";
   if (!items.length) return head + '<div class="empty">No ' + (w ? esc(w.one) : "member") + " matches" + (d.query ? ' "' + esc(d.query) + '"' : "") + ". Try other words or another filter.</div>" + errLine() + links("members");
   // 0.25.0: each member with its logo, and the list's size at the top when nothing narrows it.
   const logos = items.some((x) => "logo" in x);
@@ -1830,7 +1834,7 @@ function membersView() {
   const stats = logos && !d.query && !d.industry && !d.location && d.total
     ? '<div class="stats"><div class="stat"><b>' + d.total + "</b><span>" + (w ? esc(w.many) : "members") + "</span></div>" + (inds.length ? '<div class="stat"><b>' + inds.length + "</b><span>" + (w ? esc(w.categories) : "industries") + "</span></div>" : "") + (locs.length > 1 ? '<div class="stat"><b>' + locs.length + "</b><span>" + (w ? esc(w.places) : "areas") + "</span></div>" : "") + "</div>"
     : "";
-  return head.replace('<div class="find">', stats + '<div class="find">') + '<div class="' + (grid ? "lgrid" : "list") + '">' + rows + "</div>" + (d.more ? '<div class="note">' + d.more + " more: search or choose a filter to narrow the list.</div>" : "") + errLine() +
+  return head.replace('<div class="find">', stats + '<div class="find">') + '<div class="' + (grid ? "lgrid" : "list") + '">' + rows + "</div>" + moreBtn + (d.more ? '<div class="note">' + d.more + " more: search or choose a filter to narrow the list.</div>" : "") + errLine() +
     '<div class="note">These are the details ' + esc(d.business || "the business") + " lists for its " + (w ? esc(w.many) + ". You contact one" : "members. You contact a member") + " directly; nobody introduces you or passes a message on.</div>" + links("members") +
     (state.fly && state.mem[state.fly] && listPanel() ? memberFly(state.mem[state.fly], "member") : "");
 }
@@ -1838,7 +1842,7 @@ function memberView() {
   const m = state.mem[state.sel];
   if (!m) return membersView();
   const row = (label, value) => (value ? "<tr><td>" + label + "</td><td>" + esc(value) + "</td></tr>" : "");
-  const web = /^https:\/\//.test(m.website), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email);
+  const web = /^https:\/\//.test(m.website), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email), ig = /^https:\/\/www\.instagram\.com\//.test(m.instagram || "");
   const facts = row("Looking for", m.lookingFor) + row("Offers", m.offers) + row("Phone", m.phone) + (web ? "" : row("Website", m.website)) + (mail ? row("Email", m.email) : "") + row("Address", m.address);
   // 0.26.0: the member's LinkedIn page, and More about: a panel with its longer profile and Ask ChatGPT for more.
   const li = /^https:\/\//.test(m.linkedin || "");
@@ -1849,7 +1853,7 @@ function memberView() {
   return top(m.name) + hero +
     (m.description ? '<p class="about" style="margin:0 0 4px">' + esc(m.description) + "</p>" : "") + (facts ? '<table class="tbl">' + facts + "</table>" : "") +
     (web || mail || p().memberWrite ? '<div class="actions" style="margin-top:14px">' + (p().memberWrite ? '<button class="primary" data-act="mwrite">Write to them</button>' : "") + (web ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") +
-      (mail ? '<button class="btn" data-href="mailto:' + esc(m.email) + '">' + icon("mail") + "Email</button>" : "") + (li ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") + "</div>" : "") +
+      (mail ? '<button class="btn" data-href="mailto:' + esc(m.email) + '">' + icon("mail") + "Email</button>" : "") + (li ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") + (ig ? '<button class="btn" data-href="' + esc(m.instagram) + '">Instagram</button>' : "") + "</div>" : (ig ? '<div class="actions" style="margin-top:14px"><button class="btn" data-href="' + esc(m.instagram) + '">Instagram</button></div>' : "")) +
     (more ? '<button class="tile wide morebtn" ' + (listMode() === "chat" ? 'data-own="1" data-ask="' + esc("Tell me more about " + m.name + (web ? " (" + m.website + ")" : "") + ": what they do, recent news, and how I could work with them. You may use what you know and search the web; tell me which parts are not from " + ((state.data.members || {}).business || "the business") + "'s " + (mw() ? mw().one : "member") + " list.") + '"' : 'data-act="mfly"') + '><span class="ic">' + icon("lookup") + '</span><div><div class="tt">More about ' + esc(m.name) + '</div><div class="dd">' + (m.about || (m.highlights || []).length ? (mw() ? "What they do and where it comes from" : "What they do, their main services and where it comes from") : "Ask " + AI() + " what it knows or finds about them") + "</div></div></button>" : "") +
     '<div class="note">These are the contact details listed for ' + esc(m.name) + ". You write or call them yourself: " + esc((state.data.members || {}).business || "the business") + " and BizPlug do not introduce you, pass a message on or vouch for " + (mw() ? "any " + esc(mw().one) : "a member") + ".</div>" +
     (more && state.fly === state.sel ? memberFly(m) : "");
@@ -1874,7 +1878,7 @@ function companyFly(m, biz, sub, badge, listName, profile, kind) {
     ((m.highlights || []).length ? '<div class="qlabel" style="margin-top:12px">Highlights</div><ul class="hl">' + m.highlights.map((h) => "<li>" + esc(h) + "</li>").join("") + "</ul>" : "") +
     (m.address ? '<div class="qlabel" style="margin-top:12px">Address</div><div class="bl" style="margin-top:3px">' + esc(m.address) + "</div>" : "") +
     (sites.length ? '<div class="note">From ' + sites.map(esc).join(", ") + ", listed by " + esc(biz) + ".</div>" : "") +
-    '<div class="actions" style="margin-top:14px">' + (ask ? '<button class="primary" data-own="1" data-ask="' + esc(prompt) + '">Ask ' + esc(AI()) + ' for more</button>' : "") + (/^https:\/\//.test(m.website || "") ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") + (/^https:\/\//.test(m.linkedin || "") ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") +
+    '<div class="actions" style="margin-top:14px">' + (ask ? '<button class="primary" data-own="1" data-ask="' + esc(prompt) + '">Ask ' + esc(AI()) + ' for more</button>' : "") + (/^https:\/\//.test(m.website || "") ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") + (/^https:\/\//.test(m.linkedin || "") ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") + (/^https:\/\/www\.instagram\.com\//.test(m.instagram || "") ? '<button class="btn" data-href="' + esc(m.instagram) + '">Instagram</button>' : "") +
       (profile ? '<button class="btn" data-profile="' + profile + '">Contact details</button>' : "") + "</div>" +
     (ask ? '<div class="note"><b>The answer appears in the chat below this card: scroll down to read it.</b> Ask ' + esc(AI()) + ' for more continues in the chat, where ' + esc(AI()) + ' may add what it knows or finds on the web. That part does not come from ' + esc(biz) + "&rsquo;s list; check anything important with the " + esc(kind || "company") + ".</div>"
       : '<div class="note">As listed by ' + esc(biz) + ". Check anything important with the " + esc(kind || "company") + ".</div>") + "</div></div>";
@@ -3369,6 +3373,7 @@ function render() {
   }));
   // ---- Members (version 0.12.0) ----
   on('[data-act="mfind"]', () => findMembers());
+  on('[data-act="mmore"]', () => { const d = state.data.members || {}; state.mpage = (state.mpage || d.page || 0) + (d.page || 0); render(); });
   on("[data-mind]", (b) => findMembers({ industry: b.dataset.mind }));
   on("[data-mloc]", (b) => findMembers({ location: b.dataset.mloc }));
   on('[data-act="cfind"]', () => findCollection());

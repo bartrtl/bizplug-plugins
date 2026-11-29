@@ -121,6 +121,7 @@ Columns (first row of the file, exactly these names):
 - `highlights`: Highlights, text. A few main services or programmes, separated by semicolons. Example: Brand identity; Websites; Packaging
 - `address`: Address, text. The member's office address, as it publishes it. Example: Tornado Tower, West Bay, Doha
 - `linkedin`: LinkedIn, url. The member's company page on LinkedIn. Example: https://www.linkedin.com/company/example
+- `instagram`: Instagram, text. The member's Instagram handle or link (plug-in 0.71.0). Example: @example
 - `sources`: Sources, text. The member's own pages these details come from, separated by semicolons. Example: https://example.com/about
 - `logo`: Logo URL, url. The member's own logo as an https PNG, JPEG or WebP image (not SVG). Shown next to its name in the card from plug-in version 0.25.0; without one the card shows its initials. Example: https://example.com/logo.png
 

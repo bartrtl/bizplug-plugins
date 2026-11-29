@@ -175,7 +175,8 @@
       ],
       "collect": [
         "Export open references and their statuses from the case or ticket system. Remove names, addresses and any personal details first."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "services",
@@ -347,6 +348,14 @@
           "type": "url",
           "example": "https://www.linkedin.com/company/example",
           "help": "The member's company page on LinkedIn."
+        },
+        {
+          "key": "instagram",
+          "label": "Instagram",
+          "required": false,
+          "type": "text",
+          "example": "@example",
+          "help": "The member's Instagram handle or link (plug-in 0.71.0)."
         },
         {
           "key": "sources",

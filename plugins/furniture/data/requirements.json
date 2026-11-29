@@ -210,7 +210,8 @@
         "Export the product or menu list from the point-of-sale or online shop (Square, Shopify, Toast, Clover and similar all export CSV), or copy it from the website menu.",
         "Map the export's columns to the template: one row per item, price as a plain number.",
         "Only include photos the business owns."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "services",

@@ -207,7 +207,8 @@
       ],
       "collect": [
         "Copy the published price list or rate card. Only include prices the business is happy to publish as estimates."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "services",

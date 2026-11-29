@@ -160,10 +160,11 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plug-in. Questions: info@bizplug.ai.
 
-## Version 0.70.0
+## Version 0.71.0
 
 All 89 plug-ins share one version. What changed in each:
 
+- **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.
 - **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
 - **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.
 - **0.67.0** (29 November 2026): Check before sending: a request is sent only after the customer has seen their details and said yes.

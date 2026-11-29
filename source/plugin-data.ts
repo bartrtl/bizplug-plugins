@@ -31,6 +31,8 @@ export type Dataset = {
   required: boolean;
   /** A required file that is not needed when one of these is given instead (a show needs no venue inventory). */
   unless?: string[];
+  /** 0.71.0: one of the engine's own files, not needed by a plug-in that leaves out all of the industry's own tools (`without`). */
+  engine?: boolean;
   /** One row (business details) or many. */
   single?: boolean;
   maxRows: number;
@@ -265,8 +267,14 @@ const sponsorsDataset: Dataset = {
 };
 
 /** The required files not accepted yet. A required file with `unless` is not needed when one of those files is. */
-export function missingRequired(spec: PluginDataSpec, accepted: (id: string) => boolean): Dataset[] {
-  return spec.datasets.filter((d) => d.required && !accepted(d.id) && !(d.unless ?? []).some(accepted));
+export function missingRequired(spec: PluginDataSpec, accepted: (id: string) => boolean, without?: readonly string[] | null): Dataset[] {
+  const engineOut = leavesOutEngine(spec.industry, without);
+  return spec.datasets.filter((d) => d.required && !accepted(d.id) && !(d.unless ?? []).some(accepted) && !(engineOut && d.engine));
+}
+/** Whether a plug-in leaves out every one of its industry's own tools (`without`), so their files are not needed. */
+export function leavesOutEngine(industry: string, without?: readonly string[] | null): boolean {
+  const tools = getFunction(industry)?.tools ?? [];
+  return Boolean(without?.length) && tools.length > 0 && tools.every((t) => without!.includes(t));
 }
 
 // Coworking and chambers (`members` in industry-functions.ts): the member businesses find_members searches, from
@@ -293,6 +301,7 @@ const membersDataset: Dataset = {
     col("highlights", "Highlights", false, "text", "Brand identity; Websites; Packaging", "A few main services or programmes, separated by semicolons."),
     col("address", "Address", false, "text", "Tornado Tower, West Bay, Doha", "The member's office address, as it publishes it."),
     col("linkedin", "LinkedIn", false, "url", "https://www.linkedin.com/company/example", "The member's company page on LinkedIn."),
+    col("instagram", "Instagram", false, "text", "@example", "The member's Instagram handle or link (plug-in 0.71.0)."),
     col("sources", "Sources", false, "text", "https://example.com/about", "The member's own pages these details come from, separated by semicolons."),
     col("logo", "Logo URL", false, "url", "https://example.com/logo.png", "The member's own logo as an https PNG, JPEG or WebP image (not SVG). Shown next to its name in the card from plug-in version 0.25.0; without one the card shows its initials."),
   ],
@@ -862,7 +871,7 @@ export function dataSpec(industry: string): PluginDataSpec | null {
     datasets: [
       businessDataset(ind.name, ex, Boolean(fn.software), fn.engine === "order", Boolean(fn.itinerary), Boolean(fn.concierge)),
       // 0.18.0: a show or conference publishes its programme instead of a venue's spaces.
-      ...engineDatasets(fn.engine, fn.noun, ex).map((d) => (fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : d)),
+      ...engineDatasets(fn.engine, fn.noun, ex).map((d) => ({ ...(fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : d), engine: true })),
       servicesDataset(ex),
       faqDataset(ex),
       // A member list is spread over a city or region, except in one building of a coworking business (as membersSchemaFor in plugin-mcp.ts).

@@ -175,7 +175,8 @@
       ],
       "collect": [
         "Export open references and their statuses from the case or ticket system. Remove names, addresses and any personal details first."
-      ]
+      ],
+      "engine": true
     },
     {
       "id": "services",
