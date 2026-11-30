@@ -4,7 +4,7 @@
 
 Published by **Bart Cant - msg2ai**.
 
-The standard BizPlug plug-in for each of 90 industries. A plug-in is an MCP (Model Context Protocol) server, hosted by BizPlug, that lets a business's customers ask questions and send orders, bookings or requests from inside ChatGPT. The business confirms every request itself. Customers pay the business directly: a Pay online button after a request opens the business's own payment page (Stripe is the official payment provider; PayPal, Square and other payment pages work too), and the money never passes through BizPlug.
+The standard BizPlug plug-in for each of 91 industries. A plug-in is an MCP (Model Context Protocol) server, hosted by BizPlug, that lets a business's customers ask questions and send orders, bookings or requests from inside ChatGPT. The business confirms every request itself. Customers pay the business directly: a Pay online button after a request opens the business's own payment page (Stripe is the official payment provider; PayPal, Square and other payment pages work too), and the money never passes through BizPlug.
 
 This repository holds the plug-in **packages**: what each plug-in is called, what its tools do, where its server lives and what data a business provides to get its own copy. It is generated from the BizPlug website's data files on every release, so please do not edit it by hand. It also holds the source files those packages are generated from (see below). The server that answers the tools and all business data are not part of this repository.
 
@@ -14,7 +14,7 @@ Everyone who builds a plug-in for BizPlug starts in this repository. First decid
 
 | Your idea | What you do here |
 | --- | --- |
-| **A business** that fits one of the 90 industries below (a yoga studio is Fitness & Gyms, a vegan restaurant is Restaurants & Food Service) | Nothing here: the business signs up at https://www.bizplug.ai/portal, picks its industry and gets its own plug-in |
+| **A business** that fits one of the 91 industries below (a yoga studio is Fitness & Gyms, a vegan restaurant is Restaurants & Food Service) | Nothing here: the business signs up at https://www.bizplug.ai/portal, picks its industry and gets its own plug-in |
 | **A new industry**: what its customers do, or the words its plug-in needs, fit none of the industries | **One JSON file**, `community/industries/<slug>.json`. No code: the file defines the plug-in, and BizPlug serves it. Steps below |
 | **Your own MCP server or tool** (open source, or one you host) | A package in `community/plugins/<name>/`: see [CONTRIBUTING.md](CONTRIBUTING.md) |
 
@@ -84,7 +84,7 @@ plugins/<industry>/
   data/AGENT_INSTRUCTIONS.md   how a person or an AI agent collects and submits that data
 ```
 
-Every plug-in has at least these six tools: a menu (`show_menu`), a look-up, a request, a status check, `get_business_info` and `get_contact`; options, collections and forms add more ([INDUSTRIES.md](INDUSTRIES.md)). The look-up, request and status tools are named for the industry, for example `get_menu`, `place_pickup_order` and `get_order_status` for Coffee Shops & Cafes. Chambers of Commerce & Business Associations, Coworking & Offices, School Clubs have one more, `find_members`, which finds the member businesses a business has published; a person contacts a member directly. Coworking & Offices also has `get_visit_options`, `book_tour` and `request_day_pass`, for tours and day passes at the locations a business has published; the business confirms each one.
+Every plug-in has at least these six tools: a menu (`show_menu`), a look-up, a request, a status check, `get_business_info` and `get_contact`; options, collections and forms add more ([INDUSTRIES.md](INDUSTRIES.md)). The look-up, request and status tools are named for the industry, for example `get_menu`, `place_pickup_order` and `get_order_status` for Coffee Shops & Cafes. Chambers of Commerce & Business Associations, Startup Directories, Coworking & Offices, School Clubs have one more, `find_members`, which finds the member businesses a business has published; a person contacts a member directly. Coworking & Offices also has `get_visit_options`, `book_tour` and `request_day_pass`, for tours and day passes at the locations a business has published; the business confirms each one.
 
 ## Source
 
@@ -160,10 +160,11 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plug-in. Questions: info@bizplug.ai.
 
-## Version 0.71.0
+## Version 0.72.0
 
-All 90 plug-ins share one version. What changed in each:
+All 91 plug-ins share one version. What changed in each:
 
+- **0.72.0** (30 November 2026): A ranked shortlist for a startup list: the startups ranked against an investor's thesis and priorities, with why, and first messages to several founders at once.
 - **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.
 - **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
 - **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.
@@ -251,7 +252,7 @@ The plug-ins BizPlug serves besides the industry plug-ins, newest first, as on h
 | [gener8tor Charlotte Startups for Investors](plugins/gener8tor-charlotte) | Startup directory | 2026-11-15 | Find the gBETA Charlotte startups that match your investment thesis. | `https://mcp.bizplug.ai/plugin/startups/gener8tor-charlotte` |
 | [Web Summit Qatar Startups for Investors](plugins/websummit-qatar) | Startup directory | 2026-11-14 | Find Web Summit Qatar 2026 startups that match your investment thesis. | `https://mcp.bizplug.ai/plugin/startups/websummit-qatar` |
 
-## The 90 industry plug-ins
+## The 91 industry plug-ins
 
 The standard plug-in of each industry, as on https://www.bizplug.ai/plugins/industries. A business gets its own copy, built from its profile.
 
@@ -366,6 +367,7 @@ The standard plug-in of each industry, as on https://www.bizplug.ai/plugins/indu
 | [Crypto & Fintech](plugins/crypto) | Fee estimate and onboarding request | `https://mcp.bizplug.ai/plugin/crypto` |
 | [Tax & Accounting](plugins/accounting) | Book a tax or bookkeeping consult | `https://mcp.bizplug.ai/plugin/accounting` |
 | [Chambers of Commerce & Business Associations](plugins/chambers) | Chamber information, membership enquiries and member businesses | `https://mcp.bizplug.ai/plugin/chambers` |
+| [Startup Directories](plugins/startup-directories) | Startup lists for investors, ranked against a thesis | `https://mcp.bizplug.ai/plugin/startup-directories` |
 | [Recruiting & Staffing](plugins/recruiting) | Book an intro call for employers or candidates | `https://mcp.bizplug.ai/plugin/recruiting` |
 | [HR & Internal Comms](plugins/hr-comms) | Book a platform demo | `https://mcp.bizplug.ai/plugin/hr-comms` |
 | [Cybersecurity](plugins/cybersecurity) | Book a security assessment call | `https://mcp.bizplug.ai/plugin/cybersecurity` |

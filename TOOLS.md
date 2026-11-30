@@ -1,6 +1,6 @@
 # Tools
 
-Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.71.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
+Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.72.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
 
 ## How a plug-in is called
 
@@ -404,7 +404,7 @@ Read-only.
 | --- | --- | --- | --- |
 | `reference` | string | yes | The reference returned when the request was made, e.g. BP-7K2Q9D. |
 
-<details><summary>Tool names of the 10 track industries</summary>
+<details><summary>Tool names of the 11 track industries</summary>
 
 | Industry | Look-up | Request | Status |
 | --- | --- | --- | --- |
@@ -413,6 +413,7 @@ Read-only.
 | Property Management | `lookup_request_status` | `submit_maintenance_request` | `get_request_status` |
 | Nonprofits & Charities | `lookup_request_status` | `submit_volunteer_or_donation_request` | `get_request_status` |
 | Chambers of Commerce & Business Associations | `lookup_membership_reference` | `send_chamber_enquiry` | `get_enquiry_status` |
+| Startup Directories | `lookup_application_reference` | `send_programme_enquiry` | `get_enquiry_status` |
 | Membership Associations | `lookup_membership_status` | `submit_membership_request` | `get_request_status` |
 | Political Campaigns & Advocacy | `lookup_signup_status` | `submit_volunteer_signup` | `get_signup_status` |
 | Airlines | `lookup_flight_status` | `submit_support_request` | `get_request_status` |
@@ -601,7 +602,7 @@ How the plug-in's instructions tell the assistant to use it: Pass the code exact
 
 ### `find_members` (Members)
 
-Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, School Clubs.
+Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs.
 
 How the plug-in's instructions tell the assistant to use it: Share only what the business lists for a member.
 
@@ -613,7 +614,7 @@ How the plug-in's instructions tell the assistant to use it: Share only what the
 
 ### `write_to_member` (Write to a member)
 
-Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, School Clubs.
+Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs.
 
 How the plug-in's instructions tell the assistant to use it: Use it when the person wants to contact a member they found with find_members.
 
@@ -706,6 +707,20 @@ How the plug-in's instructions tell the assistant to use it: Use only once the c
 | `name` | string | yes | Customer's name. |
 | `email` | string | yes | Email the support team can reply to. |
 | `phone` | string |  | Optional phone number. |
+
+### `rank_members` (Ranked shortlist)
+
+Read-only. Only when the business published its member businesses (members.csv). Industries: Startup Directories.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | string |  | What the person looks for in a startup, in English and in their words (translated if they write in another language), e.g. 'B2B software that cuts costs for clinics'. |
+| `priorities` | array of string |  | What matters most to the person, most important first, in English, e.g. ['healthcare', 'AI', 'B2B']. Earlier priorities weigh more. |
+| `industry` | string |  | Optional must-have sector, as listed. Others are not considered. |
+| `location` | string |  | Optional must-have cohort, as listed. Others are not considered. |
+| `prefer_locations` | array of string |  | Optional preferred cohorts: they raise the fit but exclude nobody. |
+| `exclude` | array of string |  | Optional: leave out startups whose entry mentions any of these. |
+| `limit` | integer |  | How many to rank (default 10). |
 
 ### `find_harbour_services` (Harbour services)
 

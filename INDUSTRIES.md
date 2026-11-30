@@ -1,6 +1,6 @@
 # Industry plug-ins
 
-BizPlug has a standard plug-in for each of 90 industries. Each one is a package in [`plugins/<slug>/`](plugins), and every business in that industry can get its own copy, built from its own profile. This page explains what an industry plug-in is made of, and how to propose a new industry.
+BizPlug has a standard plug-in for each of 91 industries. Each one is a package in [`plugins/<slug>/`](plugins), and every business in that industry can get its own copy, built from its own profile. This page explains what an industry plug-in is made of, and how to propose a new industry.
 
 This page is generated with the rest of the repository, so please do not edit it by hand. A new industry is added with a pull request here that adds one file, `community/industries/<slug>.json`: once it is merged, that file is the industry ([below](#add-a-new-industry)). Never add a package to `plugins/` yourself: those folders are generated from the BizPlug website, so one added by hand would be overwritten by the next update.
 
@@ -72,7 +72,7 @@ Look up a reference the customer already has, send a new request, check its stat
 
 - Tools, as Government & Public Sector names them: `lookup_case_status` (Look up a reference), `submit_service_request` (Send a request), `get_request_status` (Request status). The tool names differ from industry to industry.
 - Data the engine adds: `records.csv`.
-- 10 industries: Government & Public Sector, Utilities & Energy, Property Management, Nonprofits & Charities, Chambers of Commerce & Business Associations, Membership Associations, Political Campaigns & Advocacy, Airlines, Public Transit & Mobility, Pharmacies.
+- 11 industries: Government & Public Sector, Utilities & Energy, Property Management, Nonprofits & Charities, Chambers of Commerce & Business Associations, Startup Directories, Membership Associations, Political Campaigns & Advocacy, Airlines, Public Transit & Mobility, Pharmacies.
 
 ### Options
 
@@ -80,13 +80,13 @@ A few industries switch on an option that adds tools, menu options and data file
 
 | Option | What it adds | Tools | Data files | Industries |
 | --- | --- | --- | --- | --- |
-| `members` | The business may publish its member businesses. People search them and contact a member directly; nobody introduces or forwards. | `find_members`, `write_to_member` | `members.csv` | Coworking & Offices, Chambers of Commerce & Business Associations, School Clubs |
+| `members` | The business may publish its member businesses. People search them and contact a member directly; nobody introduces or forwards. | `find_members`, `write_to_member` | `members.csv` | Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs |
 | `infoFirst` | The menu starts with Ask a question, because the plug-in mainly explains the business. Committees and News & events show when the business published them. | none | `committees.csv`, `news.csv`, `newsletter.csv` | Chambers of Commerce & Business Associations |
 | `software` | A software product: the menu is Features, Pricing, Help & guides, Support and Book a demo. | `get_features`, `get_pricing`, `search_help`, `request_support` | `features.csv`, `plans.csv`, `guides.csv` | SaaS & Software |
 | `visits` | The business may publish its locations, with tours and day passes. The business confirms each one. | `get_visit_options`, `book_tour`, `request_day_pass` | `locations.csv` | Coworking & Offices |
 | `show` | A show or conference that published its programme gets an event guide (agenda, speakers, exhibitors and sponsors, enquiries) instead of the venue's menu. | `get_agenda`, `find_speakers`, `find_exhibitors`, `send_event_enquiry` | `sessions.csv`, `speakers.csv`, `exhibitors.csv`, `sponsors.csv` | Events & Conferences |
 
-32 industries also carry a rule the assistant always follows, given in the plug-in's instructions; for example, health plug-ins never give medical advice, and finance plug-ins never ask for account numbers.
+33 industries also carry a rule the assistant always follows, given in the plug-in's instructions; for example, health plug-ins never give medical advice, and finance plug-ins never ask for account numbers.
 
 ### Groups
 
@@ -100,10 +100,10 @@ The website groups the industries like this:
 | Health & wellness | 13 | Healthcare & Clinics, Fitness & Gyms, Beauty & Salons, Dental Practices, ... |
 | Community & public | 14 | Education & Schools, Logistics & Delivery, Government & Public Sector, Utilities & Energy, ... |
 | Travel & leisure | 16 | Travel & Tourism, Airlines, Cruise Lines, Vacation Rentals, ... |
-| Finance & B2B | 12 | Financial Services & Banking, Insurance, Legal Services, Lending & Mortgages, ... |
+| Finance & B2B | 13 | Financial Services & Banking, Insurance, Legal Services, Lending & Mortgages, ... |
 | Home & trades | 9 | HVAC & Heating/Cooling, Plumbing, Electricians, Cleaning Services, ... |
 
-Added since the first 81: School Clubs (`school-clubs`, 2026-11-29), Tour Operators (`tour-operators`, 2026-11-25), Destination Management Companies (`dmc`, 2026-11-25), Vacation Rentals (`vacation-rentals`, 2026-11-23), Activity Calendar (`activity-calendar`, 2026-11-23), Tourism Bureaus & Destinations (`tourism-bureaus`, 2026-11-23), Florists & Flower Delivery (`florists`, 2026-11-21), Restaurant Reservations (`restaurant-reservations`, 2026-11-21), Chambers of Commerce & Business Associations (`chambers`, 2026-11-18).
+Added since the first 81: Startup Directories (`startup-directories`, 2026-11-30), School Clubs (`school-clubs`, 2026-11-29), Tour Operators (`tour-operators`, 2026-11-25), Destination Management Companies (`dmc`, 2026-11-25), Vacation Rentals (`vacation-rentals`, 2026-11-23), Activity Calendar (`activity-calendar`, 2026-11-23), Tourism Bureaus & Destinations (`tourism-bureaus`, 2026-11-23), Florists & Flower Delivery (`florists`, 2026-11-21), Restaurant Reservations (`restaurant-reservations`, 2026-11-21), Chambers of Commerce & Business Associations (`chambers`, 2026-11-18).
 
 ## Contributed industries
 
@@ -131,7 +131,7 @@ Most businesses already have their industry here, often under another name. An i
 
 A new industry is right only when the existing ones would be wrong for its customers: what they mainly do (order, book dates, book a time, ask for a quote, follow a request) or the words of the plug-in (what is booked or ordered, its tools, its rules) do not fit any industry here. A different name, a niche, a city or a type of customer is not enough.
 
-1. Look through the tables in the [README](README.md#the-90-industry-plug-ins) and the groups above, and search this page for the words your customers use.
+1. Look through the tables in the [README](README.md#the-91-industry-plug-ins) and the groups above, and search this page for the words your customers use.
 2. Run the check below on your file: it lists the existing industries that look most like yours. Read each one's package in `plugins/<slug>/` and try it on its sample business.
 3. If one fits, there is nothing to add here: the business signs up at https://www.bizplug.ai/portal, picks that industry, and gets its own plug-in. Close to fitting but missing something (a field, a tool, a menu option)? Ask for it with the [Propose a new industry](https://github.com/msg2ai/bizplug-plugins/issues/new?template=new-industry.yml) form, saying which industry it is for. The team then decides whether to add it to that industry, where every business in it would get it.
 4. If none fits, say in your pull request which one is closest and what a customer does in yours that it cannot. The team does not merge an industry that an existing one already covers.

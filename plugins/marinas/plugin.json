@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bizplug-marinas",
-  "version": "0.71.0",
+  "version": "0.72.0",
   "description": "The marinas & boat slips plug-in from BizPlug. Main function: visitor berths by the night and harbour services. It works from the business's own published profile, covering visitor berths and nightly rates, boat length limits, fuel, water and shore power, showers and laundry, haul-out and the harbour area, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Never give navigation, weather or tide advice; the harbour master confirms every berth and arrival time. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
   "author": {
     "name": "Bart Cant - msg2ai",

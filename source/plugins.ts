@@ -8,7 +8,7 @@ import { pricing } from "@/lib/pricing";
 import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 
-export const PLUGIN_VERSION = "0.71.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.72.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -33,7 +33,7 @@ export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: bo
 
 /** One option of a plug-in's menu: what show_menu returns in ChatGPT and what the plug-in pages list. */
 /** `kind` tells the ChatGPT card (widgets/plugin-widget.ts) which inputs the option asks for. */
-export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "collection";
+export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "collection" | "shortlist";
 /**
  * `only`: on a software plug-in (industry-functions.ts `software`), the option belongs to the menu from plug-in
  * 0.15.0 ("software") or to the menu before it ("legacy"); plugin-mcp.ts shows the one a business's version has.
@@ -69,6 +69,8 @@ const lower = (s: string) => s.toLowerCase();
 export const MEMBERS_TOOL = "find_members";
 /** 0.21.0 (`memberMessages`): drafts a first message from the person to one member; nothing is sent (members.ts). */
 export const MEMBER_MESSAGE_TOOL = "write_to_member";
+/** 0.72.0 (`memberShortlist`): ranks the member list against what the person looks for (member-shortlist.ts). Industries with `shortlist`. */
+export const MEMBER_SHORTLIST_TOOL = "rank_members";
 /** 0.32.0 (`formLinks`, form-links.ts): one of the business's own forms, as a link prefilled with what the customer said. */
 export const FORM_TOOL = "open_form";
 
@@ -115,7 +117,7 @@ export const isConciergeTool = (name: string) => (Object.values(CONCIERGE_TOOLS)
 export const ITINERARY_TOOLS = { find: "find_itineraries", get: "get_itinerary", mine: "open_my_trip" } as const;
 export const isItineraryTool = (name: string) => (Object.values(ITINERARY_TOOLS) as string[]).includes(name);
 /** Who publishes the member list, in the tool copy: coworking's wording is unchanged since 0.12.0. */
-const MEMBERS_HOST: Record<string, string> = { coworking: "the coworking business", chambers: "the chamber or association" };
+const MEMBERS_HOST: Record<string, string> = { coworking: "the coworking business", chambers: "the chamber or association", "startup-directories": "the list" };
 const membersDirect = (slug: string) =>
   `Contact is direct: the person writes or calls the member themselves, and neither ${MEMBERS_HOST[slug] ?? "the business"} nor BizPlug introduces, forwards or vouches.`;
 
@@ -262,14 +264,20 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
         { tool: ITINERARY_TOOLS.find, kind: "trips", title: dmc ? "Sample packages" : "Itineraries", description: dmc ? "Sample packages day by day with pictures, and what each costs." : "The itineraries day by day with pictures: where you go, where you stay and what is included.", example: dmc ? "Show me a 10-day Peru package with Machu Picchu" : "Show me the river cruise day by day" },
       ]
     : [];
+  const members: MenuOption[] = fn.members
+    ? [{ tool: MEMBERS_TOOL, kind: "members" as const, title: "Members", description: "The member businesses here, when the business has published its member list: find one by name, kind of business, or what you need or offer, and contact it directly.", example: "Which member businesses here could help with web design?" }]
+    : [];
+  // 0.72.0: a list that is the plug-in's main job (startup directories) starts with it and its ranked shortlist.
+  const shortlist: MenuOption[] = fn.members && fn.shortlist
+    ? [{ tool: MEMBER_SHORTLIST_TOOL, kind: "shortlist", title: "Ranked shortlist", description: "Say what you look for and what matters most: the entries that fit best, ranked, with why and what they do not mention.", example: "Rank the ones that fit B2B software for healthcare." }]
+    : [];
   return [
+    ...(fn.shortlist ? [...members, ...shortlist] : []),
     ...(fn.infoFirst ? [question, ...showcase, step(1), step(0), ...visits] : [...itinerary, step(0), ...concierge, step(1), ...visits, question]),
     step(2),
     // 0.62.0: the industry's own collections, after the request, each only for a business that published rows (plugin-mcp.ts).
     ...(fn.collections ?? []).map((c) => ({ tool: c.tool, kind: "collection" as const, key: c.key, title: c.title, description: c.description, example: c.ask })),
-    ...(fn.members
-      ? [{ tool: MEMBERS_TOOL, kind: "members" as const, title: "Members", description: "The member businesses here, when the business has published its member list: find one by name, kind of business, or what you need or offer, and contact it directly.", example: "Which member businesses here could help with web design?" }]
-      : []),
+    ...(fn.shortlist ? [] : members),
     // 0.32.0, every industry: the business's own forms (applications, registrations, surveys), when it saved some.
     { tool: FORM_TOOL, kind: "forms", title: "Forms", description: "The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.", example: "I would like to apply." },
     // 0.30.0, every industry: the business's social media, shown only for a business that published it.
@@ -354,6 +362,15 @@ export function buildPlugin(i: Industry): IndustryPlugin {
             description: `Draft a first message from the person to one member business, in their own words and signed with their own name, and return the member's own published ways to receive it: an email link with the draft filled in, WhatsApp on the member's number, its website. Nothing is sent: the person reads the draft and sends it themselves. Use it when the person wants to contact a member they found with ${MEMBERS_TOOL}. ${membersDirect(i.slug)}`,
             readOnly: true,
           },
+          // 0.72.0: the ranked shortlist, on industries with `shortlist` (member-shortlist.ts).
+          ...(fn.shortlist
+            ? [{
+                name: MEMBER_SHORTLIST_TOOL,
+                title: "Ranked shortlist",
+                description: `Rank the member list of this ${noun} business against what the person looks for (their needs or thesis, in their words) and what matters most to them, in order. Each entry gets a 0-100 fit with the reasons (which of their words and priorities its published entry mentions) and what it does not mention. The fit is keyword matching on what the business lists, not a judgement of quality or a recommendation. Ask for what they look for and what matters most if they have not said. Creates nothing and sends nothing. ${membersDirect(i.slug)}`,
+                readOnly: true,
+              }]
+            : []),
         ]
       : []),
     // 0.62.0: one read-only tool per collection the industry defines (collections.ts). Offered only on 0.62.0 or later.

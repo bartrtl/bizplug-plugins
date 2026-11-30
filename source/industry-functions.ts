@@ -58,6 +58,8 @@ export type IndustryFunction = {
   nouns?: { host?: string; home?: string; homes?: string; houseGuide?: string };
   /** 0.69.0 (`memberWords`): the industry's words for its member list (member-words.ts). Contributed industries only. */
   memberWords?: MemberWords;
+  /** 0.72.0 (`memberShortlist`, member-shortlist.ts): the member list can be ranked against what the person looks for (rank_members), and its options come first on the menu. */
+  shortlist?: boolean;
   show?: boolean; // events: from 0.18.0 a show or conference that published its programme gets the event guide (Agenda, Speakers, Exhibitors & sponsors, Enquiry; event-guide.ts)
 };
 
@@ -67,7 +69,7 @@ const NO_FIN = "Information and scheduling only: never give financial, investmen
 // slug | engine | title | tool names | noun | span | perGuest | note
 const r = (
   slug: string, engine: Engine, title: string, tools: [string, string, string], noun: string,
-  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "itinerary">> = {},
+  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "itinerary" | "memberWords" | "shortlist">> = {},
 ): IndustryFunction => ({ slug, engine, title, tools, noun, ...extra });
 
 export const industryFunctions: IndustryFunction[] = [
@@ -160,6 +162,9 @@ export const industryFunctions: IndustryFunction[] = [
   r("property-management", "track", "Maintenance requests and status", ["lookup_request_status", "submit_maintenance_request", "get_request_status"], "maintenance request"),
   r("nonprofits", "track", "Volunteer and donation requests", ["lookup_request_status", "submit_volunteer_or_donation_request", "get_request_status"], "volunteer or donation request", { note: "Never take card or bank details in chat." }),
   r("chambers", "track", "Chamber information, membership enquiries and member businesses", ["lookup_membership_reference", "send_chamber_enquiry", "get_enquiry_status"], "membership or event enquiry", { members: true, infoFirst: true, note: "Share only what the chamber or association has published about membership, dues, events and programs. Never promise that membership will be approved, or any introduction, business lead or policy outcome, and never take payment of dues in chat." }),
+  // Startup lists for investors (an accelerator's cohorts, a show's startups): the startups are the member list, in
+  // their own words, ranked against an investor's thesis (0.72.0). The three track tools reach the team that runs the list.
+  r("startup-directories", "track", "Startup lists for investors, ranked against a thesis", ["lookup_application_reference", "send_programme_enquiry", "get_enquiry_status"], "programme enquiry", { members: true, shortlist: true, memberWords: { one: "startup", many: "startups", category: "sector", categories: "sectors", place: "cohort", places: "cohorts", writer: "fund or firm" }, note: "Share only what the list publishes about each startup. Never give investment advice, and never invent funding, traction, valuation or team facts." }),
   r("associations", "track", "Membership applications and renewals", ["lookup_membership_status", "submit_membership_request", "get_request_status"], "membership request"),
   r("political-campaigns", "track", "Volunteer and event sign-ups", ["lookup_signup_status", "submit_volunteer_signup", "get_signup_status"], "volunteer sign-up", { note: "Non-partisan service: share only what the campaign has published; never persuade, and never take donations in chat." }),
   r("airlines", "track", "Flight status and support requests", ["lookup_flight_status", "submit_support_request", "get_request_status"], "flight or support request"),

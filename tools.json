@@ -1,5 +1,5 @@
 {
-  "version": "0.71.0",
+  "version": "0.72.0",
   "note": "Inputs of the industry-wide plug-in (https://mcp.bizplug.ai/plugin/<industry>). A business's own plug-in (https://mcp.bizplug.ai/plugin/<industry>/<business>) takes the same inputs without \"business\". Generated from the BizPlug plug-in server; see TOOLS.md.",
   "industries": {
     "events": {
@@ -18213,6 +18213,445 @@
               "member",
               "name",
               "message"
+            ]
+          }
+        },
+        {
+          "name": "my_registration",
+          "title": "My registration",
+          "description": "Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only.",
+          "rules": [],
+          "readOnly": false,
+          "when": "Only where the business connected Ticket Tailor or Humanitix and switched on My registration, from version 0.58.0. The card calls it; the assistant does not see it.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "send_code",
+                  "open",
+                  "list",
+                  "change"
+                ],
+                "description": "send_code: email a code; open: check the code; list: the tickets again; change: change one ticket."
+              },
+              "email": {
+                "type": "string",
+                "description": "The email the customer registered with (send_code, open)."
+              },
+              "code": {
+                "type": "string",
+                "description": "The 6-digit code from the email (open)."
+              },
+              "session": {
+                "type": "string",
+                "description": "The session the open step returned (list, change)."
+              },
+              "ticket": {
+                "type": "string",
+                "description": "The ticket to change (change)."
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "new_email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "linkedin": {
+                "type": "string",
+                "description": "0.59.0: the attendee's LinkedIn profile address (change)."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "0.59.0: the attendee ticked that their public LinkedIn profile may be looked up and shared with the business (change)."
+              }
+            },
+            "required": [
+              "business",
+              "action"
+            ]
+          }
+        }
+      ]
+    },
+    "startup-directories": {
+      "name": "Startup Directories",
+      "engine": "track",
+      "url": "https://mcp.bizplug.ai/plugin/startup-directories",
+      "tools": [
+        {
+          "name": "show_menu",
+          "title": "Menu",
+          "description": "Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Creates nothing.",
+          "rules": [
+            "Call it when the customer asks what this can do, asks for a menu or options, or opens without a question.",
+            "ChatGPT shows the menu as a card with a button and a short form for each option.",
+            "Where there is no card, show the options exactly as returned (same titles, same order)."
+          ],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "lookup_application_reference",
+          "title": "Look up a reference",
+          "description": "Look up the published status for a reference the customer already has. Creates nothing.",
+          "rules": [
+            "Share only what the list publishes about each startup.",
+            "Never give investment advice, and never invent funding, traction, valuation or team facts."
+          ],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "reference": {
+                "type": "string",
+                "description": "The reference or number the customer was given."
+              }
+            },
+            "required": [
+              "business",
+              "reference"
+            ]
+          }
+        },
+        {
+          "name": "send_programme_enquiry",
+          "title": "Send a request",
+          "description": "Send a new programme enquiry to the business.",
+          "rules": [
+            "Use only once the customer has given the details and agrees to send it.",
+            "Share only what the list publishes about each startup.",
+            "Never give investment advice, and never invent funding, traction, valuation or team facts."
+          ],
+          "readOnly": false,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "topic": {
+                "type": "string",
+                "description": "Short title for the programme enquiry."
+              },
+              "message": {
+                "type": "string",
+                "description": "The details, in the customer's words."
+              },
+              "name": {
+                "type": "string",
+                "description": "Customer's name."
+              },
+              "email": {
+                "type": "string",
+                "description": "Email the business can reply to."
+              },
+              "phone": {
+                "type": "string",
+                "description": "Optional phone number."
+              },
+              "notes": {
+                "type": "string",
+                "description": "Anything else the business should know."
+              }
+            },
+            "required": [
+              "business",
+              "topic",
+              "message",
+              "name",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_enquiry_status",
+          "title": "Request status",
+          "description": "Look up the status of a request by its reference.",
+          "rules": [],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "reference": {
+                "type": "string",
+                "description": "The reference returned when the request was made, e.g. BP-7K2Q9D."
+              }
+            },
+            "required": [
+              "business",
+              "reference"
+            ]
+          }
+        },
+        {
+          "name": "get_business_info",
+          "title": "Business information",
+          "description": "Answer a general question about this startup directories business using only its published profile: the startups on the list, ranked against an investor's thesis, and how to reach their founders. Creates nothing.",
+          "rules": [
+            "If the profile does not cover the question, say so and use get_contact.",
+            "Share only what the list publishes about each startup.",
+            "Never give investment advice, and never invent funding, traction, valuation or team facts."
+          ],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "question": {
+                "type": "string",
+                "description": "The customer's question, in their words."
+              },
+              "section": {
+                "type": "string",
+                "enum": [
+                  "committees",
+                  "news",
+                  "social"
+                ],
+                "description": "Optional: \"committees\" for the business's committees, \"news\" for its news, events and newsletter, \"social\" for its latest social media posts and where to follow it. Leave out for everything else."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "get_contact",
+          "title": "Contact details",
+          "description": "Return the business's published contact details and opening hours for anything the other tools cannot do.",
+          "rules": [],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "open_form",
+          "title": "Open a form",
+          "description": "Open one of this startup directories business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Nothing is submitted: the customer checks the form and submits it on the form tool's page.",
+          "rules": [
+            "Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for."
+          ],
+          "readOnly": true,
+          "when": "Only when the business linked forms of its own.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "form": {
+                "type": "string",
+                "description": "The form's id or title, from the business's forms."
+              },
+              "name": {
+                "type": "string",
+                "description": "The customer's name, when they gave it."
+              },
+              "email": {
+                "type": "string",
+                "description": "The customer's email, when they gave it."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The customer's phone, when they gave it."
+              },
+              "date": {
+                "type": "string",
+                "description": "A date the form asks for, as YYYY-MM-DD, when the customer gave it."
+              },
+              "details": {
+                "type": "string",
+                "description": "What the customer said the form is about, in their words."
+              }
+            },
+            "required": [
+              "form"
+            ]
+          }
+        },
+        {
+          "name": "find_members",
+          "title": "Members",
+          "description": "Find the member businesses of this startup directories business, from the member list it published. Search by a name, a kind of business, or what the person needs or offers, optionally narrowed to an industry or a location; with no query it lists the members by industry. Returns each match with its description, what it is looking for, what it offers and its published contact details. Creates nothing and sends nothing. Contact is direct: the person writes or calls the member themselves, and neither the list nor BizPlug introduces, forwards or vouches.",
+          "rules": [
+            "Share only what the business lists for a member."
+          ],
+          "readOnly": true,
+          "when": "Only when the business published its member businesses (members.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional free text: the name of a startup, a sector, or what the person needs or can offer. Omit to list the startups by sector."
+              },
+              "industry": {
+                "type": "string",
+                "description": "Optional: the sector, as listed, to show only those startups."
+              },
+              "location": {
+                "type": "string",
+                "description": "Optional: the cohort, as listed, to show only those startups."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "write_to_member",
+          "title": "Write to a member",
+          "description": "Draft a first message from the person to one member business, in their own words and signed with their own name, and return the member's own published ways to receive it: an email link with the draft filled in, WhatsApp on the member's number, its website. Nothing is sent: the person reads the draft and sends it themselves. Contact is direct: the person writes or calls the member themselves, and neither the list nor BizPlug introduces, forwards or vouches.",
+          "rules": [
+            "Use it when the person wants to contact a member they found with find_members."
+          ],
+          "readOnly": true,
+          "when": "Only when the business published its member businesses (members.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "member": {
+                "type": "string",
+                "description": "The startup, by its name as find_members returned it."
+              },
+              "name": {
+                "type": "string",
+                "description": "The person's own name, as they gave it in this chat, to sign the message."
+              },
+              "company": {
+                "type": "string",
+                "description": "Optional: the fund or firm the person is writing for, as they gave it."
+              },
+              "email": {
+                "type": "string",
+                "description": "Optional: the person's email, to sign the message."
+              },
+              "message": {
+                "type": "string",
+                "description": "What the person wants to say or discuss, in their words."
+              }
+            },
+            "required": [
+              "business",
+              "member",
+              "name",
+              "message"
+            ]
+          }
+        },
+        {
+          "name": "rank_members",
+          "title": "Ranked shortlist",
+          "description": "Rank the member list of this startup directories business against what the person looks for (their needs or thesis, in their words) and what matters most to them, in order. Each entry gets a 0-100 fit with the reasons (which of their words and priorities its published entry mentions) and what it does not mention. The fit is keyword matching on what the business lists, not a judgement of quality or a recommendation. Ask for what they look for and what matters most if they have not said. Creates nothing and sends nothing. Contact is direct: the person writes or calls the member themselves, and neither the list nor BizPlug introduces, forwards or vouches.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only when the business published its member businesses (members.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "needs": {
+                "type": "string",
+                "description": "What the person looks for in a startup, in English and in their words (translated if they write in another language), e.g. 'B2B software that cuts costs for clinics'."
+              },
+              "priorities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "description": "What matters most to the person, most important first, in English, e.g. ['healthcare', 'AI', 'B2B']. Earlier priorities weigh more."
+              },
+              "industry": {
+                "type": "string",
+                "description": "Optional must-have sector, as listed. Others are not considered."
+              },
+              "location": {
+                "type": "string",
+                "description": "Optional must-have cohort, as listed. Others are not considered."
+              },
+              "prefer_locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "description": "Optional preferred cohorts: they raise the fit but exclude nobody."
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "description": "Optional: leave out startups whose entry mentions any of these."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 25,
+                "description": "How many to rank (default 10)."
+              }
+            },
+            "required": [
+              "business"
             ]
           }
         },

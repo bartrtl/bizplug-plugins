@@ -1,6 +1,6 @@
 # BizPlug Real Estate
 
-Version 0.71.0. Request property showings for real estate businesses.
+Version 0.72.0. Request property showings for real estate businesses.
 
 - Main function: Request property showings
 - MCP server URL: `https://mcp.bizplug.ai/plugin/real-estate` (streamable HTTP, no sign-in)
@@ -32,6 +32,7 @@ Version 0.71.0. Request property showings for real estate businesses.
 
 ## Changes
 
+- **0.72.0** (30 November 2026): A ranked shortlist for a startup list: the startups ranked against an investor's thesis and priorities, with why, and first messages to several founders at once.
 - **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.
 - **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
 - **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.

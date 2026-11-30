@@ -467,6 +467,7 @@ const RULES: IndustryFileRules = {
     "crypto",
     "accounting",
     "chambers",
+    "startup-directories",
     "recruiting",
     "hr-comms",
     "cybersecurity",
@@ -901,6 +902,13 @@ const RULES: IndustryFileRules = {
       "group": "Finance & B2B",
       "engine": "track",
       "about": "membership levels and benefits, events, programs, committees, advocacy and member businesses. Who can join, what are the membership levels, and what events are coming up?"
+    },
+    {
+      "slug": "startup-directories",
+      "name": "Startup Directories",
+      "group": "Finance & B2B",
+      "engine": "track",
+      "about": "the startups on the list, ranked against an investor's thesis, and how to reach their founders. Which startups match a thesis of B2B software for healthcare, and how do I reach the founders?"
     },
     {
       "slug": "recruiting",
@@ -1389,6 +1397,7 @@ const RULES: IndustryFileRules = {
     "get_visit_status",
     "list_boxes",
     "list_plans_and_meals",
+    "lookup_application_reference",
     "lookup_case_status",
     "lookup_flight_status",
     "lookup_membership_reference",
@@ -1407,6 +1416,7 @@ const RULES: IndustryFileRules = {
     "place_order",
     "place_pickup_order",
     "plan_stay",
+    "rank_members",
     "report_issue",
     "request_appointment",
     "request_assessment",
@@ -1471,6 +1481,7 @@ const RULES: IndustryFileRules = {
     "search_products",
     "send_chamber_enquiry",
     "send_event_enquiry",
+    "send_programme_enquiry",
     "show_menu",
     "submit_maintenance_request",
     "submit_membership_request",

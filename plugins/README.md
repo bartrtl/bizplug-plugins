@@ -1,6 +1,6 @@
 # Plug-in packages
 
-BizPlug's plug-ins, one folder each: the 90 industry plug-ins and 2 startup directories. These folders are generated from the BizPlug website on each release, so please do not change them. Plug-ins from collaborators are in [`community/plugins/`](../community); to add yours, see [Contribute a plug-in](#contribute-a-plug-in). To propose a new industry, see [INDUSTRIES.md](../INDUSTRIES.md).
+BizPlug's plug-ins, one folder each: the 91 industry plug-ins and 2 startup directories. These folders are generated from the BizPlug website on each release, so please do not change them. Plug-ins from collaborators are in [`community/plugins/`](../community); to add yours, see [Contribute a plug-in](#contribute-a-plug-in). To propose a new industry, see [INDUSTRIES.md](../INDUSTRIES.md).
 
 ## What is in a package
 
@@ -137,6 +137,7 @@ To try a plug-in first, add its MCP server URL as a connector in ChatGPT develop
 | [`crypto/`](crypto) | Crypto & Fintech: Fee estimate and onboarding request | `https://mcp.bizplug.ai/plugin/crypto` |
 | [`accounting/`](accounting) | Tax & Accounting: Book a tax or bookkeeping consult | `https://mcp.bizplug.ai/plugin/accounting` |
 | [`chambers/`](chambers) | Chambers of Commerce & Business Associations: Chamber information, membership enquiries and member businesses | `https://mcp.bizplug.ai/plugin/chambers` |
+| [`startup-directories/`](startup-directories) | Startup Directories: Startup lists for investors, ranked against a thesis | `https://mcp.bizplug.ai/plugin/startup-directories` |
 | [`recruiting/`](recruiting) | Recruiting & Staffing: Book an intro call for employers or candidates | `https://mcp.bizplug.ai/plugin/recruiting` |
 | [`hr-comms/`](hr-comms) | HR & Internal Comms: Book a platform demo | `https://mcp.bizplug.ai/plugin/hr-comms` |
 | [`cybersecurity/`](cybersecurity) | Cybersecurity: Book a security assessment call | `https://mcp.bizplug.ai/plugin/cybersecurity` |

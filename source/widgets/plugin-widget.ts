@@ -596,6 +596,8 @@ function receive(sc) {
     if (sc.view === "itinerary" && sc.itinerary) state.texp = sc.itinerary.day || 0;
     if (sc.view === "collection" && sc.collection) { state.f.cq = sc.collection.query || ""; if (sc.collection.open) { state.sel = sc.collection.open; sc.view = "collitem"; } }
     if (sc.view === "members" && sc.members) { (sc.members.items || []).forEach((x) => { state.mem[x.id] = x; }); state.f.mq = sc.members.query || ""; state.mpage = 0; }
+    // 0.72.0: a ranked shortlist's entries open on the member screen like the list's.
+    if (sc.view === "shortlist" && sc.shortlist) { (sc.shortlist.items || []).forEach((x) => { state.mem[x.id] = x; }); state.mpick = []; }
     state.view = sc.view;
   }
   state.busy = false; state.error = "";
@@ -1409,7 +1411,7 @@ function membersView() {
     '<div class="find"><input type="search" data-f="mq" data-enter="mfind" value="' + esc(state.f.mq || "") + '" placeholder="' + (w ? "A name, a " + esc(w.category) + ", or what you need" : "A name, a kind of business, or what you need") + '"><button class="btn" data-act="mfind">Search</button></div>' +
     (inds.length ? chips(inds, "data-mind", "All", d.industry) : "") +
     (locs.length > 1 ? '<div class="qlabel" style="margin-top:8px">' + (w ? esc(memberCap(w.place)) : "Where") + "</div>" + chips(locs, "data-mloc", w ? "Any " + esc(w.place) : "Anywhere", d.location) : "") +
-    '<div class="actions" style="margin:12px 0"><button class="btn go" data-act="collab">Find a collaborator</button></div>';
+    '<div class="actions" style="margin:12px 0">' + (p().memberShortlist ? '<button class="btn go" data-act="slform">Ranked shortlist</button>' : "") + '<button class="btn' + (p().memberShortlist ? "" : " go") + '" data-act="collab">Find a collaborator</button></div>';
   // 0.71.0 (memberPages): the whole list arrives, and the card shows d.page of it at a time with Show more.
   const all = d.items || [];
   const upTo = d.page ? (state.mpage || d.page) : all.length;
@@ -1596,10 +1598,12 @@ function collabView() {
 }
 // 0.21.0: a first message to one member, drafted by write_to_member for the person to send themselves.
 function mwriteView() {
-  const m = state.mem[state.sel];
+  // 0.72.0: several at once, picked on a ranked shortlist.
+  const several = (state.mpick || []).filter((id) => state.mem[id]);
+  const m = several.length > 1 ? { name: several.length + " " + (mw() ? mw().many : "members") } : state.mem[state.sel];
   if (!m) return membersView();
-  return '<div class="form">' + top("Write to " + m.name) + '<div class="hint">Say who you are and what you would like to discuss. The card drafts a first message; you read it and send it yourself.</div>' +
-    field("wname", "Your name", { placeholder: "First and last name" }) + field("wcompany", mw() ? "Your " + mw().one : "Your company", { optional: true }) + field("wemail", "Your email", { optional: true, type: "email", placeholder: "To sign the message" }) +
+  return '<div class="form">' + top("Write to " + m.name) + (several.length > 1 ? '<div class="hint">' + esc(several.map((id) => state.mem[id].name).join(", ")) + "</div>" : "") + '<div class="hint">Say who you are and what you would like to discuss. The card drafts a first message; you read it and send it yourself.</div>' +
+    field("wname", "Your name", { placeholder: "First and last name" }) + field("wcompany", mw() ? "Your " + (mw().writer || mw().one) : "Your company", { optional: true }) + field("wemail", "Your email", { optional: true, type: "email", placeholder: "To sign the message" }) +
     field("wmsg", "What would you like to discuss?", { type: "textarea", placeholder: mw() ? "e.g. We would like to run something together this term." : "e.g. We are looking for a logistics partner for our new plant." }) + errLine() +
     '<div class="actions">' + primary("Draft my message", "mdraft") + "</div>" +
     '<div class="note" style="margin-top:0">Nothing is sent from here. ' + esc((state.data.members || {}).business || "The business") + " and BizPlug do not introduce you, pass a message on or vouch for " + (mw() ? "any " + esc(mw().one) : "a member") + ".</div></div>";
@@ -1614,6 +1618,43 @@ function memberMessageView() {
     '<div class="draft" style="white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.5">' + esc(d.body || "") + "</div>" +
     (routes.length ? '<div class="actions">' + routes.map(btn).join("") + "</div>" : '<div class="empty">This ' + (mw() ? esc(mw().one) : "member") + ' published no email, WhatsApp number or website here. Copy the message and use another way you know.</div>') +
     '<div class="note">You send it yourself from your own email or WhatsApp. Nothing was sent by this card, ' + esc(d.business || "the business") + " or BizPlug. Check that a number uses WhatsApp before relying on it.</div>";
+}
+
+// ---- Ranked shortlist (version 0.72.0, member-shortlist.ts) ----
+// What the person looks for and what matters most, in order; the list ranked with a fit from 0 to 100, why, and what
+// each does not mention. Keyword matching on what the business lists, never a recommendation, and the card says so.
+function slformView() {
+  const w = mw();
+  return '<div class="form">' + top("Ranked shortlist") + '<div class="hint">Say what you look for and what matters most. The ' + (w ? esc(w.many) : "members") + " are ranked by how much of it their entries mention.</div>" +
+    field("slneeds", "What are you looking for?", { type: "textarea", placeholder: "e.g. B2B software that cuts costs for clinics" }) +
+    field("slprio", "What matters most, in order", { optional: true, placeholder: "e.g. healthcare, AI, B2B" }) + errLine() +
+    '<div class="actions">' + primary("Rank them", "slrank") + "</div>" +
+    '<div class="note" style="margin-top:0">The fit is keyword matching on what ' + esc((state.data.members || {}).business || "the business") + " lists, not a judgement or a recommendation.</div></div>";
+}
+function shortlistView() {
+  const d = state.data.shortlist || { items: [] };
+  const w = mw();
+  const items = d.items || [];
+  const pick = state.mpick || [];
+  const head = top("Ranked shortlist") + '<div class="sum"><div><b>' + esc(d.needs || (d.priorities || []).join(", ")) + "</b><span>" + d.matched + " of " + d.considered + " " + (w ? esc(w.many) : "members") + " fit</span></div></div>" +
+    ((d.priorities || []).length ? '<div class="qlabel">Priorities: ' + esc(d.priorities.map((t, i) => i + 1 + ". " + t).join("  ")) + "</div>" : "");
+  if (!items.length) return head + '<div class="empty">None mentions enough of that to rank. Try broader words or fewer priorities.</div>' + (d.notes || []).map((n) => '<div class="note">' + esc(n) + "</div>").join("") + '<div class="actions"><button class="btn" data-act="slform">Change what you look for</button></div>' + errLine();
+  const rows = items.map((x, i) => '<div class="it mb"><button class="rowb" data-member="' + esc(x.id) + '">' + mlogo(x) + '<div><div class="nm"><b>' + (i + 1) + ". " + esc(x.name) + '<span class="lvl">' + x.fit + '% fit</span></b><span class="qlabel">' + esc([x.industry, x.location].filter(Boolean).join(" · ")) + "</span></div>" +
+    ((x.reasons || []).length ? '<div class="bl">' + esc(x.reasons.join("; ")) + "</div>" : "") + ((x.gaps || []).length ? '<div class="bl clamp">Not mentioned: ' + esc(x.gaps.join("; ")) + "</div>" : "") + "</div></button>" +
+    (p().memberWrite ? '<label class="qlabel" style="display:flex;gap:6px;align-items:center;margin:4px 0 0 4px"><input type="checkbox" data-mpick="' + esc(x.id) + '"' + (pick.indexOf(x.id) >= 0 ? " checked" : "") + "> Write to</label>" : "") + "</div>").join("");
+  return head + '<div class="list">' + rows + "</div>" + (d.notes || []).map((n) => '<div class="note">' + esc(n) + "</div>").join("") + errLine() +
+    '<div class="actions" style="margin:12px 0">' + (p().memberWrite && pick.length ? '<button class="primary" data-act="mwritesel">Write to ' + pick.length + "</button>" : "") + '<button class="btn" data-act="slform">Change what you look for</button></div>' +
+    '<div class="note">The fit is keyword matching on what ' + esc(d.business || "the business") + " lists for each " + (w ? esc(w.one) : "member") + ", not a judgement of quality or a recommendation. You contact them directly; nobody introduces you or passes a message on.</div>" +
+    (state.fly && state.mem[state.fly] && listPanel() ? memberFly(state.mem[state.fly], "member") : "");
+}
+// 0.72.0: first messages to several, one per entry, each with its own links.
+function memberMessagesView() {
+  const d = state.data.memberMessages || { items: [] };
+  const label = { email: "Open in email", whatsapp: "Open in WhatsApp", website: "Website" };
+  return top("Your messages") + (d.items || []).map((m) => '<div class="it"><div class="nm"><b>' + esc((m.member || {}).name || "") + '</b><span class="qlabel">' + esc(m.subject || "") + "</span></div>" +
+    '<div class="draft" style="white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14px;line-height:1.5">' + esc(m.body || "") + "</div>" +
+    ((m.routes || []).length ? '<div class="actions">' + m.routes.map((r, i) => '<button class="btn' + (r.kind === "whatsapp" ? " wa" : i === 0 ? " go" : "") + '" data-href="' + esc(r.url) + '">' + (r.kind === "whatsapp" ? icon("whatsapp") : r.kind === "email" ? icon("mail") : "") + esc(label[r.kind] || r.label) + "</button>").join("") + "</div>" : '<div class="empty">No email, WhatsApp number or website published. Copy the message and use another way you know.</div>') + "</div>").join("") +
+    '<div class="note">You send each one yourself from your own email or WhatsApp. Nothing was sent by this card, ' + esc(d.business || "the business") + " or BizPlug.</div>";
 }
 
 // ---- Direct offers (version 0.47.0, vrp.ts) ----
@@ -2656,6 +2697,8 @@ function openOption(i) {
   if ((o.kind === "tour" || o.kind === "daypass") && inCard() && vlocs(o.kind).length) { openVisit(o.kind, ""); return; }
   // 0.12.0: the member list opens unfiltered, by industry.
   if (o.kind === "members") { state.f.mq = ""; run(o.tool, {}, o.example); return; }
+  // 0.72.0: Ranked shortlist asks what the person looks for first.
+  if (o.kind === "shortlist" && inCard()) { state.view = "slform"; state.error = ""; render(); return; }
   // 0.62.0: a collection opens unfiltered.
   if (o.kind === "collection") { state.f.cq = ""; run(o.tool, {}, o.example); return; }
   // 0.25.0: committees, and news, events and newsletter, each on its own screen.
@@ -2689,7 +2732,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView };
+  const views = { cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView };
   const body = state.view === "loading" || !state.plugin ? '<div class="empty">Loading…</div>' : (views[state.view] || menuView)();
   const ownHead = state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
   // A tool run from the menu (Availability and price on a hotel, Members, Agenda…) stays on the menu while it works and
@@ -2977,14 +3020,25 @@ function render() {
   on("[data-citem]", (b) => { state.sel = b.dataset.citem; state.view = "collitem"; state.error = ""; render(); });
   on("[data-member]", (b) => { state.sel = b.dataset.member; if (listPanel()) { state.fly = state.sel; render(); return; } state.fly = ""; state.view = "member"; state.error = ""; render(); });
   on('[data-act="collab"]', () => { state.view = "collab"; state.error = ""; render(); });
-  on('[data-act="mwrite"]', () => { state.fly = ""; state.view = "mwrite"; state.error = ""; render(); });
+  on('[data-act="mwrite"]', () => { state.fly = ""; state.mpick = []; state.view = "mwrite"; state.error = ""; render(); });
+  // 0.72.0: the ranked shortlist, and writing to several picked on it.
+  on('[data-act="slform"]', () => { state.fly = ""; state.view = "slform"; state.error = ""; render(); });
+  on('[data-act="slrank"]', () => guard(() => {
+    need(v("slneeds") || v("slprio"), "Say what you look for, or what matters most.");
+    const prio = v("slprio").split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+    run(p().memberShortlist, clean({ needs: v("slneeds"), priorities: prio.length ? prio : undefined }), "Rank them for: " + [v("slneeds"), prio.length ? "priorities " + prio.join(", ") : ""].filter(Boolean).join("; "));
+  }));
+  on("[data-mpick]", (b) => { const id = b.dataset.mpick, list = state.mpick || []; state.mpick = b.checked ? list.concat(list.indexOf(id) >= 0 ? [] : [id]).slice(0, 10) : list.filter((x) => x !== id); render(); });
+  on('[data-act="mwritesel"]', () => { state.fly = ""; state.sel = (state.mpick || [])[0] || state.sel; state.view = "mwrite"; state.error = ""; render(); });
   // 0.26.0: open and close the More about panel; a tap on the dimmed backdrop closes it too.
   on('[data-act="mfly"]', () => { state.fly = state.sel; render(); });
   app.querySelectorAll('[data-act="mflyx"]').forEach((el) => el.addEventListener("click", (e) => { if (e.target === el) { state.fly = ""; render(); } }));
   on('[data-act="mdraft"]', () => guard(() => {
+    const several = (state.mpick || []).filter((id) => state.mem[id]).map((id) => state.mem[id].name);
     const m = state.mem[state.sel] || {};
     need(v("wname"), "Add your name."); need(v("wmsg"), "Say what you would like to discuss.");
-    run(p().memberWrite, clean({ member: m.name, name: v("wname"), company: v("wcompany"), email: v("wemail"), message: v("wmsg") }), "Draft a message from me (" + v("wname") + ") to " + m.name + ": " + v("wmsg"));
+    const to = several.length > 1 ? { members: several } : { member: m.name };
+    run(p().memberWrite, clean(Object.assign(to, { name: v("wname"), company: v("wcompany"), email: v("wemail"), message: v("wmsg") })), "Draft a message from me (" + v("wname") + ") to " + (several.length > 1 ? several.join(", ") : m.name) + ": " + v("wmsg"));
   }));
   on('[data-act="match"]', () => guard(() => { need(v("mneed") || v("moffer"), "Say what you need or what you can offer."); state.f.mq = [v("mneed"), v("moffer")].filter(Boolean).join(" "); findMembers({ industry: "", location: "" }); }));
   const filter = app.querySelector("[data-filter]");

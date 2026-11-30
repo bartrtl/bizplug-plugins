@@ -1,6 +1,6 @@
 # BizPlug Fitness & Gyms
 
-Version 0.71.0. Book classes, trials and tours for fitness & gyms businesses.
+Version 0.72.0. Book classes, trials and tours for fitness & gyms businesses.
 
 - Main function: Book classes, trials and tours
 - MCP server URL: `https://mcp.bizplug.ai/plugin/fitness` (streamable HTTP, no sign-in)
@@ -32,6 +32,7 @@ Version 0.71.0. Book classes, trials and tours for fitness & gyms businesses.
 
 ## Changes
 
+- **0.72.0** (30 November 2026): A ranked shortlist for a startup list: the startups ranked against an investor's thesis and priorities, with why, and first messages to several founders at once.
 - **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.
 - **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
 - **0.69.0** (29 November 2026): Your own words for your list: an industry can call its members clubs, associations or whatever they are.
