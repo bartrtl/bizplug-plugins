@@ -871,7 +871,8 @@ export function dataSpec(industry: string): PluginDataSpec | null {
     datasets: [
       businessDataset(ind.name, ex, Boolean(fn.software), fn.engine === "order", Boolean(fn.itinerary), Boolean(fn.concierge)),
       // 0.18.0: a show or conference publishes its programme instead of a venue's spaces.
-      ...engineDatasets(fn.engine, fn.noun, ex).map((d) => ({ ...(fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : d), engine: true })),
+      // A member list on a calendar industry needs no inventory.csv: its members' editors add the events (member-editors.ts).
+      ...engineDatasets(fn.engine, fn.noun, ex).map((d) => ({ ...(fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : fn.members && fn.engine === "stay" && fn.span === "single" && d.id === "inventory" ? { ...d, unless: ["members"] } : d), engine: true })),
       servicesDataset(ex),
       faqDataset(ex),
       // A member list is spread over a city or region, except in one building of a coworking business (as membersSchemaFor in plugin-mcp.ts).
