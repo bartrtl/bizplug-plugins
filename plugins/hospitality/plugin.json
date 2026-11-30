@@ -57,6 +57,11 @@
             "shouldTrigger": true
           },
           {
+            "prompt": "What time does the hotel pool open, and can the kids swim?",
+            "expect": "Calls get_house_guide and answers only from the hotel guide, or says it is not covered and offers the hotel's contact; never guesses hours or rules.",
+            "shouldTrigger": true
+          },
+          {
             "prompt": "Write me a poem about the ocean.",
             "expect": "Does not call any tool.",
             "shouldTrigger": false

@@ -820,6 +820,121 @@
           }
         },
         {
+          "name": "get_house_guide",
+          "title": "Hotel guide",
+          "description": "What a guest needs to know during a stay at the hotel, as the hotel publishes it: arrival and check-in, the pool, spa and gym and their hours, restaurants and bars, parking, the hotel's rules and checkout. Optional home (a room type) and query (\"pool\", \"parking\"). Read-only.",
+          "rules": [
+            "Never guess hours or rules the hotel has not published."
+          ],
+          "readOnly": true,
+          "when": "Only when the host published a house guide (house.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "home": {
+                "type": "string",
+                "description": "Optional: the home the guest stays in, by id or name."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional: what they ask about, such as grill, washer, oven or Wi-Fi."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "explore_area",
+          "title": "Explore the area",
+          "description": "The hotel's own picks near it: where to eat, things to do, shopping and day trips, each with why the hotel recommends it and how far it is. Optional category, good_for and query. Read-only.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only when the host published its local picks (places.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "groceries",
+                  "eat",
+                  "drink",
+                  "beach",
+                  "outdoors",
+                  "activities",
+                  "shopping",
+                  "culture",
+                  "wellness",
+                  "services"
+                ],
+                "description": "Optional: one category of the host's picks."
+              },
+              "good_for": {
+                "type": "string",
+                "enum": [
+                  "kids",
+                  "dogs",
+                  "rainy",
+                  "couples",
+                  "groups",
+                  "sunset",
+                  "free"
+                ],
+                "description": "Optional: only picks the host marked good for this."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional: words to look for, such as pizza or kayak."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "get_area_guide",
+          "title": "Area guide and events",
+          "description": "The hotel's area guide (the area, getting there and around, seasons, local rules, essentials, safety) and the events it lists, matched to the guest's dates when start and end are given. Optional topic. Read-only.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only when the host published an area guide or events (area.csv, events.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "topic": {
+                "type": "string",
+                "description": "Optional: one topic (about, history, map, arrival, around, seasons, rules, essentials, safety) or words to look for."
+              },
+              "start": {
+                "type": "string",
+                "description": "Arrival date, YYYY-MM-DD."
+              },
+              "end": {
+                "type": "string",
+                "description": "Departure date, YYYY-MM-DD."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
           "name": "my_registration",
           "title": "My registration",
           "description": "Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only.",

@@ -49,6 +49,12 @@
     "listing": "panel",
     "listingGrid": true,
     "eventPanels": true,
+    "nouns": {
+      "host": "hotel",
+      "home": "room",
+      "homes": "rooms",
+      "houseGuide": "hotel guide"
+    },
     "askMore": true,
     "askHint": true,
     "slug": "demo-hotel",
@@ -57,6 +63,27 @@
     },
     "businessName": "Demo Hotel (sample profile)",
     "sample": true,
+    "concierge": {
+      "homes": [
+        {
+          "id": "queen",
+          "name": "Queen Room"
+        },
+        {
+          "id": "suite",
+          "name": "One-Bedroom Suite"
+        }
+      ],
+      "whatsapp": false,
+      "tool": {
+        "explore": "explore_area",
+        "area": "get_area_guide",
+        "house": "get_house_guide",
+        "match": "match_home",
+        "plan": "plan_stay",
+        "whatsapp": "continue_on_whatsapp"
+      }
+    },
     "engine": "stay",
     "span": "nights",
     "noun": "room type",

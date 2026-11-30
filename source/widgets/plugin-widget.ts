@@ -1844,13 +1844,13 @@ function areaView() {
 function houseView() {
   const d = state.data.house || { items: [], homes: [] }, o = opt("house");
   const homes = (d.homes || []).length > 1 ? '<div class="qlabel">Your ' + esc(cw().home) + '</div><div class="qs" style="margin-top:0">' + chip("All " + esc(cw().homes), "data-chome", "", !d.home) + d.homes.map((h) => chip(esc(h.name), "data-chome", h.id, d.home === h.id)).join("") + "</div>" : "";
-  const find = '<div class="find"><input type="search" data-f="hq" data-enter="hfind" value="' + esc(state.f.hq || "") + '" placeholder="Grill, washer, oven, Wi-Fi…"><button class="btn" data-act="hfind">Search</button></div>';
+  const find = '<div class="find"><input type="search" data-f="hq" data-enter="hfind" value="' + esc(state.f.hq || "") + '" placeholder="' + esc(d.placeholder || "Grill, washer, oven, Wi-Fi…") + '"><button class="btn" data-act="hfind">Search</button></div>';
   const groups = [];
   (d.items || []).forEach((x) => { let g = groups.find((y) => y.label === x.topicLabel); if (!g) groups.push(g = { label: x.topicLabel, items: [] }); g.items.push(x); });
   const body = groups.map((g) => '<div class="qlabel" style="margin-top:14px">' + esc(g.label) + "</div>" + g.items.map((x) =>
     '<details class="chouse"><summary><b>' + esc(x.title) + "</b>" + (x.homes.length ? "<small>" + esc(x.homes.join(", ")) + "</small>" : "") + "</summary>" + (x.image ? '<img class="cimg" src="' + esc(x.image) + '" alt="">' : "") + "<p>" + esc(x.text) + "</p></details>").join("")).join("");
   return top(o ? o.title : capw(cw().houseGuide)) + homes + find + (body || '<div class="empty">Nothing in the ' + esc(cw().houseGuide) + ' matches. Ask the ' + esc(cw().host) + '.</div>') +
-    '<div class="note">As written by ' + esc(hostName(d)) + ". Door codes and Wi-Fi passwords come from the " + esc(cw().host) + " before you arrive.</div>" + links("");
+    '<div class="note">' + (d.note ? esc(d.note) : "As written by " + esc(hostName(d)) + ". Door codes and Wi-Fi passwords come from the " + esc(cw().host) + " before you arrive.") + "</div>" + links("");
 }
 const partyFields = () => '<div class="row three">' + field("cadults", "Adults", { type: "number", min: 1, placeholder: "2" }) + field("ckids", "Children", { type: "number", placeholder: "0" }) + field("cdogs", "Dogs", { type: "number", placeholder: "0" }) + "</div>";
 const party = () => clean({ adults: Math.max(1, Math.floor(num("cadults") || 2)), children: Math.floor(num("ckids") || 0) || undefined, dogs: Math.floor(num("cdogs") || 0) || undefined });

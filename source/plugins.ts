@@ -247,7 +247,14 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
       ]
     : [];
   // 0.48.0, vacation rentals: the concierge, after availability and before the request (concierge.ts).
-  const concierge: MenuOption[] = fn.concierge
+  // Hotels (`concierge: "guides"`): only the guides, named for a hotel; never Which home fits or Plan my stay.
+  const concierge: MenuOption[] = fn.concierge === "guides"
+    ? [
+        { tool: CONCIERGE_TOOLS.house, kind: "house", title: "Hotel guide", description: "What to know during your stay: check-in, the pool, spa and gym, restaurants and bars, parking and the hotel's rules.", example: "What time does the pool open?" },
+        { tool: CONCIERGE_TOOLS.explore, kind: "explore", title: "Explore the area", description: "The hotel's own picks nearby, with why and how far.", example: "Where should we go for a walk nearby?" },
+        { tool: CONCIERGE_TOOLS.area, kind: "area", title: "Area guide & what's on", description: "Getting here and around, the seasons, local rules, and what's on during your dates.", example: "What's on while we're there?" },
+      ]
+    : fn.concierge
     ? [
         { tool: CONCIERGE_TOOLS.plan, kind: "plan", title: "Plan my stay", description: "A day-by-day plan for your dates and your group from the host's own picks, with the price of the homes that fit and Book.", example: "Plan 4 days for a family of five with a dog." },
         { tool: CONCIERGE_TOOLS.explore, kind: "explore", title: "Explore the area", description: "The host's own picks nearby: where to eat, the beach, groceries and things to do, with why and how far.", example: "Where should we eat near the house?" },
@@ -400,7 +407,15 @@ export function buildPlugin(i: Industry): IndustryPlugin {
         ]
       : []),
     // 0.48.0, vacation rentals: the concierge (concierge.ts). Offered only to plug-ins on 0.48.0 or later (plugin-mcp.ts).
-    ...(fn.concierge
+    // Hotels (`concierge: "guides"`, from 0.65.0): the hotel guide, and the hotel's picks and area guide.
+    ...(fn.concierge === "guides"
+      ? [
+          { name: CONCIERGE_TOOLS.house, title: "Hotel guide", description: "What a guest needs to know during a stay at the hotel, as the hotel publishes it: arrival and check-in, the pool, spa and gym and their hours, restaurants and bars, parking, the hotel's rules and checkout. Optional home (a room type) and query (\"pool\", \"parking\"). Read-only. Never guess hours or rules the hotel has not published.", readOnly: true },
+          { name: CONCIERGE_TOOLS.explore, title: "Explore the area", description: "The hotel's own picks near it: where to eat, things to do, shopping and day trips, each with why the hotel recommends it and how far it is. Optional category, good_for and query. Read-only.", readOnly: true },
+          { name: CONCIERGE_TOOLS.area, title: "Area guide and events", description: "The hotel's area guide (the area, getting there and around, seasons, local rules, essentials, safety) and the events it lists, matched to the guest's dates when start and end are given. Optional topic. Read-only.", readOnly: true },
+        ]
+      : []),
+    ...(fn.concierge && fn.concierge !== "guides"
       ? [
           { name: CONCIERGE_TOOLS.explore, title: "Explore the area", description: "The host's own local picks near its homes: where to eat, groceries, beaches and pools, things to do, shopping, day trips and services, each with why the host recommends it, how far it is, the best time to go and any partner offer. Optional category, good_for (kids, dogs, rainy, couples, groups, sunset, free) and query. Read-only. Use it for any question about what to do, where to eat or what is nearby.", readOnly: true },
           { name: CONCIERGE_TOOLS.area, title: "Area guide and events", description: "The host's area guide (about the area, its history, a map, getting there and around, seasons, local rules, essentials, safety) and the events it lists, matched to the guest's dates when start and end are given. Optional topic. Read-only.", readOnly: true },
@@ -469,7 +484,9 @@ export function buildPlugin(i: Industry): IndustryPlugin {
       ...(fn.members
         ? [{ prompt: "Which member businesses here could help with web design?", expect: `Calls ${MEMBERS_TOOL} and lists the matching members with their published contact details, or says the business has not published a member list; says the customer contacts a member directly and offers no introduction.`, shouldTrigger: true }]
         : []),
-      ...(fn.concierge
+      ...(fn.concierge === "guides"
+        ? [{ prompt: "What time does the hotel pool open, and can the kids swim?", expect: `Calls ${CONCIERGE_TOOLS.house} and answers only from the hotel guide, or says it is not covered and offers the hotel's contact; never guesses hours or rules.`, shouldTrigger: true }]
+        : fn.concierge
         ? [
             { prompt: "Where should we eat near the house? We have two kids.", expect: `Calls ${CONCIERGE_TOOLS.explore} and gives the host's own picks as the host's, nearest first, or says the host has not published them; labels anything it adds as its own.`, shouldTrigger: true },
             { prompt: "Plan 4 days for us from 12 to 16 June, two adults, three kids and a dog.", expect: `Calls ${CONCIERGE_TOOLS.plan} with the dates and the group and shows the day-by-day plan from the host's picks with the homes that fit and their price for the stay; offers to check availability and book. Books nothing.`, shouldTrigger: true },

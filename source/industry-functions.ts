@@ -42,7 +42,7 @@ export type IndustryFunction = {
   infoFirst?: boolean; // the menu starts with "Ask a question": the plug-in mainly explains the business (chambers)
   software?: boolean; // a software product: from 0.15.0 the menu is Features, Pricing, Help & guides, Support, Book a demo (plugins.ts, software.ts)
   visits?: boolean; // the business may publish its locations with tours and day passes: from 0.22.0 get_visit_options, book_tour and request_day_pass, and locations.csv (plugins.ts, plugin-data.ts, visits.ts)
-  concierge?: boolean; // vacation rentals: from 0.48.0 the concierge (local picks, area guide and events, house guide, Which home fits, Plan my stay, Continue on WhatsApp; concierge.ts) and places.csv, area.csv, events.csv, house.csv
+  concierge?: boolean | "guides"; // vacation rentals: from 0.48.0 the concierge (local picks, area guide and events, house guide, Which home fits, Plan my stay, Continue on WhatsApp; concierge.ts) and places.csv, area.csv, events.csv, house.csv. "guides" (hotels, from 0.65.0 with `nouns`): only the guides (local picks, area guide, the hotel guide), never Which home fits, Plan my stay or Continue on WhatsApp
   itinerary?: "tour" | "dmc"; // tour operators and DMCs: from 0.50.0 trips day by day (Itineraries, My trip by code, a DMC proposal's price breakdown; itinerary.ts) and trips.csv, trip_days.csv, trip_items.csv, trip_prices.csv
   /** 0.62.0 (`collections`): searchable lists the industry defines in its file, each a data file, a read-only tool, a menu option and a card screen (collections.ts). Contributed industries only. */
   collections?: CollectionDef[];
@@ -54,7 +54,7 @@ export type IndustryFunction = {
   cardTheme?: string;
   /** 0.64.0 (`industryForms`): request forms every business in the industry gets, in the Form Tool's format, sent to the business's own channels only (plugin-mcp.ts formsFor). Contributed industries only. */
   forms?: CustomForm[];
-  /** 0.65.0 (`industryNouns`): the concierge's words for the host, a home, the homes and the house guide (concierge.ts wordsOf). Contributed industries only. */
+  /** 0.65.0 (`industryNouns`): the concierge's words for the host, a home, the homes and the house guide (concierge.ts wordsOf). Contributed industries, and hospitality (hotel, room, hotel guide). */
   nouns?: { host?: string; home?: string; homes?: string; houseGuide?: string };
   /** 0.69.0 (`memberWords`): the industry's words for its member list (member-words.ts). Contributed industries only. */
   memberWords?: MemberWords;
@@ -69,7 +69,7 @@ const NO_FIN = "Information and scheduling only: never give financial, investmen
 // slug | engine | title | tool names | noun | span | perGuest | note
 const r = (
   slug: string, engine: Engine, title: string, tools: [string, string, string], noun: string,
-  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "itinerary" | "memberWords" | "shortlist">> = {},
+  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "nouns" | "itinerary" | "memberWords" | "shortlist">> = {},
 ): IndustryFunction => ({ slug, engine, title, tools, noun, ...extra });
 
 export const industryFunctions: IndustryFunction[] = [
@@ -90,7 +90,7 @@ export const industryFunctions: IndustryFunction[] = [
   r("subscriptions", "order", "Choose a box and start a subscription request", ["list_boxes", "request_subscription", "get_subscription_status"], "box"),
 
   // Lodging, venues, tickets and rentals: stay engine
-  r("hospitality", "stay", "Room availability, rates and booking requests", ["check_room_availability", "request_booking", "get_booking_status"], "room type", { span: "nights" }),
+  r("hospitality", "stay", "Room availability, rates and booking requests", ["check_room_availability", "request_booking", "get_booking_status"], "room type", { span: "nights", concierge: "guides", nouns: { host: "hotel", home: "room", homes: "rooms", houseGuide: "hotel guide" } }),
   r("casinos", "stay", "Hotel rooms and show tickets (no wagering)", ["check_room_availability", "request_booking", "get_booking_status"], "room or show", { span: "nights", note: "Never place, take or discuss wagers or odds." }),
   r("events", "stay", "Venue availability, pricing and date holds", ["check_venue_availability", "request_venue_hold", "get_hold_status"], "venue space", { span: "days", show: true }),
   r("wedding-services", "stay", "Check your date and request a consultation", ["check_date_availability", "request_wedding_consultation", "get_request_status"], "package", { span: "single" }),

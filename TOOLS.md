@@ -438,6 +438,37 @@ How the plug-in's instructions tell the assistant to use it: An offer that canno
 | `check_out` | string | yes | Departure date, as YYYY-MM-DD; after check_in. |
 | `guests` | integer | yes | How many guests stay. |
 
+### `get_house_guide` (Hotel guide)
+
+Read-only. Only when the host published a house guide (house.csv). Industries: Hospitality & Hotels, Vacation Rentals, Marinas & Boat Slips.
+
+How the plug-in's instructions tell the assistant to use it: Never guess hours or rules the hotel has not published.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `home` | string |  | Optional: the home the guest stays in, by id or name. |
+| `query` | string |  | Optional: what they ask about, such as grill, washer, oven or Wi-Fi. |
+
+### `explore_area` (Explore the area)
+
+Read-only. Only when the host published its local picks (places.csv). Industries: Hospitality & Hotels, Vacation Rentals, Marinas & Boat Slips.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `category` | `groceries` or `eat` or `drink` or `beach` or `outdoors` or `activities` or `shopping` or `culture` or `wellness` or `services` |  | Optional: one category of the host's picks. |
+| `good_for` | `kids` or `dogs` or `rainy` or `couples` or `groups` or `sunset` or `free` |  | Optional: only picks the host marked good for this. |
+| `query` | string |  | Optional: words to look for, such as pizza or kayak. |
+
+### `get_area_guide` (Area guide and events)
+
+Read-only. Only when the host published an area guide or events (area.csv, events.csv). Industries: Hospitality & Hotels, Vacation Rentals, Marinas & Boat Slips.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `topic` | string |  | Optional: one topic (about, history, map, arrival, around, seasons, rules, essentials, safety) or words to look for. |
+| `start` | string |  | Arrival date, YYYY-MM-DD. |
+| `end` | string |  | Departure date, YYYY-MM-DD. |
+
 ### `get_agenda` (Agenda)
 
 Read-only. Only for a show or conference that published its programme (sessions.csv and the others); it then replaces the venue's three tools. Industries: Events & Conferences.
@@ -488,39 +519,6 @@ How the plug-in's instructions tell the assistant to use it: Use it when the cus
 | Input | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `query` | string |  | Optional words to look for in the event names, places and ticket types. |
-
-### `explore_area` (Explore the area)
-
-Read-only. Only when the host published its local picks (places.csv). Industries: Vacation Rentals, Marinas & Boat Slips.
-
-How the plug-in's instructions tell the assistant to use it: Use it for any question about what to do, where to eat or what is nearby.
-
-| Input | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `category` | `groceries` or `eat` or `drink` or `beach` or `outdoors` or `activities` or `shopping` or `culture` or `wellness` or `services` |  | Optional: one category of the host's picks. |
-| `good_for` | `kids` or `dogs` or `rainy` or `couples` or `groups` or `sunset` or `free` |  | Optional: only picks the host marked good for this. |
-| `query` | string |  | Optional: words to look for, such as pizza or kayak. |
-
-### `get_area_guide` (Area guide and events)
-
-Read-only. Only when the host published an area guide or events (area.csv, events.csv). Industries: Vacation Rentals, Marinas & Boat Slips.
-
-| Input | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `topic` | string |  | Optional: one topic (about, history, map, arrival, around, seasons, rules, essentials, safety) or words to look for. |
-| `start` | string |  | Arrival date, YYYY-MM-DD. |
-| `end` | string |  | Departure date, YYYY-MM-DD. |
-
-### `get_house_guide` (House guide)
-
-Read-only. Only when the host published a house guide (house.csv). Industries: Vacation Rentals, Marinas & Boat Slips.
-
-How the plug-in's instructions tell the assistant to use it: Never guess how an appliance works.
-
-| Input | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `home` | string |  | Optional: the home the guest stays in, by id or name. |
-| `query` | string |  | Optional: what they ask about, such as grill, washer, oven or Wi-Fi. |
 
 ### `match_home` (Which home fits)
 
