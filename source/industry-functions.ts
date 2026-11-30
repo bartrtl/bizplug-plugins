@@ -60,6 +60,8 @@ export type IndustryFunction = {
   memberWords?: MemberWords;
   /** 0.72.0 (`memberShortlist`, member-shortlist.ts): the member list can be ranked against what the person looks for (rank_members), and its options come first on the menu. */
   shortlist?: boolean;
+  /** 0.73.0 (`reviews`, reviews.ts): customers can leave a review (1 to 5 stars and their words), sent to the business's own channels. */
+  reviews?: boolean;
   show?: boolean; // events: from 0.18.0 a show or conference that published its programme gets the event guide (Agenda, Speakers, Exhibitors & sponsors, Enquiry; event-guide.ts)
 };
 
@@ -69,12 +71,12 @@ const NO_FIN = "Information and scheduling only: never give financial, investmen
 // slug | engine | title | tool names | noun | span | perGuest | note
 const r = (
   slug: string, engine: Engine, title: string, tools: [string, string, string], noun: string,
-  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "nouns" | "itinerary" | "memberWords" | "shortlist">> = {},
+  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "nouns" | "itinerary" | "memberWords" | "shortlist" | "reviews">> = {},
 ): IndustryFunction => ({ slug, engine, title, tools, noun, ...extra });
 
 export const industryFunctions: IndustryFunction[] = [
   // Food and retail: order engine
-  r("restaurants", "order", "Order ahead and takeaway", ["browse_menu", "place_order", "get_order_status"], "menu item"),
+  r("restaurants", "order", "Order ahead and takeaway", ["browse_menu", "place_order", "get_order_status"], "menu item", { reviews: true }),
   r("coffee-shops", "order", "Mobile order-ahead for pickup", ["get_menu", "place_pickup_order", "get_order_status"], "drink or snack"),
   r("florists", "order", "Bouquets for pickup or delivery", ["browse_bouquets", "order_flowers", "get_flower_order_status"], "bouquet", { note: "Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed; the florist confirms every order and may substitute flowers of the same style and value." }),
   r("food-delivery", "order", "Delivery orders", ["browse_menu", "place_delivery_order", "get_delivery_status"], "menu item"),

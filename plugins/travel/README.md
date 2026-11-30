@@ -1,6 +1,6 @@
 # BizPlug Travel & Tourism
 
-Version 0.72.0. Tour and trip availability with price per traveller for travel & tourism businesses.
+Version 0.73.0. Tour and trip availability with price per traveller for travel & tourism businesses.
 
 - Main function: Tour and trip availability with price per traveller
 - MCP server URL: `https://mcp.bizplug.ai/plugin/travel` (streamable HTTP, no sign-in)
@@ -32,6 +32,7 @@ Version 0.72.0. Tour and trip availability with price per traveller for travel &
 
 ## Changes
 
+- **0.73.0** (30 November 2026): Reviews for restaurants: customers rate their visit or order from 1 to 5 stars and leave a review, sent to the restaurant's own channels.
 - **0.72.0** (30 November 2026): A ranked shortlist for a startup list: the startups ranked against an investor's thesis and priorities, with why, and first messages to several founders at once.
 - **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.
 - **0.70.0** (29 November 2026): Your own tables: customers find, add, change and delete records in your Supabase or Convex database, each only their own.
