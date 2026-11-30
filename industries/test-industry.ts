@@ -140,14 +140,21 @@ async function main() {
   } else if (!ra) {
     check(`${request} (request)`, false, "the look-up returned nothing to request");
   } else {
-    const sent = await call(url, request, ra);
+    // From plug-in 0.67.0 a request takes `confirmed`: the first call only shows what would be sent, as a
+    // customer sees it before saying yes, and the call with confirmed: true sends it.
+    const confirms = Boolean((tools.find((t) => t.name === request)?.inputSchema as Json | undefined)?.properties?.confirmed);
+    if (confirms) {
+      const preview = await call(url, request, ra);
+      check(`${request} before the customer's yes`, !preview.isError && !refOf(textOf(preview)) && /nothing has been sent/i.test(textOf(preview)), textOf(preview).split("\n")[0].slice(0, 100));
+    }
+    const sent = await call(url, request, confirms ? { ...ra, confirmed: true } : ra);
     const ref = refOf(textOf(sent));
     check(`${request} (request)`, !sent.isError && Boolean(ref), sent.isError ? textOf(sent).slice(0, 120) : `reference ${ref}; ${/nothing was sent/i.test(textOf(sent)) ? "sample: nothing was sent" : "sent"}`);
     if (ref) {
       const st = await call(url, status, { reference: ref });
       check(`${status} (status)`, !st.isError && textOf(st).includes(ref), textOf(st).replace(/^\[SAMPLE DATA[^\]]*\]\s*/, "").split("\n")[0].slice(0, 100));
     } else check(`${status} (status)`, null, "skipped: no reference");
-    const empty = await call(url, request, {});
+    const empty = await call(url, request, confirms ? { confirmed: true } : {});
     check(`${request} with nothing filled in`, empty.isError === true, empty.isError ? `refused: ${textOf(empty).slice(0, 90)}` : "accepted an empty request");
   }
 

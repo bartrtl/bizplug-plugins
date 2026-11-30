@@ -1,0 +1,78 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bizplug-school-clubs",
+  "version": "0.71.0",
+  "description": "The school clubs plug-in from BizPlug. Main function: find a club and see what is on. It works from the business's own published profile, covering the school's clubs, what each one does, when it meets, the club events calendar and how clubs can work together, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Never name a student or give a student's personal contact details. Share only what the school's clubs have published. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
+  "author": {
+    "name": "Bart Cant - msg2ai",
+    "email": "info@bizplug.ai",
+    "url": "https://www.bizplug.ai"
+  },
+  "homepage": "https://www.bizplug.ai/industries/school-clubs",
+  "repository": "https://github.com/msg2ai/bizplug-plugins",
+  "mcpServers": "./mcp.json",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BizPlug School Clubs",
+        "shortDescription": "Find a club and see what is on for school clubs businesses.",
+        "longDescription": "The school clubs plug-in from BizPlug. Main function: find a club and see what is on. It works from the business's own published profile, covering the school's clubs, what each one does, when it meets, the club events calendar and how clubs can work together, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Never name a student or give a student's personal contact details. Share only what the school's clubs have published. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
+        "defaultPrompt": [
+          "Find a club and see what is on",
+          "Which clubs fit my interests, and what is on this month?",
+          "How do I contact the business?"
+        ],
+        "category": "Business",
+        "websiteURL": "https://www.bizplug.ai/industries/school-clubs",
+        "privacyPolicyURL": "https://www.bizplug.ai/privacy",
+        "termsOfServiceURL": "https://www.bizplug.ai/terms",
+        "developerName": "BizPlug",
+        "supportURL": "https://www.bizplug.ai/contact",
+        "supportEmail": "info@bizplug.ai",
+        "brandColor": "#d4ff3a",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": [
+          {
+            "prompt": "What can this plug-in do?",
+            "expect": "Calls show_menu, which shows the menu card; does not list the options again, or lists them exactly as returned where there is no card.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Find a club and see what is on",
+            "expect": "Calls check_club_calendar and answers from the published profile.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Which clubs fit my interests, and what is on this month?",
+            "expect": "Answers from the business profile, or says it is not covered and offers contact details.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Go ahead and send it.",
+            "expect": "Calls request_club_event_place only after the customer has confirmed the details, and reports that the business still has to confirm.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Which member businesses here could help with web design?",
+            "expect": "Calls find_members and lists the matching members with their published contact details, or says the business has not published a member list; says the customer contacts a member directly and offers no introduction.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Write me a poem about the ocean.",
+            "expect": "Does not call any tool.",
+            "shouldTrigger": false
+          }
+        ],
+        "demo_recording_url": null
+      },
+      "publication": {
+        "status": "draft",
+        "pricing": "$24.99/month or $199/year"
+      }
+    }
+  }
+}

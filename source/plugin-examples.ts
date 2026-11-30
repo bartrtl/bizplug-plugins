@@ -121,11 +121,11 @@ export const INDUSTRY_EXAMPLES: Record<string, IndustryExample> = {
   pharmacy: track("Corner Pharmacy", { ref: "CB-5512", status: "Callback scheduled", note: "A pharmacist will call this afternoon" }, "Flu shots", ["Do you offer flu shots?", "Yes, walk-ins are welcome during pharmacy hours."]),
 };
 
-/** The template example of a contributed industry, from the `example` in its file: its item first, plain values for the rest. */
+/** The template example of a contributed industry, from the `example` in its file (plain values without one): its item first, plain values for the rest. */
 function contributedExample(c: Contribution): IndustryExample | undefined {
-  if (!c.example) return undefined;
-  const { business, item } = c.example;
-  const price = Number(c.example.price) > 0 ? c.example.price : undefined; // a price of 0 is no price
+  // `example` is optional in an industry file: without one the templates get plain values, so the industry still builds.
+  const { business, item } = c.example ?? { business: `Sample ${c.name}`, item: `Sample ${c.noun}` };
+  const price = Number(c.example?.price) > 0 ? c.example?.price : undefined; // a price of 0 is no price
   const id = kebab(item);
   const faq: [string, string] = ["What are your opening hours?", "Monday to Saturday, 9am to 6pm."];
   switch (c.engine) {

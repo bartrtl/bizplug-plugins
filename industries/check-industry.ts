@@ -1113,6 +1113,13 @@ const RULES: IndustryFileRules = {
       "about": "tables and party sizes, opening hours, menus, dietary options and private dining. Do you have a table for four on Friday at 7pm?"
     },
     {
+      "slug": "school-clubs",
+      "name": "School Clubs",
+      "group": "Community & public",
+      "engine": "stay",
+      "about": "the school's clubs, what each one does, when it meets, the club events calendar and how clubs can work together. Which clubs fit my interests, and what is on this month?"
+    },
+    {
       "slug": "tourism-bureaus",
       "name": "Tourism Bureaus & Destinations",
       "group": "Travel & leisure",
