@@ -3145,8 +3145,18 @@ function applyTheme(mode) {
   root.setProperty("--a1", t.a1); root.setProperty("--a2", t.a2); root.setProperty("--ink", t.ink); root.setProperty("--glow", t.glow);
   if (mode !== "light") root.setProperty("--bg", t.bg); else root.removeProperty("--bg");
 }
+// A business's theme with a light background (its own colours, e.g. #fafafa) is drawn in light mode even in a dark
+// host: its background under the dark mode's light text left titles, dates and prices white on white.
+function lightColour(c) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c || "").trim());
+  if (!m) return false;
+  const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
+}
 function render() {
-  const theme = (oa() && oa().theme) || "dark";
+  const t0 = p() && p().theme;
+  const theme = t0 && lightColour(t0.bg) ? "light" : (oa() && oa().theme) || "dark";
   document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
   applyTheme(theme);
   if (nav()) track();
