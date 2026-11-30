@@ -545,6 +545,20 @@ const HUMANITIX: Addon = {
   link: { label: "How Humanitix works with your plug-in", href: "/how-to/plug-in/humanitix" },
 };
 
+const WA_SURVEYS: Addon = {
+  id: "wa-surveys", name: "WA Surveys", group: "chat", status: "included",
+  what: "Your card offers one of your WA Surveys: a customer gives their own WhatsApp number and agrees, and your WA Surveys account sends them the survey on WhatsApp.",
+  needs: ["A WA Surveys account with a survey sent on WhatsApp (its WhatsApp template approved), and an API key made in it with the surveys:read and surveys:send scopes."],
+  steps: [
+    "In WA Surveys, create an API key with the surveys:read and surveys:send scopes. WA Surveys shows it once: copy it.",
+    "Paste it here and press Check and save. BizPlug asks WA Surveys for your surveys with it and saves it, encrypted, only if WA Surveys accepts it. It is never shown again.",
+    "Pick the survey your card offers and, if you like, the button's title (Take our survey by default).",
+    "Your card then offers it, from plug-in version 0.74.0; if your plug-in runs an older version, press Upgrade on its Overview tab. A customer types their own WhatsApp number with its country code, ticks that they agree to receive it, checks what will happen and presses Send. Only then does your WA Surveys account send the survey, at its usual cost. Replies and results are in WA Surveys; BizPlug keeps none of them.",
+    "A number gets the survey at most twice a day from your plug-in, and your plug-in sends at most 30 an hour. To disconnect, clear the field and save, then revoke the key in WA Surveys.",
+  ],
+  link: { label: "How WA Surveys works with your plug-in", href: "/how-to/plug-in/wa-surveys" },
+};
+
 const TICKET_TAILOR: Addon = {
   id: "ticket-tailor", name: "Ticket Tailor", group: "ticketing", status: "included",
   what: "Your plug-in shows your upcoming Ticket Tailor events and tickets with your page to buy them, and your Registrations page lists who registered, where you can correct details, check people in and void tickets.",
@@ -571,7 +585,7 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] 
   const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS] : [];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.
   const ticketing = show ? [TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
-  const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, ...direct, ...ticketing, FORMS, ...checkout, ...LINK_ADDONS, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
+  const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, WA_SURVEYS, ...direct, ...ticketing, FORMS, ...checkout, ...LINK_ADDONS, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
   return engine === "appt" || engine === "stay" ? [...base, ...CALENDARS] : base;
 }
 

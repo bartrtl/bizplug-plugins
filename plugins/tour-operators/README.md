@@ -1,6 +1,6 @@
 # BizPlug Tour Operators
 
-Version 0.73.0. Tour departures, price per traveller and trips day by day for tour operators businesses.
+Version 0.74.0. Tour departures, price per traveller and trips day by day for tour operators businesses.
 
 - Main function: Tour departures, price per traveller and trips day by day
 - MCP server URL: `https://mcp.bizplug.ai/plugin/tour-operators` (streamable HTTP, no sign-in)
@@ -33,10 +33,12 @@ Version 0.73.0. Tour departures, price per traveller and trips day by day for to
 | `find_itineraries` | List the itineraries this tour operators business published for anyone to browse, each with its days, route, summary and published "from" price. Optional query (a place, a kind of trip). Read-only. Use it when the customer asks what trips there are. |
 | `get_itinerary` | One published itinerary day by day: each day's place, highlights, meals and where the night is, with its flights, hotels, transfers, trains and activities by the hour, their websites and directions, what is included and the price. itinerary is its id or name; optional day for one day. Read-only. A traveller's own trip is not found here: use open_my_trip with their code. |
 | `open_my_trip` | Open a traveller's own trip with the code the business gave them: the same day-by-day view with their dates, flights, hotels and booking references, and their trip contact. Pass the code exactly as the traveller typed it; never guess, suggest or repeat a code. Optional day. Read-only. |
+| `take_survey` | Send this business's short survey to the customer's own WhatsApp number, from the business's WA Surveys account. Takes the number with its country code and consent: true, given only when the customer agreed to receive it. Use only once the customer asked for the survey and gave their own number. |
 | `my_registration` | Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only. |
 
 ## Changes
 
+- **0.74.0** (30 November 2026): Your WhatsApp survey in the chat: a customer asks for it with their own number and agrees, and your WA Surveys account sends it to their WhatsApp.
 - **0.73.0** (30 November 2026): Reviews for restaurants: customers rate their visit or order from 1 to 5 stars and leave a review, sent to the restaurant's own channels.
 - **0.72.0** (30 November 2026): A ranked shortlist for a startup list: the startups ranked against an investor's thesis and priorities, with why, and first messages to several founders at once.
 - **0.71.0** (30 November 2026): Long lists page by page: a member or club list shows 15 at a time with Show more, and each can link its Instagram.

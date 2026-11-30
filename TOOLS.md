@@ -1,6 +1,6 @@
 # Tools
 
-Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.73.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
+Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.74.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
 
 ## How a plug-in is called
 
@@ -75,6 +75,18 @@ How the plug-in's instructions tell the assistant to use it: Use it when the cus
 | `phone` | string |  | The customer's phone, when they gave it. |
 | `date` | string |  | A date the form asks for, as YYYY-MM-DD, when the customer gave it. |
 | `details` | string |  | What the customer said the form is about, in their words. |
+
+### `take_survey` (Take our survey)
+
+Sends something to the business: once sent, it cannot be taken back. Only where the business connected its WA Surveys account and picked a survey, from version 0.74.0. Sends the survey to the customer's own WhatsApp number after they agreed and confirmed; not offered in agent mode.
+
+How the plug-in's instructions tell the assistant to use it: Use only once the customer asked for the survey and gave their own number.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `phone` | string | yes | The customer's own WhatsApp number, with its country code, e.g. +97455551234. |
+| `consent` | boolean | yes | True only when the customer agreed to receive this survey on WhatsApp from the business. |
+| `confirmed` | boolean | yes | The customer's own confirmation: true only once the customer has seen what happens (the survey sent to their number on WhatsApp) and said yes. With false nothing is sent: the result is that summary, to show them. |
 
 ### `my_registration` (My registration)
 

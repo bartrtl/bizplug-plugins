@@ -1489,6 +1489,7 @@ const RULES: IndustryFileRules = {
     "submit_support_request",
     "submit_volunteer_or_donation_request",
     "submit_volunteer_signup",
+    "take_survey",
     "track_shipment",
     "write_to_member"
   ],
