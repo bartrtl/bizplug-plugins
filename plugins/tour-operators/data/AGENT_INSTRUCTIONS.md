@@ -208,6 +208,10 @@ How to collect it:
 3. Pin a few recent posts from LinkedIn, Instagram, X, Facebook or TikTok with their own picture and text: only posts the business published.
 4. A pinned post may also be one of the business's own YouTube videos (a watch, youtu.be or Shorts address): it plays inside the card, and needs no picture.
 
+## Where the data comes from
+- These files are how a plug-in gets its data. Information kept in another system (a booking tool, a shop, a database) is exported from it into these files; BizPlug keeps a copy and serves that copy.
+- Never ask for, enter or store a password, an API key or a database key for any of the business's systems. If the owner wants its plug-in to read a system directly, tell them to ask the BizPlug team from the Data tab of their plug-in.
+
 ## Format
 - UTF-8 CSV with a header row; comma separated; quote cells that contain commas, quotes or line breaks.
 - Numbers without currency signs or thousands separators (4.75, not $4.75).

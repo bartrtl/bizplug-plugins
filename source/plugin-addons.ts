@@ -52,8 +52,13 @@ export const ADDON_STATUS_NOTE: Record<AddonStatus, string> = {
   custom: "Separate work, quoted before anything is built. Consulting fees may apply.",
 };
 
+/** A line under a group's heading, where its tiles are easy to mistake for something else. */
+export const ADDON_GROUP_HINT: Partial<Record<string, string>> = {
+  "Where your customers' requests are sent": "When a customer sends a request from your plug-in, a copy goes to every tool you switch on here. These tools receive requests only: they do not bring your own information into the plug-in. That is done on the Data tab.",
+};
+
 export const ADDON_GROUP_LABEL: Record<AddonGroup, string> = {
-  requests: "Where your requests go",
+  requests: "Where your customers' requests are sent",
   chat: "Chat with your customers",
   website: "Booking from your website",
   ticketing: "Event-specific tools",

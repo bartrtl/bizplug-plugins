@@ -926,6 +926,11 @@ export function agentInstructions(spec: PluginDataSpec): string {
   }
   out.push(
     "",
+    "## Where the data comes from",
+    "- These files are how a plug-in gets its data. Information kept in another system (a booking tool, a shop, a database) is exported from it into these files; BizPlug keeps a copy and serves that copy.",
+    "- Never ask for, enter or store a password, an API key or a database key for any of the business's systems. If the owner wants its plug-in to read a system directly, tell them to ask the BizPlug team from the Data tab of their plug-in.",
+    ...(spec.datasets.some((d) => d.id === "members") ? ["- On a plug-in with a member list, the business can name people on the Data tab who keep one entry up to date themselves (picture, contact details and, with a calendar, events). That is the business's choice to make in the portal: do not collect those people's email addresses into a file."] : []),
+    "",
     "## Format",
     "- UTF-8 CSV with a header row; comma separated; quote cells that contain commas, quotes or line breaks.",
     "- Numbers without currency signs or thousands separators (4.75, not $4.75).",

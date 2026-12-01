@@ -16,7 +16,7 @@ Run the CLI as `npx @bizplug/cli <command>` (written `bizplug` below), or instal
 - **Keep sensitive data out.** No passwords, API keys, card or bank numbers, government ID numbers, and no customer's personal data. Contact details are the business's published ones only.
 - **Use the business's own words and images.** Write summaries in its words, without new claims. Use only images on its own site.
 - **Ask before anything that reaches someone.** `bizplug request` sends a deploy request to the BizPlug team, so ask first, per plug-in. Never run `bizplug publish`, and never request production without a clear yes.
-- **Never enter a password, an API key or a sign-in code yourself.** The person approves the sign-in.
+- **Never enter a password, an API key or a sign-in code yourself.** The person approves the sign-in. That includes the keys of the business's own systems (a database, a booking tool, a shop): the plug-in is built from files, so export what is needed into them.
 
 ## Steps
 
