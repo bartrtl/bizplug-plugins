@@ -12,6 +12,7 @@ This page is generated with the rest of the repository, so please do not edit it
 | [Sunset](themes/sunset.json) | `sunset` | Amber to coral on a warm dark plum. Friendly and lively: restaurants, cafés, bakeries and events. | BizPlug | `#fcd34d` → `#fb7185` on `#1c1016` | None |
 | [Forest](themes/forest.json) | `forest` | Leaf green to teal on dark pine. Fresh and natural: gardens, outdoor, health and sustainable brands. | BizPlug | `#86efac` → `#2dd4bf` on `#0b1a14` | None |
 | [Orchid](themes/orchid.json) | `orchid` | Pink to violet on deep indigo. Bold and stylish: beauty, fashion, nightlife and creative studios. | BizPlug | `#f0abfc` → `#a78bfa` on `#140f24` | None |
+| [Bakery](themes/bakery.json) | `bakery` | Strawberry frosting to caramel on dark cocoa, with sprinkles and an icing edge. Sweet and warm: bakeries, patisseries, cake shops and cafés. | Bart Cant - Rethink Labs | `#f9a8d4` → `#fdba74` on `#1f130c` | Header, divider and footer bands, 3 stickers, animated |
 | [Belgium](themes/belgium.json) | `belgium` | Yellow to soft red on black, after the flag of Belgium. For cafés, chocolatiers, events and tourism bureaus there. | Bart Cant - Rethink Labs | `#fde047` → `#f87171` on `#0d0d0d` | Header and footer bands, 2 stickers, animated |
 | [Christmas](themes/christmas.json) | `christmas` | Holly red to pine green on a dark fir background. Festive for December: shops, markets, bakeries, cafés and holiday events. | Bart Cant - Rethink Labs | `#f87171` → `#4ade80` on `#0c1a12` | Header and footer bands, 2 stickers, animated |
 | [Jamaica](themes/jamaica.json) | `jamaica` | Gold to green on black, after the flag of Jamaica. For resorts, tours, restaurants and tourism bureaus there. | Bart Cant - Rethink Labs | `#fde047` → `#4ade80` on `#0b0f0a` | Header, divider and footer bands, 1 sticker, animated |
@@ -73,6 +74,20 @@ A theme may also decorate the card with `decor`: a band above the content (`head
 | A sticker | `shape`: `star`, `heart`, `diamond`, `circle`, `leaf`, `sun`; or `path`: your own outline as SVG path data on a 24 by 24 grid (letters, digits, spaces, commas, dots and minus signs, up to 1500 characters). `color`: one `#rrggbb` colour. Optional: `line` (true draws the outline as a line), `large` (true draws it larger) and `motion`: `twinkle`, `float`, `spin`, `flow`, `walk` (`flow` moves along a line; `walk` crosses the top of the card) |
 
 `decor` may also name a `style` for the card's own shapes: `sport` (slanted tabs and tags, titles in upper-case italics, a scoreboard date on events).
+
+And it may set the card's look, each by one name, drawn in the theme's own colours:
+
+| Field | Values | What it does |
+| --- | --- | --- |
+| `background` | `aurora`, `mesh`, `grain` | Behind the content: a soft gradient of the two accents that drifts slowly, the same gradient standing still, or a fine grain |
+| `surface` | `glass`, `outline`, `solid` | The tiles and panels: frosted glass, an outline in the accent, or solid with a shadow |
+| `enter` | `rise`, `fade`, `pop` | The tiles come in one after another when a screen opens: rising, fading in, or popping in |
+| `hover` | `lift`, `tilt`, `spotlight` | Under the pointer a tile rises, tilts towards it, or lights up where the pointer is |
+| `intro` | `paint`, `curtain`, `bloom` | Each time the card is shown: a brushstroke in the accents paints it in, a curtain lifts, or the glow blooms from the corner |
+
+```json
+"decor": { "background": "aurora", "surface": "glass", "enter": "rise", "hover": "spotlight", "intro": "paint" }
+```
 
 Motion stops for people who turn motion off on their device. A sticker you draw must be your own drawing: no logos, coats of arms or official emblems.
 

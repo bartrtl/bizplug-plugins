@@ -133,6 +133,32 @@ const CSS = String.raw`
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
 #app{padding:18px;position:relative;overflow:hidden}
+#app{z-index:1}#fx{position:fixed;inset:0;pointer-events:none;z-index:0;display:none;overflow:hidden}#fx svg{width:100%;height:100%;display:block}
+[data-bgfx] #fx{display:block}
+[data-bgfx=aurora] #fx{inset:-25%;filter:blur(26px);animation:fx-aur 22s ease-in-out infinite alternate;background:radial-gradient(34% 40% at 24% 26%,color-mix(in srgb,var(--a1) 28%,transparent),transparent 70%),radial-gradient(40% 44% at 76% 34%,color-mix(in srgb,var(--a2) 24%,transparent),transparent 70%),radial-gradient(44% 40% at 50% 86%,color-mix(in srgb,var(--a1) 16%,transparent),transparent 70%)}
+[data-bgfx=mesh] #fx{background:radial-gradient(60% 50% at 0% 0%,color-mix(in srgb,var(--a1) 20%,transparent),transparent),radial-gradient(50% 60% at 100% 30%,color-mix(in srgb,var(--a2) 18%,transparent),transparent),radial-gradient(60% 50% at 40% 100%,color-mix(in srgb,var(--a1) 12%,transparent),transparent)}
+[data-bgfx=grain] #fx{opacity:.1}:root[data-theme=light][data-bgfx=grain] #fx{opacity:.06}
+@keyframes fx-aur{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(8deg)}100%{transform:translate(-4%,3%) rotate(-6deg)}}
+[data-surface=glass] .tile:not(.hero),[data-surface=glass] .it,[data-surface=glass] .ev,[data-surface=glass] .tcard,[data-surface=glass] .efc,[data-surface=glass] .ctile,[data-surface=glass] .ltile{background:color-mix(in srgb,var(--card) 45%,transparent);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);border-color:color-mix(in srgb,var(--fg) 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 8px 24px rgba(0,0,0,.16)}
+[data-surface=glass] .tile.hero{background:linear-gradient(color-mix(in srgb,var(--bg) 62%,transparent),color-mix(in srgb,var(--bg) 62%,transparent)) padding-box,linear-gradient(110deg,var(--a1),var(--a2)) border-box;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+[data-surface=outline] .tile:not(.hero),[data-surface=outline] .it,[data-surface=outline] .ev,[data-surface=outline] .tcard,[data-surface=outline] .efc,[data-surface=outline] .ctile,[data-surface=outline] .ltile{background:transparent;border:1.5px solid color-mix(in srgb,var(--a2) 42%,var(--line))}
+[data-surface=solid] .tile:not(.hero),[data-surface=solid] .it,[data-surface=solid] .ev,[data-surface=solid] .tcard,[data-surface=solid] .efc,[data-surface=solid] .ctile,[data-surface=solid] .ltile{background:var(--card2);border-color:transparent;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+:root[data-theme=light][data-surface=solid] .tile:not(.hero),:root[data-theme=light][data-surface=solid] .it,:root[data-theme=light][data-surface=solid] .ev{box-shadow:0 8px 22px rgba(15,19,32,.1)}
+.tile,.it,.ev,.tcard,.efc,.ctile,.ltile{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+[data-hover=lift] .tile:hover,[data-hover=lift] .tile:focus-visible,[data-hover=lift] .tcard:hover,[data-hover=lift] .efc:hover,[data-hover=lift] .ctile:hover,[data-hover=lift] .ltile:hover{transform:translateY(-4px);box-shadow:0 16px 32px color-mix(in srgb,var(--a1) 22%,transparent)}
+[data-hover=tilt] .tile:hover,[data-hover=tilt] .tcard:hover,[data-hover=tilt] .efc:hover,[data-hover=tilt] .ctile:hover,[data-hover=tilt] .ltile:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px);transition:transform .08s linear,border-color .2s ease}
+[data-hover=spotlight] .tile:not(.hero),[data-hover=spotlight] .tcard,[data-hover=spotlight] .ev,[data-hover=spotlight] .ctile,[data-hover=spotlight] .ltile{background-image:radial-gradient(240px circle at var(--mx,-400px) var(--my,-400px),color-mix(in srgb,var(--a1) 20%,transparent),transparent 62%)}
+[data-hover=spotlight] .tile:hover,[data-hover=spotlight] .ctile:hover,[data-hover=spotlight] .ltile:hover{border-color:color-mix(in srgb,var(--a1) 60%,transparent)}
+@keyframes fx-rise{from{opacity:0;transform:translateY(14px)}}@keyframes fx-fade{from{opacity:0}}@keyframes fx-pop{from{opacity:0;transform:scale(.93)}}
+#app.fx-in .fxi{animation:fx-rise .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 45ms)}
+[data-enter=fade] #app.fx-in .fxi{animation-name:fx-fade;animation-duration:.45s}[data-enter=pop] #app.fx-in .fxi{animation-name:fx-pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}
+#fxi,#fxb{position:fixed;pointer-events:none;z-index:50}#fxi{inset:0;background:var(--bg)}
+#fxi.paint{-webkit-mask:linear-gradient(90deg,transparent 0 38%,#000 62%) 100% 0/260% 100% no-repeat;mask:linear-gradient(90deg,transparent 0 38%,#000 62%) 100% 0/260% 100% no-repeat;animation:fx-wipe 1s cubic-bezier(.6,0,.3,1) .1s forwards}
+#fxb{top:38%;height:24%;width:70%;left:-75%;border-radius:999px;background:linear-gradient(90deg,transparent,var(--a1) 35%,var(--a2));filter:blur(3px);opacity:.9;animation:fx-brush 1s cubic-bezier(.6,0,.3,1) .1s forwards}
+#fxi.curtain{border-bottom:3px solid var(--a1);animation:fx-curt .75s cubic-bezier(.7,0,.2,1) .15s forwards}
+#fxi.bloom{animation:fx-out .45s ease .6s forwards}#fxi.bloom::before{content:"";position:absolute;right:-35%;top:-35%;width:90vmax;height:90vmax;border-radius:50%;background:radial-gradient(closest-side,var(--a1),color-mix(in srgb,var(--a2) 60%,transparent) 45%,transparent);transform:scale(.04);animation:fx-bl .8s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes fx-wipe{to{-webkit-mask-position:0 0;mask-position:0 0}}@keyframes fx-brush{to{left:110%;opacity:0}}@keyframes fx-curt{to{transform:translateY(-102%)}}@keyframes fx-out{to{opacity:0}}@keyframes fx-bl{to{transform:scale(1);opacity:.5}}
+@media (prefers-reduced-motion:reduce){[data-bgfx=aurora] #fx{animation:none}#app.fx-in .fxi{animation:none}#fxi,#fxb{display:none}[data-hover=tilt] .tile:hover,[data-hover=lift] .tile:hover{transform:none}}
 .dec{display:block;position:relative;overflow:hidden;pointer-events:none}
 .dec.top{margin:-18px -18px 18px;height:10px}.dec.mid{margin:12px 0 14px;height:4px;border-radius:2px}.dec.bot{margin:18px -18px -18px;height:10px}
 .dec.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%) 0 0/250% 100%;animation:dec-shim 5s linear infinite}
@@ -2734,9 +2760,58 @@ function openOption(i) {
   state.open = i; state.view = "form"; render();
 }
 
+// A picked theme's look by name (card-themes.ts DECOR_BACKGROUNDS…DECOR_INTROS): data attributes the CSS above reads,
+// a background layer behind #app, the tiles' entrance when a screen opens, the pointer for tilt and spotlight, and an
+// intro once each time the card is shown. Only the named values are used; motion stops under prefers-reduced-motion.
+const FX = { bgfx: ["aurora", "mesh", "grain"], surface: ["glass", "outline", "solid"], enter: ["rise", "fade", "pop"], hover: ["lift", "tilt", "spotlight"] };
+const FX_INTROS = ["paint", "curtain", "bloom"];
+const FX_ITEMS = ".grid>*,.it,.ev,.tcard,.efc,.ctile,.ltile";
+let fxIntroShown = false, fxPointer = false, fxView = "";
+const fxStill = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function applyFx() {
+  const d = decor() || {}, root = document.documentElement.dataset;
+  const pick = { bgfx: d.background, surface: d.surface, enter: d.enter, hover: d.hover };
+  for (const k in FX) { if (FX[k].indexOf(pick[k]) >= 0) root[k] = pick[k]; else delete root[k]; }
+  let fx = document.getElementById("fx");
+  if (root.bgfx && !fx) { fx = document.createElement("div"); fx.id = "fx"; fx.setAttribute("aria-hidden", "true"); document.body.insertBefore(fx, document.body.firstChild); }
+  if (fx) {
+    // Grain is an SVG noise drawn in the card itself (no image).
+    const grain = '<svg xmlns="http://www.w3.org/2000/svg"><filter id="fxn"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#fxn)"/></svg>';
+    if (root.bgfx === "grain" ? fx.dataset.k !== "grain" : fx.dataset.k === "grain") { fx.innerHTML = root.bgfx === "grain" ? grain : ""; fx.dataset.k = root.bgfx === "grain" ? "grain" : ""; }
+  }
+  if ((root.hover === "tilt" || root.hover === "spotlight") && !fxPointer) {
+    fxPointer = true;
+    document.addEventListener("pointermove", (e) => {
+      const h = document.documentElement.dataset.hover;
+      if (h !== "tilt" && h !== "spotlight") return;
+      const el = e.target && e.target.closest ? e.target.closest(".tile,.tcard,.efc,.ev,.ctile,.ltile") : null;
+      if (!el) return;
+      const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      el.style.setProperty("--mx", x + "px"); el.style.setProperty("--my", y + "px");
+      el.style.setProperty("--rx", ((0.5 - y / r.height) * 8).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x / r.width - 0.5) * 10).toFixed(2) + "deg");
+    }, { passive: true });
+  }
+  if (!fxIntroShown && FX_INTROS.indexOf(d.intro) >= 0 && !fxStill()) {
+    fxIntroShown = true;
+    const cover = document.createElement("div"); cover.id = "fxi"; cover.className = d.intro; cover.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cover);
+    let brush = null;
+    if (d.intro === "paint") { brush = document.createElement("div"); brush.id = "fxb"; brush.setAttribute("aria-hidden", "true"); document.body.appendChild(brush); }
+    setTimeout(() => { cover.remove(); if (brush) brush.remove(); }, 1300);
+  }
+}
+// The tiles come in one after another only when a new screen opens, not each time the same screen is drawn again.
+function enterFx(app) {
+  const key = state.view + ":" + (state.open == null ? "" : state.open);
+  const fresh = Boolean(document.documentElement.dataset.enter) && key !== fxView;
+  fxView = key;
+  app.classList.toggle("fx-in", fresh);
+  if (fresh) app.querySelectorAll(FX_ITEMS).forEach((el, i) => { el.classList.add("fxi"); el.style.setProperty("--i", String(Math.min(i, 10))); });
+}
 function applyTheme(mode) {
   // A picked theme's named style (card-themes.ts): "sport" slants the tabs and tags.
   if (decor() && decor().style === "sport") document.documentElement.dataset.style = "sport"; else delete document.documentElement.dataset.style;
+  applyFx();
   const t = p().theme, root = document.documentElement.style;
   if (!t) return;
   root.setProperty("--a1", t.a1); root.setProperty("--a2", t.a2); root.setProperty("--ink", t.ink); root.setProperty("--glow", t.glow);
@@ -2784,6 +2859,7 @@ function render() {
   // A side panel opens level with what was tapped when the card is taller than the screen (inline in ChatGPT the
   // card's frame is as tall as the card, so a panel pinned to its top could open far above what the customer sees).
   placeSheet(app.querySelector(".fly .sheet"));
+  enterFx(app);
   const pic = app.querySelector(".banner");
   if (pic) pic.addEventListener("error", () => pic.remove(), { once: true });
   // 0.25.0: a logo that does not load gives way to the store icon (the header) or the initials (a member).

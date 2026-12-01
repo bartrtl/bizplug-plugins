@@ -10,6 +10,7 @@ A card theme is five colours for a plug-in's card in ChatGPT. A business picks o
 | [`sunset.json`](sunset.json) | Sunset | BizPlug |
 | [`forest.json`](forest.json) | Forest | BizPlug |
 | [`orchid.json`](orchid.json) | Orchid | BizPlug |
+| [`bakery.json`](bakery.json) | Bakery | Bart Cant - Rethink Labs |
 | [`belgium.json`](belgium.json) | Belgium | Bart Cant - Rethink Labs |
 | [`christmas.json`](christmas.json) | Christmas | Bart Cant - Rethink Labs |
 | [`jamaica.json`](jamaica.json) | Jamaica | Bart Cant - Rethink Labs |

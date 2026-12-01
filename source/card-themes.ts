@@ -29,6 +29,18 @@ export const DECOR_STYLES = ["sport"] as const;
 export const DECOR_BAND_MOTIONS = ["shimmer", "twinkle"] as const;
 export const DECOR_SHAPES = ["star", "heart", "diamond", "circle", "leaf", "sun"] as const;
 export const DECOR_STICKER_MOTIONS = ["twinkle", "float", "spin", "flow", "walk"] as const;
+/**
+ * The card's own look, by name: what stands behind the content (`background`), what its tiles and panels are made of
+ * (`surface`), how they come in when a screen opens (`enter`), how they answer the pointer (`hover`) and how the card
+ * first appears (`intro`, once each time it is shown). The card draws each one with its own CSS in the theme's colours
+ * (plugin-widget.ts `applyFx`); every motion stops for people who turn motion off on their device.
+ */
+export const DECOR_BACKGROUNDS = ["aurora", "mesh", "grain"] as const;
+export const DECOR_SURFACES = ["glass", "outline", "solid"] as const;
+export const DECOR_ENTERS = ["rise", "fade", "pop"] as const;
+export const DECOR_HOVERS = ["lift", "tilt", "spotlight"] as const;
+export const DECOR_INTROS = ["paint", "curtain", "bloom"] as const;
+const DECOR_LOOK = { background: DECOR_BACKGROUNDS, surface: DECOR_SURFACES, enter: DECOR_ENTERS, hover: DECOR_HOVERS, intro: DECOR_INTROS } as const;
 export type DecorBand = { pattern: (typeof DECOR_PATTERNS)[number]; colors: string[]; motion?: (typeof DECOR_BAND_MOTIONS)[number] };
 export type DecorSticker = {
   /** One of the named shapes, or `path` instead. */
@@ -42,7 +54,18 @@ export type DecorSticker = {
   large?: boolean;
   motion?: (typeof DECOR_STICKER_MOTIONS)[number];
 };
-export type CardDecor = { header?: DecorBand; divider?: DecorBand; footer?: DecorBand; stickers?: DecorSticker[]; style?: (typeof DECOR_STYLES)[number] };
+export type CardDecor = {
+  header?: DecorBand;
+  divider?: DecorBand;
+  footer?: DecorBand;
+  stickers?: DecorSticker[];
+  style?: (typeof DECOR_STYLES)[number];
+  background?: (typeof DECOR_BACKGROUNDS)[number];
+  surface?: (typeof DECOR_SURFACES)[number];
+  enter?: (typeof DECOR_ENTERS)[number];
+  hover?: (typeof DECOR_HOVERS)[number];
+  intro?: (typeof DECOR_INTROS)[number];
+};
 
 export type CardTheme = {
   /** Lower-case letters and hyphens. Stored on the client's plug-in, so never rename one. */
@@ -180,8 +203,10 @@ export function decorProblems(d: unknown): string[] {
   if (d === undefined) return [];
   if (!isObj(d)) return ["decor must be an object with header, divider, footer and stickers."];
   const out: string[] = [];
-  for (const k of Object.keys(d)) if (!["header", "divider", "footer", "stickers", "style"].includes(k)) out.push(`decor.${k} is not a decoration: use header, divider, footer, stickers or style.`);
+  const keys = ["header", "divider", "footer", "stickers", "style", ...Object.keys(DECOR_LOOK)];
+  for (const k of Object.keys(d)) if (!keys.includes(k)) out.push(`decor.${k} is not a decoration: use ${keys.slice(0, -1).join(", ")} or ${keys[keys.length - 1]}.`);
   if (d.style !== undefined && !oneOf(DECOR_STYLES, d.style)) out.push(`decor.style must be one of ${DECOR_STYLES.join(", ")}.`);
+  for (const [k, list] of Object.entries(DECOR_LOOK)) if (d[k] !== undefined && !oneOf(list, d[k])) out.push(`decor.${k} must be one of ${list.join(", ")}.`);
   for (const k of ["header", "divider", "footer"] as const) {
     const b = d[k];
     if (b === undefined) continue;
@@ -218,6 +243,7 @@ export function cleanDecor(d: unknown): CardDecor | undefined {
   for (const k of ["header", "divider", "footer"] as const) { const b = band(d[k]); if (b) out[k] = b; }
   if (Array.isArray(d.stickers)) out.stickers = (d.stickers as Record<string, unknown>[]).map((x) => ({ ...(x.shape ? { shape: x.shape as DecorSticker["shape"] } : { path: x.path as string }), color: x.color as string, ...(x.line ? { line: true } : {}), ...(x.large ? { large: true } : {}), ...(x.motion ? { motion: x.motion as DecorSticker["motion"] } : {}) }));
   if (d.style) out.style = d.style as CardDecor["style"];
+  for (const k of Object.keys(DECOR_LOOK) as (keyof typeof DECOR_LOOK)[]) if (d[k]) (out as Record<string, unknown>)[k] = d[k];
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -248,11 +274,15 @@ export function decorSummary(d: CardDecor | undefined): string {
   if (!d) return "";
   const bands = [d.header ? "header" : "", d.divider ? "divider" : "", d.footer ? "footer" : ""].filter(Boolean);
   const stickers = d.stickers?.length ?? 0;
-  const moving = [d.header, d.divider, d.footer].some((b) => b?.motion) || d.stickers?.some((s) => s.motion);
+  const moving = [d.header, d.divider, d.footer].some((b) => b?.motion) || d.stickers?.some((s) => s.motion) || d.background === "aurora" || Boolean(d.enter || d.intro);
   const parts = [
     bands.length ? `${bands.length > 1 ? `${bands.slice(0, -1).join(", ")} and ${bands[bands.length - 1]}` : bands[0]} band${bands.length > 1 ? "s" : ""}` : "",
     stickers ? `${stickers} sticker${stickers > 1 ? "s" : ""}` : "",
     d.style ? `${d.style} style` : "",
+    d.surface ? `${d.surface} tiles` : "",
+    d.background ? `${d.background} background` : "",
+    d.hover ? `${d.hover} on hover` : "",
+    d.intro ? `${d.intro} intro` : "",
     moving ? "animated" : "",
   ].filter(Boolean).join(", ");
   return parts.charAt(0).toUpperCase() + parts.slice(1);
