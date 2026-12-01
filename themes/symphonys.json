@@ -1,0 +1,38 @@
+{
+  "id": "symphonys",
+  "name": "Symphonys",
+  "description": "Deep cocoa to golden brown on warm cream, with sage and caramel details, after Symphonys Artisanal Bakery's site. For bakeries, patisseries and cafés.",
+  "author": "Bart Cant - Rethink Labs",
+  "colors": {
+    "a1": "#41220e",
+    "a2": "#714e16",
+    "ink": "#f5e9d7",
+    "bg": "#f5e9d7",
+    "glow": "rgba(212,163,115,.18)"
+  },
+  "decor": {
+    "header": {
+      "pattern": "lines",
+      "colors": ["#41220e", "#d4a373"]
+    },
+    "divider": {
+      "pattern": "dots",
+      "colors": ["#c3d7a4", "#d4a373", "#714e16"]
+    },
+    "footer": {
+      "pattern": "serrated",
+      "colors": ["#d4a373", "#41220e"]
+    },
+    "stickers": [
+      {
+        "shape": "leaf",
+        "color": "#93c572",
+        "motion": "float"
+      }
+    ],
+    "background": "grain",
+    "surface": "solid",
+    "enter": "fade",
+    "hover": "lift"
+  }
+}
