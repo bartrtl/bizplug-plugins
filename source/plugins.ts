@@ -528,6 +528,30 @@ export const plugins: IndustryPlugin[] = industries.map(buildPlugin);
 // An events plug-in lists the venue menu here: the event guide is per business, for a show that published its programme.
 export const currentMenu = (p: IndustryPlugin) => p.menu.filter((o) => o.only !== "legacy" && o.only !== "show" && !o.hidden);
 
+/** 0.55.0 / 0.58.0: the Tickets and My registration options, added to an event guide's menu by plugin-mcp.ts when connected. */
+export const TICKETS_OPTION: MenuOption = { tool: TICKETS_TOOL, kind: "tickets", title: "Tickets", description: "Upcoming events, ticket types and prices, with the page to buy them.", example: "What tickets are available?" };
+export const SELF_SERVICE_OPTION: MenuOption = { tool: SELF_SERVICE_TOOL, kind: "myreg", title: "My registration", description: "See and correct your own registration, after a code sent to your email.", example: "I need to change the name on my ticket" };
+
+/**
+ * The menu the public pages show. An events plug-in shows its event guide (what a show or conference with a
+ * published programme gets), with Tickets and My registration, which appear once Ticket Tailor or Humanitix is
+ * connected; the venue menu is described in words. Display only: the plug-in builds its own menu (plugin-mcp.ts).
+ */
+export const displayMenu = (p: IndustryPlugin): MenuOption[] => {
+  if (!getFunction(p.slug)?.show) return currentMenu(p);
+  const guide = p.menu.filter((o) => o.only === "show");
+  const contact = p.menu.filter((o) => o.kind === "contact" && !o.only);
+  return [...guide, TICKETS_OPTION, SELF_SERVICE_OPTION, ...contact];
+};
+
+/** The tools the public pages list: for events, the event guide's tools first and the venue's own left out (see displayMenu). */
+export const displayTools = (p: IndustryPlugin) => {
+  const fn = getFunction(p.slug);
+  if (!fn?.show) return p.tools;
+  const guide = p.tools.filter((t) => isShowTool(t.name) || t.name === TICKETS_TOOL || t.name === SELF_SERVICE_TOOL);
+  return [...guide, ...p.tools.filter((t) => !guide.includes(t) && !fn.tools.includes(t.name))];
+};
+
 /**
  * The tool names a business's own Form Tool form may not take: the plug-in's tools and, from 0.64.0, its industry's
  * forms (industry-functions.ts `forms`). The portal, the data API and profile-check.ts check against this.
