@@ -1,0 +1,8 @@
+{
+  "id": "sidebar",
+  "name": "Sidebar",
+  "author": { "name": "BizPlug", "url": "https://www.bizplug.ai" },
+  "summary": "A dashboard-style menu: a left navigation with your logo and name, options grouped in sections that open and close, and the chosen option on the right with its description, an Open button and an example question. On a phone the navigation folds into a Menu button.",
+  "suits": "Businesses with many options to browse: hotels and resorts, chambers and associations, coworking, events, professional services and software.",
+  "ownHeader": true
+}
