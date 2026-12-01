@@ -544,10 +544,11 @@ export const displayMenu = (p: IndustryPlugin): MenuOption[] => {
   return [...guide, TICKETS_OPTION, SELF_SERVICE_OPTION, ...contact];
 };
 
-/** The tools the public pages list: for events, the event guide's tools first and the venue's own left out (see displayMenu). */
+/** The tools the public pages list: for events, the event guide's tools first and the venue's own left out (see displayMenu); elsewhere, without the ticketing tools. */
 export const displayTools = (p: IndustryPlugin) => {
   const fn = getFunction(p.slug);
-  if (!fn?.show) return p.tools;
+  // Tickets and My registration need Ticket Tailor or Humanitix, which only events can connect (plugin-addons.ts).
+  if (!fn?.show) return p.tools.filter((t) => t.name !== TICKETS_TOOL && t.name !== SELF_SERVICE_TOOL);
   const guide = p.tools.filter((t) => isShowTool(t.name) || t.name === TICKETS_TOOL || t.name === SELF_SERVICE_TOOL);
   return [...guide, ...p.tools.filter((t) => !guide.includes(t) && !fn.tools.includes(t.name))];
 };
