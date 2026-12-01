@@ -1,0 +1,706 @@
+{
+  "industry": "startup-ecosystem-hubs",
+  "name": "Startup Ecosystem Hubs",
+  "engine": "track",
+  "functionTitle": "Programs, events and resources for founders",
+  "datasets": [
+    {
+      "id": "business",
+      "file": "business.csv",
+      "title": "Business details",
+      "why": "What the plug-in says about the business and where customers can reach it.",
+      "required": true,
+      "single": true,
+      "maxRows": 1,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Business name",
+          "required": true,
+          "type": "text",
+          "example": "Riverside Founders Hub",
+          "help": "As customers know it."
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "required": true,
+          "type": "text",
+          "example": "Riverside Founders Hub serves customers in and around Charlotte, NC.",
+          "help": "One or two sentences, in the business's own words."
+        },
+        {
+          "key": "email",
+          "label": "Public email",
+          "required": true,
+          "type": "email",
+          "example": "hello@example.com",
+          "help": "The address customers may write to."
+        },
+        {
+          "key": "phone",
+          "label": "Public phone",
+          "required": false,
+          "type": "text",
+          "example": "+1 704 555 0100",
+          "help": "With country code."
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com",
+          "help": "Full URL."
+        },
+        {
+          "key": "tagline",
+          "label": "What you are",
+          "required": false,
+          "type": "text",
+          "example": "Startup Ecosystem Hubs in Charlotte",
+          "help": "A few words shown after your name in ChatGPT, e.g. \"Harbor Street Studio – Yoga in Charlotte\". Without it, the plug-in's industry is shown."
+        },
+        {
+          "key": "logo",
+          "label": "Logo URL",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com/logo.png",
+          "help": "Your own logo as an https image, square if you have one. Shown next to your plug-in in the BizPlug portal, and as its icon in ChatGPT."
+        },
+        {
+          "key": "wordmark",
+          "label": "Wide logo URL",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com/logo-wide.png",
+          "help": "Optional: your logo with your name, wider than it is tall, as an https PNG, JPEG or WebP image. From plug-in version 0.25.0 it heads your card in ChatGPT and Claude; without it the card shows the logo above."
+        },
+        {
+          "key": "address",
+          "label": "Address",
+          "required": false,
+          "type": "text",
+          "example": "123 Main St, Charlotte, NC 28202",
+          "help": "Street address, if customers visit."
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "required": false,
+          "type": "text",
+          "example": "Charlotte",
+          "help": ""
+        },
+        {
+          "key": "region",
+          "label": "State or country",
+          "required": false,
+          "type": "text",
+          "example": "NC",
+          "help": ""
+        },
+        {
+          "key": "hours",
+          "label": "Opening hours",
+          "required": false,
+          "type": "text",
+          "example": "Mon-Fri 09:00-17:00; Sat 10:00-14:00",
+          "help": "As shown to customers."
+        },
+        {
+          "key": "currency",
+          "label": "Currency",
+          "required": false,
+          "type": "text",
+          "example": "USD",
+          "help": "ISO code for the prices in the other files."
+        },
+        {
+          "key": "notify_email",
+          "label": "Requests go to",
+          "required": false,
+          "type": "email",
+          "example": "orders@example.com",
+          "help": "The team inbox that should receive requests from ChatGPT (not shown to customers)."
+        }
+      ],
+      "collect": [
+        "Copy the name, summary, phone, email, website and address exactly as they appear on the business's website or Google Business Profile.",
+        "Write the summary in the business's own words (one or two sentences). Do not add claims the business does not make.",
+        "Ask the owner which inbox should receive requests from ChatGPT and put it in notify_email."
+      ]
+    },
+    {
+      "id": "records",
+      "file": "records.csv",
+      "title": "Reference look-ups",
+      "why": "Statuses customers can look up by reference number. Keep it current; the plug-in shows what is here.",
+      "required": false,
+      "maxRows": 5000,
+      "columns": [
+        {
+          "key": "ref",
+          "label": "Reference",
+          "required": true,
+          "type": "text",
+          "example": "REQ-1042",
+          "help": "What the customer quotes."
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "required": true,
+          "type": "text",
+          "example": "In progress",
+          "help": ""
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "required": false,
+          "type": "text",
+          "example": "Customer Discovery Labs",
+          "help": "No personal data."
+        },
+        {
+          "key": "updated",
+          "label": "Updated",
+          "required": false,
+          "type": "date",
+          "example": "2026-11-14",
+          "help": "YYYY-MM-DD."
+        }
+      ],
+      "collect": [
+        "Export open references and their statuses from the case or ticket system. Remove names, addresses and any personal details first."
+      ],
+      "engine": true
+    },
+    {
+      "id": "services",
+      "file": "services.csv",
+      "title": "Services list",
+      "why": "A short list of what the business offers, used in answers.",
+      "required": false,
+      "maxRows": 100,
+      "columns": [
+        {
+          "key": "service",
+          "label": "Service",
+          "required": true,
+          "type": "text",
+          "example": "Programs, events and resources for founders",
+          "help": "One per row."
+        }
+      ],
+      "collect": [
+        "List the services from the website's services or about page, one per row, short names only."
+      ]
+    },
+    {
+      "id": "faqs",
+      "file": "faqs.csv",
+      "title": "Questions and answers",
+      "why": "The plug-in answers customer questions only from these, so it never guesses.",
+      "required": false,
+      "maxRows": 100,
+      "columns": [
+        {
+          "key": "question",
+          "label": "Question",
+          "required": true,
+          "type": "text",
+          "example": "What are your opening hours?",
+          "help": "How a customer would ask it."
+        },
+        {
+          "key": "answer",
+          "label": "Answer",
+          "required": true,
+          "type": "text",
+          "example": "Monday to Saturday, 9am to 6pm.",
+          "help": "The business's answer, in full sentences."
+        }
+      ],
+      "collect": [
+        "Take the FAQ page of the website first, then policies (cancellation, delivery, payment, parking, accessibility).",
+        "Keep each answer factual and current. Leave out anything the owner has not confirmed."
+      ]
+    },
+    {
+      "id": "members",
+      "file": "members.csv",
+      "title": "Partners",
+      "why": "The partners people can find in the plug-in and contact directly. List only those that agreed to be listed.",
+      "required": false,
+      "maxRows": 500,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Partner",
+          "required": true,
+          "type": "text",
+          "example": "Northside Design Studio",
+          "help": "The partner's name."
+        },
+        {
+          "key": "industry",
+          "label": "Type",
+          "required": false,
+          "type": "text",
+          "example": "Design",
+          "help": "A short label people can filter by. Use the same label for similar partners."
+        },
+        {
+          "key": "description",
+          "label": "What it does",
+          "required": false,
+          "type": "text",
+          "example": "Brand and web design for small businesses.",
+          "help": "One sentence."
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "required": false,
+          "type": "text",
+          "example": "2nd floor",
+          "help": "The location, so people can filter by it."
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com",
+          "help": "Full URL of the company's website."
+        },
+        {
+          "key": "email",
+          "label": "General email",
+          "required": false,
+          "type": "email",
+          "example": "hello@example.com",
+          "help": "The company's general mailbox, never a named person's private address."
+        },
+        {
+          "key": "phone",
+          "label": "General phone",
+          "required": false,
+          "type": "text",
+          "example": "+1 704 555 0142",
+          "help": "The company's switchboard, with country code. Never a personal mobile number."
+        },
+        {
+          "key": "looking_for",
+          "label": "Looking for",
+          "required": false,
+          "type": "text",
+          "example": "Developers to partner with on client websites",
+          "help": "What the member wants to collaborate on or is looking for."
+        },
+        {
+          "key": "offers",
+          "label": "Offers",
+          "required": false,
+          "type": "text",
+          "example": "A free 30-minute brand review for other members",
+          "help": "What the member can offer other members or visitors."
+        },
+        {
+          "key": "level",
+          "label": "Membership level",
+          "required": false,
+          "type": "text",
+          "example": "Corporate",
+          "help": "The member's level or tier as you name it, shown as a badge from plug-in version 0.25.0."
+        },
+        {
+          "key": "about",
+          "label": "About",
+          "required": false,
+          "type": "text",
+          "example": "Brand and web design studio working with small businesses since 2015.",
+          "help": "Two to four sentences from the member's own website, shown under More about from plug-in version 0.26.0."
+        },
+        {
+          "key": "highlights",
+          "label": "Highlights",
+          "required": false,
+          "type": "text",
+          "example": "Brand identity; Websites; Packaging",
+          "help": "A few main services or programmes, separated by semicolons."
+        },
+        {
+          "key": "address",
+          "label": "Address",
+          "required": false,
+          "type": "text",
+          "example": "Tornado Tower, West Bay, Doha",
+          "help": "The member's office address, as it publishes it."
+        },
+        {
+          "key": "linkedin",
+          "label": "LinkedIn",
+          "required": false,
+          "type": "url",
+          "example": "https://www.linkedin.com/company/example",
+          "help": "The member's company page on LinkedIn."
+        },
+        {
+          "key": "instagram",
+          "label": "Instagram",
+          "required": false,
+          "type": "text",
+          "example": "@example",
+          "help": "The member's Instagram handle or link (plug-in 0.71.0)."
+        },
+        {
+          "key": "sources",
+          "label": "Sources",
+          "required": false,
+          "type": "text",
+          "example": "https://example.com/about",
+          "help": "The member's own pages these details come from, separated by semicolons."
+        },
+        {
+          "key": "logo",
+          "label": "Logo URL",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com/logo.png",
+          "help": "The member's own logo as an https PNG, JPEG or WebP image (not SVG). Shown next to its name in the card from plug-in version 0.25.0; without one the card shows its initials."
+        }
+      ],
+      "collect": [
+        "List only partners that agreed to be listed in the plug-in.",
+        "Shared contact details only, such as a group mailbox. Never a named person's own email, phone number or address; leave the cell empty instead."
+      ]
+    },
+    {
+      "id": "committees",
+      "file": "committees.csv",
+      "title": "Committees",
+      "why": "The committees and working groups members can join, shown under Committees in the plug-in.",
+      "required": false,
+      "maxRows": 60,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Committee",
+          "required": true,
+          "type": "text",
+          "example": "Hospitality and Tourism Committee",
+          "help": "As the chamber names it."
+        },
+        {
+          "key": "description",
+          "label": "What it works on",
+          "required": false,
+          "type": "text",
+          "example": "Initiatives and discussions on tourism as a growth sector.",
+          "help": "One to three sentences, in the chamber's own words."
+        },
+        {
+          "key": "chair",
+          "label": "Chair",
+          "required": false,
+          "type": "text",
+          "example": "Jane Doe, Example Hotel",
+          "help": "Who chairs it, only as the chamber publishes it."
+        },
+        {
+          "key": "url",
+          "label": "Page",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/committees",
+          "help": "The committee's page, or the page that describes it."
+        }
+      ],
+      "collect": [
+        "Take the committees from the chamber's own site: its committees page, or where its events and news name them.",
+        "Name a chair only when the chamber publishes who it is."
+      ]
+    },
+    {
+      "id": "news",
+      "file": "news.csv",
+      "title": "News and events",
+      "why": "The latest news and the upcoming and recent events, shown under News & events in the plug-in.",
+      "required": false,
+      "maxRows": 60,
+      "columns": [
+        {
+          "key": "title",
+          "label": "Title",
+          "required": true,
+          "type": "text",
+          "example": "Annual Evening of Giving Thanks",
+          "help": ""
+        },
+        {
+          "key": "kind",
+          "label": "News or event",
+          "required": false,
+          "type": "text",
+          "example": "event",
+          "help": "\"news\" or \"event\". An event dated before today shows as a past event."
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "required": false,
+          "type": "text",
+          "example": "2026-11-20",
+          "help": "YYYY-MM-DD, or YYYY-MM when only the month is published."
+        },
+        {
+          "key": "location",
+          "label": "Where",
+          "required": false,
+          "type": "text",
+          "example": "Four Seasons Hotel, Doha",
+          "help": "For an event."
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "required": false,
+          "type": "text",
+          "example": "Members, sponsors and partners came together to give thanks.",
+          "help": "One or two sentences."
+        },
+        {
+          "key": "url",
+          "label": "Page",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/events",
+          "help": "Where to read more or register."
+        }
+      ],
+      "collect": [
+        "Take news and events from the chamber's own site, newest first. Keep upcoming events current: replace the file when the calendar changes."
+      ]
+    },
+    {
+      "id": "newsletter",
+      "file": "newsletter.csv",
+      "title": "Newsletter",
+      "why": "The newsletter and where to subscribe, shown under News & events in the plug-in.",
+      "required": false,
+      "single": true,
+      "maxRows": 1,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Newsletter",
+          "required": true,
+          "type": "text",
+          "example": "Chamber newsletter",
+          "help": "Its name, or a plain description if it has none."
+        },
+        {
+          "key": "description",
+          "label": "What it covers",
+          "required": false,
+          "type": "text",
+          "example": "Special offers and opportunities for members.",
+          "help": "In the chamber's own words."
+        },
+        {
+          "key": "frequency",
+          "label": "How often",
+          "required": false,
+          "type": "text",
+          "example": "Monthly",
+          "help": "Only when the chamber says so."
+        },
+        {
+          "key": "signup_url",
+          "label": "Sign-up page",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/#newsletter",
+          "help": ""
+        },
+        {
+          "key": "archive_url",
+          "label": "Past issues",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/newsletter",
+          "help": ""
+        }
+      ],
+      "collect": [
+        "Take the newsletter's name, sign-up page and archive from the chamber's own site."
+      ]
+    },
+    {
+      "id": "programs",
+      "file": "programs.csv",
+      "title": "Programs",
+      "why": "The hub's programs for founders: what each one is, who it is for, how it runs and how to join. One row per program; people search them in the plug-in.",
+      "required": false,
+      "maxRows": 500,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Program",
+          "required": true,
+          "type": "text",
+          "example": "Customer Discovery Labs",
+          "help": ""
+        },
+        {
+          "key": "description",
+          "label": "What it is",
+          "required": false,
+          "type": "text",
+          "example": "A free cohort that helps founders test their idea with real customers before they build.",
+          "help": "A few sentences."
+        },
+        {
+          "key": "details",
+          "label": "Details",
+          "required": false,
+          "type": "text",
+          "example": "Six weekly sessions with mentors. Open to founders at the idea stage; applications open each quarter.",
+          "help": "A few sentences."
+        },
+        {
+          "key": "link",
+          "label": "More and apply",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/programs/customer-discovery",
+          "help": "A full https address."
+        }
+      ],
+      "collect": [
+        "List each program you publish, one per row, with the columns above.",
+        "Only what you would publish on your own website: nothing about a person that they did not agree to share."
+      ]
+    },
+    {
+      "id": "resources",
+      "file": "resources.csv",
+      "title": "Founder resources",
+      "why": "The guides, reports and how-tos the hub publishes for founders, searchable by topic. One row per guide; people search them in the plug-in.",
+      "required": false,
+      "maxRows": 500,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Guide",
+          "required": true,
+          "type": "text",
+          "example": "Capital Guide · Angel investors",
+          "help": ""
+        },
+        {
+          "key": "description",
+          "label": "About",
+          "required": false,
+          "type": "text",
+          "example": "How funding works for an early-stage startup, from bootstrapping to venture capital.",
+          "help": "A few sentences."
+        },
+        {
+          "key": "details",
+          "label": "Text",
+          "required": false,
+          "type": "text",
+          "example": "Angel investors are individuals who invest their own money in early-stage startups, usually in exchange for equity.",
+          "help": "A few sentences."
+        },
+        {
+          "key": "link",
+          "label": "Read more",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/guides/capital",
+          "help": "A full https address."
+        }
+      ],
+      "collect": [
+        "List each guide you publish, one per row, with the columns above.",
+        "Only what you would publish on your own website: nothing about a person that they did not agree to share."
+      ]
+    },
+    {
+      "id": "social",
+      "file": "social.csv",
+      "title": "Social media",
+      "why": "Where to follow you, and your latest posts with their pictures, shown under Social media in the plug-in. Feeds (YouTube, podcast, blog, Substack, Medium, Bluesky, Mastodon) are read automatically; for LinkedIn, Instagram, X, Facebook and TikTok you pin the posts you want shown. From plug-in version 0.35.0 a YouTube video plays inside the card.",
+      "required": false,
+      "maxRows": 60,
+      "columns": [
+        {
+          "key": "kind",
+          "label": "Kind",
+          "required": true,
+          "type": "text",
+          "example": "follow",
+          "help": "\"follow\" for a profile to follow, \"feed\" for a public feed BizPlug reads (YouTube channel, podcast or blog RSS, Substack, Medium, Bluesky or Mastodon profile), \"post\" for one post you pin."
+        },
+        {
+          "key": "network",
+          "label": "Network",
+          "required": false,
+          "type": "text",
+          "example": "instagram",
+          "help": "instagram, linkedin, facebook, x, tiktok, youtube, threads, bluesky, mastodon, podcast, blog, substack, medium, pinterest or whatsapp. Left empty, it is read from the address."
+        },
+        {
+          "key": "url",
+          "label": "Address",
+          "required": true,
+          "type": "url",
+          "example": "https://www.instagram.com/yourbusiness/",
+          "help": "The profile, the feed or the post, as an https address."
+        },
+        {
+          "key": "image",
+          "label": "Picture",
+          "required": false,
+          "type": "url",
+          "example": "https://example.com/post.jpg",
+          "help": "For a pinned post: its picture, an https PNG, JPEG or WebP image."
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "required": false,
+          "type": "text",
+          "example": "Our new menu is here.",
+          "help": "For a pinned post: its caption, or the first lines of it."
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "required": false,
+          "type": "text",
+          "example": "2026-11-20",
+          "help": "For a pinned post: YYYY-MM-DD."
+        }
+      ],
+      "collect": [
+        "Take the profiles from the links on the business's own website (header or footer).",
+        "Add a feed row for a YouTube channel, a podcast or blog RSS, a Substack, Medium, Bluesky or Mastodon profile; its latest posts appear by themselves.",
+        "Pin a few recent posts from LinkedIn, Instagram, X, Facebook or TikTok with their own picture and text: only posts the business published.",
+        "A pinned post may also be one of the business's own YouTube videos (a watch, youtu.be or Shorts address): it plays inside the card, and needs no picture."
+      ]
+    }
+  ],
+  "never": [
+    "Passwords, API keys or other secrets.",
+    "Card numbers, bank details or government ID numbers.",
+    "Customers' personal data (names, phone numbers, addresses, health or financial details).",
+    "The plug-in's own rule: Share only what the hub has published about its programs, events, resources and partners. Never promise a place in a program, an introduction to an investor, funding or a grant, and never give investment advice."
+  ]
+}

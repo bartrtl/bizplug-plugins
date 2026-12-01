@@ -1128,6 +1128,13 @@ const RULES: IndustryFileRules = {
       "about": "the school's clubs, what each one does, when it meets, the club events calendar and how clubs can work together. Which clubs fit my interests, and what is on this month?"
     },
     {
+      "slug": "startup-ecosystem-hubs",
+      "name": "Startup Ecosystem Hubs",
+      "group": "Community & public",
+      "engine": "track",
+      "about": "the hub's programs for founders, upcoming events, guides and reports, the partner organizations, funders and investors in its ecosystem, and how to reach the team. Which programs and events can help me validate my startup idea?"
+    },
+    {
       "slug": "tourism-bureaus",
       "name": "Tourism Bureaus & Destinations",
       "group": "Travel & leisure",

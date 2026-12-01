@@ -21,6 +21,7 @@ A layout has `layout.json`, `layout.js`, `layout.css`, `preview-desktop.png` and
 - [`marinas.json`](industries/marinas.json)
 - [`restaurant-reservations.json`](industries/restaurant-reservations.json)
 - [`school-clubs.json`](industries/school-clubs.json)
+- [`startup-ecosystem-hubs.json`](industries/startup-ecosystem-hubs.json)
 - [`tourism-bureaus.json`](industries/tourism-bureaus.json)
 
 One file per industry, in the format of [`industries/example.json`](../industries/example.json) ([INDUSTRIES.md](../INDUSTRIES.md#add-a-new-industry)). A file here is a live industry on BizPlug: the website reads these files each time it is built, and the generated package is in [`plugins/<slug>/`](../plugins). Changing a file changes the industry, and removing one takes it down.

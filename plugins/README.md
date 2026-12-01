@@ -1,6 +1,6 @@
 # Plug-in packages
 
-BizPlug's plug-ins, one folder each: the 91 industry plug-ins and 2 startup directories. These folders are generated from the BizPlug website on each release, so please do not change them. Plug-ins from collaborators are in [`community/plugins/`](../community); to add yours, see [Contribute a plug-in](#contribute-a-plug-in). To propose a new industry, see [INDUSTRIES.md](../INDUSTRIES.md).
+BizPlug's plug-ins, one folder each: the 92 industry plug-ins and 2 startup directories. These folders are generated from the BizPlug website on each release, so please do not change them. Plug-ins from collaborators are in [`community/plugins/`](../community); to add yours, see [Contribute a plug-in](#contribute-a-plug-in). To propose a new industry, see [INDUSTRIES.md](../INDUSTRIES.md).
 
 ## What is in a package
 
@@ -103,6 +103,7 @@ To try a plug-in first, add its MCP server URL as a plug-in in ChatGPT (Plugins,
 | [`public-transit/`](public-transit) | Public Transit & Mobility: Service alerts and issue reports | `https://mcp.bizplug.ai/plugin/public-transit` |
 | [`coworking/`](coworking) | Coworking & Offices: Desk and office availability and rates | `https://mcp.bizplug.ai/plugin/coworking` |
 | [`school-clubs/`](school-clubs) | School Clubs: Find a club and see what is on | `https://mcp.bizplug.ai/plugin/school-clubs` |
+| [`startup-ecosystem-hubs/`](startup-ecosystem-hubs) | Startup Ecosystem Hubs: Programs, events and resources for founders | `https://mcp.bizplug.ai/plugin/startup-ecosystem-hubs` |
 
 ### Travel & leisure
 

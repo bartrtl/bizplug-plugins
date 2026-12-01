@@ -18,7 +18,7 @@ You can call one yourself. The **sample businesses** below answer like a real bu
 | `stay` | `activity-calendar/demo-sample`, `events/demo-venue`, `hospitality/demo-hotel`, `hospitality/vrp-test-villaakerlyckan`, `marinas/demo-sample`, `school-clubs/demo-sample`, `tour-operators/demo-nile-river-cruises`, `tour-operators/demo-riverbend-journeys`, `tourism-bureaus/demo-sample` |
 | `appt` | `beauty/demo-salon`, `restaurant-reservations/demo-sample` |
 | `quote` | `dmc/demo-andes-path`, `hvac/demo-hvac` |
-| `track` | `property-management/demo-pm` |
+| `track` | `property-management/demo-pm`, `startup-ecosystem-hubs/demo-sample` |
 
 List the tools, then call one:
 
@@ -383,7 +383,7 @@ Read-only.
 
 ### `track`: Look up a reference the customer already has, send a new request, check its status.
 
-The inputs below are Government & Public Sector's. Every track industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/property-management/demo-pm`.
+The inputs below are Government & Public Sector's. Every track industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/property-management/demo-pm`, `https://mcp.bizplug.ai/plugin/startup-ecosystem-hubs/demo-sample`.
 
 #### `lookup_case_status` (look-up: Case status)
 
@@ -416,7 +416,7 @@ Read-only.
 | --- | --- | --- | --- |
 | `reference` | string | yes | The reference returned when the request was made, e.g. BP-7K2Q9D. |
 
-<details><summary>Tool names of the 11 track industries</summary>
+<details><summary>Tool names of the 12 track industries</summary>
 
 | Industry | Look-up | Request | Status |
 | --- | --- | --- | --- |
@@ -431,6 +431,7 @@ Read-only.
 | Airlines | `lookup_flight_status` | `submit_support_request` | `get_request_status` |
 | Public Transit & Mobility | `lookup_service_alerts` | `report_issue` | `get_issue_status` |
 | Pharmacies | `lookup_refill_status` | `request_callback` | `get_callback_status` |
+| Startup Ecosystem Hubs | `lookup_hub_reference` | `send_hub_enquiry` | `get_hub_enquiry_status` |
 
 </details>
 
@@ -612,7 +613,7 @@ How the plug-in's instructions tell the assistant to use it: Pass the code exact
 
 ### `find_members` (Members)
 
-Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs.
+Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs, Startup Ecosystem Hubs.
 
 How the plug-in's instructions tell the assistant to use it: Share only what the business lists for a member.
 
@@ -624,7 +625,7 @@ How the plug-in's instructions tell the assistant to use it: Share only what the
 
 ### `write_to_member` (Write to a member)
 
-Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs.
+Read-only. Only when the business published its member businesses (members.csv). Industries: Coworking & Offices, Chambers of Commerce & Business Associations, Startup Directories, School Clubs, Startup Ecosystem Hubs.
 
 How the plug-in's instructions tell the assistant to use it: Use it when the person wants to contact a member they found with find_members.
 
@@ -742,6 +743,24 @@ Read-only. Only when the business published its harbour services (harbour.csv). 
 | `kind` | string |  | Optional: one of the business's own kind values, to show only those. |
 | `where` | string |  | Optional: one of the business's own where values, to show only those. |
 | `id` | string |  | Optional: one service's id or exact name, to open only that one. |
+
+### `find_founder_programs` (Programs)
+
+Read-only. Only when the business published its programs (programs.csv). Industries: Startup Ecosystem Hubs.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | string |  | Optional words to look for in the program names and in what it is, details. |
+| `id` | string |  | Optional: one program's id or exact name, to open only that one. |
+
+### `search_founder_resources` (Founder resources)
+
+Read-only. Only when the business published its founder resources (resources.csv). Industries: Startup Ecosystem Hubs.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | string |  | Optional words to look for in the guide names and in about, text. |
+| `id` | string |  | Optional: one guide's id or exact name, to open only that one. |
 
 ## For a new industry
 
