@@ -264,6 +264,7 @@ const OBSIDIAN: Addon = {
     `Paste the address and the key, and name a folder or leave it empty for BizPlug requests. Press Save: BizPlug checks with the plug-in that the key is accepted. ${DEST_END}`,
     "Press Add a test note and look for it in the folder.",
     "A note is added only while that computer, Obsidian and the tunnel are running. A request at another time is not added there, so keep your requests inbox or another channel on as well.",
+    "This sends your customers' requests into your vault. To fill your plug-in's lists from your notes, the other way round, use Your Obsidian vault on the Data tab: it reads the vault from GitHub and needs no computer left on.",
   ],
   link: destLink,
 };

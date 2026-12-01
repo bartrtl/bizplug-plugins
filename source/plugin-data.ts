@@ -1000,6 +1000,9 @@ const CHECKS: Record<ColumnType, (v: string) => boolean> = {
   day: (v) => /^(sun|mon|tue|wed|thu|fri|sat)$/i.test(v),
 };
 
+/** Whether one value fits a column of this type (the same check an upload gets). */
+export const cellFits = (type: ColumnType, v: string) => CHECKS[type](v);
+
 /** Checks an upload against its dataset: header, required cells, types, row count. At most 20 errors listed. */
 export function validateCsv(d: Dataset, text: string): ValidationResult {
   const rows = parseCsv(text);
