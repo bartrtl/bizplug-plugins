@@ -1,0 +1,47 @@
+{
+  "id": "bakery",
+  "name": "Bakery",
+  "description": "Strawberry frosting to caramel on dark cocoa, with sprinkles and an icing edge. Sweet and warm: bakeries, patisseries, cake shops and cafés.",
+  "author": "Bart Cant - Rethink Labs",
+  "colors": {
+    "a1": "#f9a8d4",
+    "a2": "#fdba74",
+    "ink": "#2a140a",
+    "bg": "#1f130c",
+    "glow": "rgba(249,168,212,.14)"
+  },
+  "decor": {
+    "header": {
+      "pattern": "serrated",
+      "colors": ["#f9a8d4", "#7c4a2d"],
+      "motion": "shimmer"
+    },
+    "divider": {
+      "pattern": "dots",
+      "colors": ["#f9a8d4", "#fde68a", "#93c5fd", "#86efac", "#fdba74"],
+      "motion": "twinkle"
+    },
+    "footer": {
+      "pattern": "stripes",
+      "colors": ["#fdba74", "#fef3c7", "#f9a8d4"],
+      "motion": "shimmer"
+    },
+    "stickers": [
+      {
+        "path": "M12 1.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3zM5 11a3 3 0 0 1 2-5a5 5 0 0 1 10 0a3 3 0 0 1 2 5zM5 12h14l-2 9H7z",
+        "color": "#f9a8d4",
+        "motion": "float"
+      },
+      {
+        "path": "M3 15c0-5 4-9 9-9s9 4 9 9c-1.5 1-3 1-4 0l-1-4-2 3h-4l-2-3-1 4c-1 1-2.5 1-4 0z",
+        "color": "#fdba74",
+        "motion": "walk"
+      },
+      {
+        "shape": "star",
+        "color": "#fde68a",
+        "motion": "twinkle"
+      }
+    ]
+  }
+}
