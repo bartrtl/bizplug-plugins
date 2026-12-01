@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bizplug-startup-directories",
-  "version": "0.74.0",
+  "version": "0.75.0",
   "description": "The startup directories plug-in from BizPlug. Main function: startup lists for investors, ranked against a thesis. It works from the business's own published profile, covering the startups on the list, ranked against an investor's thesis, and how to reach their founders, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Share only what the list publishes about each startup. Never give investment advice, and never invent funding, traction, valuation or team facts. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
   "author": {
     "name": "Bart Cant - msg2ai",

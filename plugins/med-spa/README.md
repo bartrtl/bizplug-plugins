@@ -1,6 +1,6 @@
 # BizPlug Med Spas & Aesthetics
 
-Version 0.74.0. Book aesthetic treatments and consults for med spas & aesthetics businesses.
+Version 0.75.0. Book aesthetic treatments and consults for med spas & aesthetics businesses.
 
 - Main function: Book aesthetic treatments and consults
 - MCP server URL: `https://mcp.bizplug.ai/plugin/med-spa` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.74.0. Book aesthetic treatments and consults for med spas & aesthetics
 
 ## Changes
 
+- **0.75.0** (30 November 2026): Notices at the top of your card (a closing date, a new shop opening) that a customer can close, and your own footer under the menu: a line of text, links and a picture.
 - **0.74.0** (30 November 2026): Your WhatsApp survey in the chat: a customer asks for it with their own number and agrees, and your WA Surveys account sends it to their WhatsApp.
 - **0.73.0** (30 November 2026): Reviews for restaurants: customers rate their visit or order from 1 to 5 stars and leave a review, sent to the restaurant's own channels.
 - **0.72.0** (30 November 2026): A ranked shortlist for a startup list: the startups ranked against an investor's thesis and priorities, with why, and first messages to several founders at once.

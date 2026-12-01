@@ -101,6 +101,7 @@ const ICONS: Record<string, string> = {
   form: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   tour: '<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   committees: '<circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 8.5v3M12 11.5l-5 3.5M12 11.5l5 3.5"/>',
+  megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
   // 0.48.0, the rental concierge.
   explore: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -200,6 +201,11 @@ html,body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,syste
 @media (prefers-reduced-motion:reduce){.dec.shimmer::after{display:none}.dec.twinkle,.stk svg,.stk svg path,.dwalk svg,.dwalk svg g,.dwalk svg path{animation:none}.dwalk svg{left:14px}}
 .glow{position:absolute;inset:-40% -20% auto auto;width:360px;height:360px;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative}
+.notices{display:grid;gap:8px;margin:0 0 12px}.notice{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--a2,var(--line));background:var(--card);font-size:13.5px;line-height:1.35}
+.notice>svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--atext,var(--a1))}.notice>div{flex:1;min-width:0}.notice b{display:block;font-size:14px}.notice span{color:var(--fg)}
+.nx{all:unset;cursor:pointer;flex:none;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;color:var(--muted);font-size:13px}.nx:hover,.nx:focus-visible{background:var(--card2);color:var(--fg)}
+.cfoot{margin-top:14px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--card)}.cfimg{display:block;width:100%;max-height:150px;object-fit:cover}
+.cftext{padding:12px 14px 0;font-size:13px;color:var(--fg);white-space:pre-line}.cflinks{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 14px 12px}.cftext:last-child{padding-bottom:12px}.cfimg+.cflinks{padding-top:12px}
 .fsbar{display:flex;justify-content:flex-end;margin:-8px 0 8px}.fsbar .link{font-size:12.5px}
 #app.is-split{height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
 .split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -524,7 +530,7 @@ function mcpHost(init) {
 const AI = () => (window.openai ? "ChatGPT" : (mcp && mcp.assistant) || "the assistant");
 // Views: menu, form (one option's inputs), asked (what went to the chat), and from 0.3.0 the results:
 // catalog, availability, slots, estimate, status, contact, request (details before sending), sent, whatsapp.
-const state = { plugin: null, options: [], view: "loading", open: null, data: {}, f: {}, cart: {}, pick: null, business: "", busy: false, error: "", asked: "",
+const state = { closed: [], plugin: null, options: [], view: "loading", open: null, data: {}, f: {}, cart: {}, pick: null, business: "", busy: false, error: "", asked: "",
   // 0.4.0: the screens to go back through, the item or option that is open, every item seen (for the order summary), the chosen business.
   hist: [], shown: null, going: false, sel: null, items: {}, bizName: "", businesses: [], faq: -1,
   // 0.12.0: every member business seen, by id, for a member's own screen.
@@ -536,8 +542,8 @@ const state = { plugin: null, options: [], view: "loading", open: null, data: {}
   // 0.38.0: the language the customer chose on the card, and whether the menu was already asked for in the host's.
   lang: "", langAsked: false };
 const p = () => state.plugin || {};
-function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [] }); } catch (e) {} }
-function load() { const ws = oa() && oa().widgetState; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); }
+function save() { try { oa() && oa().setWidgetState && oa().setWidgetState({ f: state.f, business: state.business, bizName: state.bizName, lang: state.lang, trip: state.trip || [], closed: state.closed || [] }); } catch (e) {} }
+function load() { const ws = oa() && oa().widgetState; if (ws && ws.f) state.f = Object.assign(state.f, ws.f); if (ws && ws.business) state.business = ws.business; if (ws && ws.bizName) state.bizName = ws.bizName; if (ws && ws.lang) state.lang = ws.lang; if (ws && Array.isArray(ws.trip)) state.trip = ws.trip.filter((x) => typeof x === "string").slice(0, 30); if (ws && Array.isArray(ws.closed)) state.closed = ws.closed.filter((x) => typeof x === "string").slice(0, 30); }
 const opt = (kind) => state.options.find((o) => o.kind === kind) || null;
 // The card runs tools itself from version 0.3.0, once it knows which business it is working for.
 const inCard = () => Boolean(p().inCard && oa() && oa().callTool && (p().bound || state.business));
@@ -1027,6 +1033,20 @@ function header() {
   // 0.21.0: the business's own picture above the menu, from BizPlug's site (card-banner.ts); removed if it fails to load (render).
   const banner = d.banner && state.view === "menu" ? '<img class="banner" src="' + esc(d.banner) + '" alt="' + esc(d.title || "") + '">' : "";
   return banner + '<div class="glow"></div><div class="head">' + mark + '<div><div class="t">' + esc(d.title || "Plug-in") + '</div><div class="s">' + esc(d.subtitle) + "</div></div></div>";
+}
+// 0.75.0: the business's notices under its name (card-notices.ts), each closed with its ✕ and kept closed in this chat.
+function noticeBar() {
+  const list = (p().notices || []).filter((n) => n && n.text && state.closed.indexOf(n.id) < 0).slice(0, 3);
+  if (!list.length || !(state.view === "menu" || splitOn())) return "";
+  return '<div class="notices" role="status">' + list.map((n) => '<div class="notice">' + icon("megaphone") + "<div>" + (n.heading ? "<b>" + esc(n.heading) + "</b>" : "") + "<span>" + esc(n.text) + '</span></div><button class="nx" data-nx="' + esc(n.id) + '" aria-label="Close" title="Close">✕</button></div>').join("") + "</div>";
+}
+// 0.75.0: the business's own footer under the menu: its picture (from BizPlug's site, removed if it fails to load), a line and links.
+function cardFooter() {
+  const f = p().footer;
+  if (!f || !(f.text || f.image || (f.links || []).length)) return "";
+  const links = (f.links || []).filter((l) => l && l.label && /^https:\/\//.test(l.url)).slice(0, 4);
+  return '<div class="cfoot">' + (f.image ? '<img class="cfimg" src="' + esc(f.image) + '" alt="">' : "") + (f.text ? '<div class="cftext">' + esc(f.text) + "</div>" : "") +
+    (links.length ? '<div class="cflinks">' + links.map((l) => '<button class="link" data-href="' + esc(l.url) + '">' + esc(l.label) + "</button>").join("") + "</div>" : "") + "</div>";
 }
 function contactBar() {
   const c = p().contact || {};
@@ -2853,7 +2873,7 @@ function render() {
   if (splitOn() && state.view !== "loading") {
     // 0.49.0, full screen on a computer: the menu stays on the left, and what the customer opened shows on the right.
     const menuHead = p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
-    const left = (menuHead ? "" : header() + decorMid()) + fullBar() + langBar() + (nav() && state.busy && state.view === "menu" ? '<div class="note">Working…</div>' : "") + (state.view === "menu" ? errLine() : "") + menuView() + contactBar();
+    const left = (menuHead ? "" : header() + decorMid()) + noticeBar() + fullBar() + langBar() + (nav() && state.busy && state.view === "menu" ? '<div class="note">Working…</div>' : "") + (state.view === "menu" ? errLine() : "") + menuView() + cardFooter() + contactBar();
     const right = state.view === "menu"
       ? '<div class="splithint"><b>Choose something on the left</b><span>It opens here, with its details. Questions you send to ' + esc(AI()) + " are answered in the chat beside the card.</span></div>"
       : body;
@@ -2861,7 +2881,7 @@ function render() {
     app.classList.add("is-split");
   } else {
     app.classList.remove("is-split");
-    app.innerHTML = decorTop() + (ownHead ? "" : header() + decorMid()) + fullBar() + langBar() + menuStatus + body + (state.view === "menu" ? contactBar() : "") + decorBottom();
+    app.innerHTML = decorTop() + (ownHead ? "" : header() + decorMid()) + noticeBar() + fullBar() + langBar() + menuStatus + body + (state.view === "menu" ? cardFooter() + contactBar() : "") + decorBottom();
   }
   // A side panel opens level with what was tapped when the card is taller than the screen (inline in ChatGPT the
   // card's frame is as tall as the card, so a panel pinned to its top could open far above what the customer sees).
@@ -2912,6 +2932,10 @@ function render() {
   const layFilter = app.querySelector(".lay input[data-lay-filter]");
   if (layFilter) wireLayoutFilter(layFilter.closest(".lay"), layFilter);
   on("[data-href]", (b) => openLink(b.dataset.href));
+  // 0.75.0: a notice the customer closes stays closed in this chat (the card's own state).
+  on("[data-nx]", (b) => { if (state.closed.indexOf(b.dataset.nx) < 0) state.closed.push(b.dataset.nx); state.closed = state.closed.slice(-30); save(); render(); });
+  const fpic = app.querySelector(".cfimg");
+  if (fpic) fpic.addEventListener("error", () => fpic.remove());
   on('[data-act="svgo"]', () => {
     const o = opt("survey"), box = document.getElementById("sv-consent");
     const phone = v("svphone").replace(/[\s().-]/g, "").replace(/^00/, "+");
