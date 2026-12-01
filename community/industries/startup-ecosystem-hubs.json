@@ -1,0 +1,126 @@
+{
+  "$schema": "../../industries/industry.schema.json",
+  "slug": "startup-ecosystem-hubs",
+  "name": "Startup Ecosystem Hubs",
+  "group": "Community & public",
+  "engine": "track",
+  "title": "Programs, events and resources for founders",
+  "tools": {
+    "lookup": "lookup_hub_reference",
+    "request": "send_hub_enquiry",
+    "status": "get_hub_enquiry_status"
+  },
+  "noun": "program or partnership enquiry",
+  "ask": "Which programs and events can help me validate my startup idea?",
+  "covers": "the hub's programs for founders, upcoming events, guides and reports, the partner organizations, funders and investors in its ecosystem, and how to reach the team",
+  "rule": "Share only what the hub has published about its programs, events, resources and partners. Never promise a place in a program, an introduction to an investor, funding or a grant, and never give investment advice.",
+  "rules": [
+    "When a founder describes their startup, ask its stage and what they need most, then suggest up to three programs, events or resources from the hub's own lists, each with its link.",
+    "A partner organization, fund or investor is contacted directly by the founder, with the details the hub lists. Never offer to introduce or vouch for a founder.",
+    "For an event, give its date and place as published and send the founder to its own registration link. Say when an event has no date published."
+  ],
+  "who": "Entrepreneur support organizations, innovation hubs and startup community groups that run programs and events for founders and publish their guides and partners.",
+  "options": ["infoFirst", "members"],
+  "example": { "business": "Riverside Founders Hub", "item": "Customer Discovery Labs" },
+  "menuTitles": {
+    "question": "Ask a question",
+    "members": "Ecosystem partners",
+    "committees": "Working groups",
+    "news": "Events & news",
+    "request": "Send an enquiry",
+    "lookup": "Look up a reference",
+    "status": "Enquiry status",
+    "contact": "Contact the hub"
+  },
+  "memberWords": {
+    "one": "partner",
+    "many": "partners",
+    "category": "type",
+    "categories": "types",
+    "place": "location",
+    "places": "locations"
+  },
+  "collections": [
+    {
+      "key": "programs",
+      "tool": "find_founder_programs",
+      "title": "Programs",
+      "noun": "program",
+      "description": "The hub's programs for founders: what each one is, who it is for, how it runs and how to join.",
+      "ask": "Which program fits a pre-seed software founder?",
+      "layout": "list",
+      "columns": [
+        { "key": "name", "label": "Program", "type": "text", "example": "Customer Discovery Labs" },
+        { "key": "description", "label": "What it is", "type": "longtext", "search": true, "example": "A free cohort that helps founders test their idea with real customers before they build." },
+        { "key": "details", "label": "Details", "type": "longtext", "search": true, "example": "Six weekly sessions with mentors. Open to founders at the idea stage; applications open each quarter." },
+        { "key": "link", "label": "More and apply", "type": "link", "example": "https://example.org/programs/customer-discovery" }
+      ],
+      "sample": [
+        { "name": "Customer Discovery Labs", "description": "A free cohort that helps founders test their idea with real customers before they build." },
+        { "name": "Founder Mentorship", "description": "A team of two to four volunteer mentors meets with one startup on an ongoing, confidential basis." }
+      ]
+    },
+    {
+      "key": "resources",
+      "tool": "search_founder_resources",
+      "title": "Founder resources",
+      "noun": "guide",
+      "description": "The guides, reports and how-tos the hub publishes for founders, searchable by topic.",
+      "ask": "How do founders here usually raise a first round?",
+      "layout": "list",
+      "columns": [
+        { "key": "name", "label": "Guide", "type": "text", "example": "Capital Guide · Angel investors" },
+        { "key": "description", "label": "About", "type": "longtext", "search": true, "example": "How funding works for an early-stage startup, from bootstrapping to venture capital." },
+        { "key": "details", "label": "Text", "type": "longtext", "search": true, "example": "Angel investors are individuals who invest their own money in early-stage startups, usually in exchange for equity." },
+        { "key": "link", "label": "Read more", "type": "link", "example": "https://example.org/guides/capital" }
+      ],
+      "sample": [
+        { "name": "Capital Guide · Bootstrapping", "description": "How funding works for an early-stage startup, from bootstrapping to venture capital." },
+        { "name": "Capital Guide · Angel investors", "description": "How funding works for an early-stage startup, from bootstrapping to venture capital." }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "key": "share_startup_needs",
+      "title": "Tell us about your startup",
+      "when": "A founder wants the team to know about their startup and what help they are looking for.",
+      "fields": [
+        { "key": "company_name", "label": "Startup name", "type": "text", "required": true },
+        { "key": "stage", "label": "Stage", "type": "select", "required": true, "options": ["Idea", "Building a product", "First customers", "Growing revenue"] },
+        { "key": "need", "label": "What you need most", "type": "select", "required": true, "options": ["Customers", "Mentors", "Funding", "Team", "Workspace", "Something else"] },
+        { "key": "about", "label": "What you are building", "type": "textarea", "required": true }
+      ],
+      "done": "The team reads it and replies by email."
+    }
+  ],
+  "page": {
+    "headline": "When founders ask AI where to start, answer with your programs",
+    "problem": "Founders ask ChatGPT and Claude which program, event or investor fits their startup, and get generic lists from across the web. Your programs, events, guides and partners are spread over your website, newsletters and notes, so they rarely come up, or come up out of date.",
+    "valueProps": [
+      "Your programs, matched to the founder::Founders describe their stage and needs; the plug-in answers with your own programs, events and guides, each with its link.",
+      "Your events and news, as you publish them::Dates, places and registration links from your own list, never invented.",
+      "Your ecosystem's partners, contacted directly::Funds, accelerators and support organizations you list, with their own details; founders reach them themselves."
+    ],
+    "moments": [
+      "A founder with only an idea::They ask where to begin, and get your discovery program and the next founder meetup.",
+      "Preparing to raise::They ask how a first round works, and get your capital guide and the funds and angel groups you list.",
+      "New to the city::They ask where founders meet, and get your community guide and this month's events.",
+      "Ready to talk to your team::They send what they are building and what they need, and your team gets it by email."
+    ],
+    "journeys": [
+      "Ask what fits my startup",
+      "Find a program or an event",
+      "Read a guide on a topic",
+      "Contact a partner or the team"
+    ],
+    "faqs": [
+      "Can the plug-in introduce founders to investors?::No. It shows the funds and investors you list with their own details, and founders contact them directly. It never promises funding or an introduction.",
+      "Can our information stay in Obsidian?::Yes. Keep your programs, events and guides as notes in an Obsidian vault on GitHub, and fill the plug-in's lists from the folders you choose. Customers see changes after you publish them."
+    ]
+  },
+  "author": "BizPlug",
+  "icon": "Lightbulb",
+  "accent": "sky",
+  "added": "2026-12-01"
+}
