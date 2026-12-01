@@ -1,0 +1,22 @@
+{
+  "name": "bizplug-guesty",
+  "version": "0.1.0",
+  "description": "An open-source adapter that serves a host's Guesty listings, calendar and quotes to BizPlug plug-ins, by BizPlug's stay/1 contract.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "key": "node scripts/gen-key.ts"
+  },
+  "dependencies": {
+    "mongodb": "^6.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

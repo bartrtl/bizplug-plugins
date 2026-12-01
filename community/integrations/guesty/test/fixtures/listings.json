@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "_id": "66afac773445df0013074d3b",
+      "title": "Villa Azul",
+      "nickname": "AZUL",
+      "accommodates": 4,
+      "bedrooms": 2,
+      "bathrooms": 1.5,
+      "pictures": [
+        {
+          "original": "https://assets.guesty.com/image/upload/azul-1.jpg"
+        },
+        {
+          "original": "http://insecure.example/x.jpg"
+        }
+      ],
+      "amenities": [
+        "Wireless Internet",
+        "Pets allowed",
+        "Pool"
+      ],
+      "publicDescription": {
+        "summary": "<p>Two bedrooms   above the <b>bay</b>.</p>"
+      },
+      "timezone": "Europe/Lisbon",
+      "defaultCheckInTime": "15:00",
+      "defaultCheckOutTime": "11:00",
+      "prices": {
+        "currency": "USD"
+      },
+      "terms": {
+        "minNights": 2
+      },
+      "active": true,
+      "isListed": true
+    },
+    {
+      "_id": "66afac773445df0013074d3c",
+      "title": "Closed for works",
+      "accommodates": 2,
+      "active": false
+    },
+    {
+      "_id": "66afac773445df0013074d3d",
+      "title": "Unlisted cottage",
+      "accommodates": 2,
+      "active": true,
+      "isListed": false
+    }
+  ],
+  "fields": "_id title",
+  "limit": 100,
+  "skip": 0
+}

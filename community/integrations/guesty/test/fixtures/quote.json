@@ -1,0 +1,49 @@
+{
+  "_id": "675893fc754a15b1234cf325",
+  "expiresAt": "2027-03-02T12:00:00.000Z",
+  "checkInDateLocalized": "2027-03-12",
+  "checkOutDateLocalized": "2027-03-15",
+  "rates": {
+    "ratePlans": [
+      {
+        "days": [{ "date": "2027-03-12", "price": 99, "currency": "USD" }],
+        "notApplicable": { "minNights": true },
+        "ratePlan": { "_id": "rp-strict", "name": "Cheap but not for these dates" },
+        "money": { "money": { "currency": "USD", "invoiceItems": [{ "normalType": "AF", "amount": 297, "title": "Accommodation fare", "currency": "USD" }] } }
+      },
+      {
+        "days": [
+          { "date": "2027-03-12", "price": 116.4, "currency": "USD" },
+          { "date": "2027-03-13", "price": 116.4, "currency": "USD" },
+          { "date": "2027-03-14", "price": 116.4, "currency": "USD" }
+        ],
+        "notApplicable": null,
+        "ratePlan": { "_id": "66df0a57a26418df2310812f", "name": "Flexible", "cancellationPolicy": "moderate" },
+        "money": {
+          "_id": "675893fc41bd41000e0188f3",
+          "rateId": "66df0a57a26418df2310812f",
+          "money": {
+            "currency": "USD",
+            "invoiceItems": [
+              { "normalType": "AF", "amount": 349.2, "title": "Accommodation fare", "currency": "USD", "type": "ACCOMMODATION_FARE" },
+              { "normalType": "CF", "amount": 50, "title": "Cleaning fee", "currency": "USD", "type": "CLEANING_FEE" },
+              { "normalType": "LT", "amount": 39.92, "title": "Local tax", "currency": "USD", "type": "TAX" }
+            ],
+            "nightlyRateInvoiceItems": [
+              {
+                "normalType": "AF",
+                "nightsBreakdown": [
+                  { "date": "2027-03-12", "basePrice": 116.4 },
+                  { "date": "2027-03-13", "basePrice": 116.4 },
+                  { "date": "2027-03-14", "basePrice": 116.4 }
+                ]
+              }
+            ],
+            "subTotalPrice": 399.2,
+            "totalTaxes": 39.92
+          }
+        }
+      }
+    ]
+  }
+}
