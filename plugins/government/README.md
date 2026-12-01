@@ -1,6 +1,6 @@
 # BizPlug Government & Public Sector
 
-Version 0.76.0. Service requests and case status for government & public sector businesses.
+Version 0.77.0. Service requests and case status for government & public sector businesses.
 
 - Main function: Service requests and case status
 - MCP server URL: `https://mcp.bizplug.ai/plugin/government` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.76.0. Service requests and case status for government & public sector 
 
 ## Changes
 
+- **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.
 - **0.75.0** (30 November 2026): Notices at the top of your card (a closing date, a new shop opening) that a customer can close, and your own footer under the menu: a line of text, links and a picture.
 - **0.74.0** (30 November 2026): Your WhatsApp survey in the chat: a customer asks for it with their own number and agrees, and your WA Surveys account sends it to their WhatsApp.

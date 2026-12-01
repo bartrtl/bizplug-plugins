@@ -59,11 +59,13 @@ plugins/             BizPlug's plug-in packages, one folder each (plugins/README
 themes/              one JSON file per card theme, check-theme.ts and preview.ts (themes/README.md)
 industries/          check-industry.ts, test-industry.ts and an example, for writing and testing a new industry (INDUSTRIES.md)
 layouts/             BizPlug's menu layouts, the template, check-layout.ts, preview.ts and sample businesses
+integrations/        partner integrations: the stay/1 contract, its OpenAPI file, check-listing.ts and examples (integrations/README.md)
 skills/              skills for AI agents, one folder with a SKILL.md each (README: Skills for AI agents)
 community/           what collaborators contributed (community/README.md)
   plugins/<name>/      a contributed plug-in package
   layouts/<id>/        a contributed menu layout
   industries/<slug>.json   a contributed industry: the file is its source (INDUSTRIES.md)
+  integrations/<id>.json   a free, open-source partner integration's listing (integrations/README.md)
 source/              the files the packages are generated from, copied from the BizPlug website (read only)
 assets/              the publisher's logo, and the step-by-step contribution videos
 .github/
@@ -160,10 +162,11 @@ By opening a pull request you agree that your contribution is published under th
 
 Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/msg2ai/bizplug-plugins/issues/new?template=card-theme.yml), [Propose a menu layout](https://github.com/msg2ai/bizplug-plugins/issues/new?template=menu-layout.yml), or https://www.bizplug.ai/marketplace#submit for a plug-in. Questions: info@bizplug.ai.
 
-## Version 0.76.0
+## Version 0.77.0
 
 All 91 plug-ins share one version. What changed in each:
 
+- **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.
 - **0.75.0** (30 November 2026): Notices at the top of your card (a closing date, a new shop opening) that a customer can close, and your own footer under the menu: a line of text, links and a picture.
 - **0.74.0** (30 November 2026): Your WhatsApp survey in the chat: a customer asks for it with their own number and agrees, and your WA Surveys account sends it to their WhatsApp.

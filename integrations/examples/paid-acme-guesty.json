@@ -1,0 +1,20 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "acme-guesty",
+  "kind": "paid",
+  "name": "Guesty by Acme",
+  "summary": "Your Guesty availability, nightly prices and house rules in your plug-in.",
+  "partner": { "name": "Acme Integrations", "url": "https://acme.example", "support_email": "help@acme.example" },
+  "contract": "stay/1",
+  "systems": ["Guesty"],
+  "spans": ["nights"],
+  "capabilities": ["units", "calendar", "quote", "book"],
+  "base_url": "https://bizplug.acme.example",
+  "jwks_url": "https://bizplug.acme.example/.well-known/jwks.json",
+  "checkout": ["partner_link", "bizplug_checkout"],
+  "booking_hosts": ["book.acme.example"],
+  "connect": { "kind": "redirect", "url": "https://acme.example/bizplug/connect" },
+  "pricing": { "model": "partner", "label": "$9 a month per property", "url": "https://acme.example/pricing" },
+  "docs_url": "https://acme.example/docs/bizplug",
+  "added": "2026-12-01"
+}

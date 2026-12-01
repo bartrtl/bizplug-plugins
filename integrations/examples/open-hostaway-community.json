@@ -1,0 +1,27 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "hostaway-community",
+  "kind": "open",
+  "name": "Hostaway (community adapter)",
+  "summary": "Units, open nights and nightly prices from your Hostaway account; guests book on your own site.",
+  "partner": { "name": "Example Contributor", "url": "https://contributor.example", "support_email": "issues@contributor.example", "github": ["example-contributor"] },
+  "contract": "stay/1",
+  "systems": ["Hostaway"],
+  "spans": ["nights"],
+  "capabilities": ["units", "calendar", "quote"],
+  "base_url": "https://stay.contributor.example/hostaway",
+  "jwks_url": "https://stay.contributor.example/hostaway/jwks.json",
+  "checkout": ["partner_link"],
+  "booking_hosts": ["www.my-rental.example"],
+  "connect": {
+    "kind": "fields",
+    "fields": [
+      { "key": "account_id", "label": "Hostaway account id", "type": "text", "required": true },
+      { "key": "api_key", "label": "Hostaway API key", "type": "secret", "help": "Hostaway > Settings > Hostaway API.", "required": true }
+    ]
+  },
+  "pricing": { "model": "free" },
+  "source": "https://github.com/example-contributor/bizplug-hostaway",
+  "license": "MIT",
+  "added": "2026-12-01"
+}

@@ -1,0 +1,1306 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BizPlug stay contract",
+    "version": "stay/1",
+    "summary": "What a partner's adapter answers so a BizPlug plug-in can offer a host's units, calendar, signed quotes and bookings.",
+    "description": "Normative text: docs/stay-contract.md. Every request carries Authorization (the connection token, except on /v1/connect and /v1/connect/token), BizPlug-Signature (\u00a72.2) and BizPlug-Contract: stay/1.",
+    "license": {
+      "name": "CC0-1.0",
+      "identifier": "CC0-1.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "{base_url}",
+      "variables": {
+        "base_url": {
+          "default": "https://adapter.example",
+          "description": "The listing's base_url"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "connectionToken": [],
+      "bizplugSignature": []
+    }
+  ],
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "operationId": "status",
+        "summary": "Connection and billing state (the Test button)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/v1/units": {
+      "get": {
+        "operationId": "units",
+        "summary": "The rooms or homes of this connection",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "units"
+                  ],
+                  "properties": {
+                    "units": {
+                      "type": "array",
+                      "maxItems": 50,
+                      "items": {
+                        "$ref": "#/components/schemas/Unit"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/v1/calendar": {
+      "get": {
+        "operationId": "calendar",
+        "summary": "Open days and indicative prices, at most 62 days",
+        "parameters": [
+          {
+            "name": "unit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UnitId"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/v1/quote": {
+      "post": {
+        "operationId": "quote",
+        "summary": "The binding, signed price for one stay",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit",
+                  "check_in",
+                  "check_out",
+                  "adults",
+                  "children"
+                ],
+                "properties": {
+                  "unit": {
+                    "$ref": "#/components/schemas/UnitId"
+                  },
+                  "check_in": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "check_out": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "adults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  },
+                  "children": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/v1/book": {
+      "post": {
+        "operationId": "book",
+        "summary": "Hold, request or hand over a stay that was quoted",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "offer",
+                  "unit",
+                  "check_in",
+                  "check_out",
+                  "adults",
+                  "children",
+                  "guest"
+                ],
+                "properties": {
+                  "method": {
+                    "$ref": "#/components/schemas/CheckoutMethod"
+                  },
+                  "offer": {
+                    "type": "string",
+                    "description": "The quote's signature.jws"
+                  },
+                  "unit": {
+                    "$ref": "#/components/schemas/UnitId"
+                  },
+                  "check_in": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "check_out": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "adults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  },
+                  "children": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "guest": {
+                    "$ref": "#/components/schemas/Guest"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/v1/book/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      ],
+      "get": {
+        "operationId": "bookingState",
+        "summary": "The state of a hold or request",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "release",
+        "summary": "Release a hold whose payment failed or expired",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "const": "released"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          }
+        }
+      }
+    },
+    "/v1/book/{id}/confirm": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      ],
+      "post": {
+        "operationId": "confirm",
+        "summary": "Confirm a hold after BizPlug's checkout was paid (idempotent)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "payment"
+                ],
+                "properties": {
+                  "payment": {
+                    "$ref": "#/components/schemas/Payment"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "reservation_id"
+                  ],
+                  "properties": {
+                    "state": {
+                      "const": "confirmed"
+                    },
+                    "reservation_id": {
+                      "type": "string",
+                      "maxLength": 128
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          }
+        }
+      }
+    },
+    "/v1/connect": {
+      "post": {
+        "operationId": "connectFields",
+        "summary": "connect.kind fields: the business's typed fields, sent once",
+        "security": [
+          {
+            "bizplugSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fields"
+                ],
+                "properties": {
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disconnect",
+        "summary": "Revoke this connection token",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          }
+        }
+      }
+    },
+    "/v1/connect/token": {
+      "post": {
+        "operationId": "connectToken",
+        "summary": "connect.kind redirect: exchange the one-time code for a connection token",
+        "security": [
+          {
+            "bizplugSignature": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "state"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "state": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Connection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "connectionToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The token the adapter issued for this business (\u00a72.1)"
+      },
+      "bizplugSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "BizPlug-Signature",
+        "description": "Compact JWS by BizPlug, EdDSA, keys at https://www.bizplug.ai/.well-known/bizplug-keys.json (\u00a72.2)"
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "invalid_request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "unauthorized",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E402": {
+        "description": "payment_required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "not_found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "upstream_unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "UnitId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "Money": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Integer. With minor_unit true, in the currency's minor unit: the digits Intl.NumberFormat gives (maximumFractionDigits), stay contract \u00a71.1"
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "invalid_request",
+                  "unauthorized",
+                  "payment_required",
+                  "not_found",
+                  "unavailable",
+                  "upstream_unavailable"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "ok",
+          "label",
+          "billing"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "billing": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "free",
+                  "trial",
+                  "active",
+                  "payment_required"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          }
+        }
+      },
+      "Unit": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "max_guests"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UnitId"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "max_guests": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bedrooms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bathrooms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "photos": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "amenities": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "Calendar": {
+        "type": "object",
+        "required": [
+          "unit",
+          "currency",
+          "minor_unit",
+          "days"
+        ],
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/UnitId"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minor_unit": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "array",
+            "maxItems": 62,
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "available"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "price": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "min_nights": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "closed_to_arrival": {
+                  "type": "boolean"
+                },
+                "closed_to_departure": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SignedOffer": {
+        "type": "object",
+        "description": "A Vacation Rental Protocol v0.1 signed_verified_stay_offer envelope, with the stay/1 rules of docs/stay-contract.md \u00a76.1",
+        "required": [
+          "kind",
+          "protocol_version",
+          "offer",
+          "signature"
+        ],
+        "properties": {
+          "kind": {
+            "const": "signed_verified_stay_offer"
+          },
+          "protocol_version": {
+            "const": "0.1"
+          },
+          "offer": {
+            "$ref": "#/components/schemas/Offer"
+          },
+          "signature": {
+            "type": "object",
+            "required": [
+              "jws"
+            ],
+            "properties": {
+              "jws": {
+                "type": "string",
+                "description": "Compact JWS, EdDSA, payload equal to offer"
+              }
+            }
+          }
+        }
+      },
+      "Offer": {
+        "type": "object",
+        "required": [
+          "kind",
+          "protocol_version",
+          "canonical_domain",
+          "node_id",
+          "generated_at",
+          "valid_until",
+          "request",
+          "availability",
+          "agent_permission"
+        ],
+        "properties": {
+          "kind": {
+            "const": "verified_stay_offer"
+          },
+          "protocol_version": {
+            "const": "0.1"
+          },
+          "canonical_domain": {
+            "type": "string",
+            "description": "The host of the listing's base_url"
+          },
+          "node_id": {
+            "type": "string",
+            "description": "The listing's id"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "At most 15 minutes after generated_at",
+            "pattern": "Z$"
+          },
+          "request": {
+            "type": "object",
+            "required": [
+              "check_in",
+              "check_out",
+              "guests",
+              "unit",
+              "adults",
+              "children"
+            ],
+            "properties": {
+              "check_in": {
+                "type": "string",
+                "format": "date"
+              },
+              "check_out": {
+                "type": "string",
+                "format": "date"
+              },
+              "guests": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "$ref": "#/components/schemas/UnitId"
+              },
+              "adults": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "children": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              }
+            }
+          },
+          "property": {
+            "type": "object",
+            "properties": {
+              "property_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "availability": {
+            "type": "object",
+            "required": [
+              "available"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "price": {
+            "type": "object",
+            "required": [
+              "currency",
+              "agent_total",
+              "minor_unit",
+              "exact"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "agent_total": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "public_total": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "minor_unit": {
+                "type": "boolean"
+              },
+              "exact": {
+                "const": true
+              },
+              "no_add_on_fees": {
+                "type": "boolean"
+              },
+              "breakdown": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "date",
+                    "nightly_rate"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "nightly_rate": {
+                      "$ref": "#/components/schemas/Money"
+                    }
+                  }
+                }
+              },
+              "adjustments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "amount"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "check_in_time": {
+                "type": "string"
+              },
+              "check_out_time": {
+                "type": "string"
+              },
+              "pets": {
+                "type": "string"
+              },
+              "minimum_guest_age": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "refund_schedule": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "hours_before_checkin",
+                    "refund_percent"
+                  ],
+                  "properties": {
+                    "hours_before_checkin": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "refund_percent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "booking": {
+            "type": "object",
+            "required": [
+              "checkout"
+            ],
+            "properties": {
+              "direct_booking_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "checkout": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/CheckoutMethod"
+                }
+              }
+            }
+          },
+          "agent_permission": {
+            "type": "object",
+            "required": [
+              "may_quote_as_official_direct_offer"
+            ],
+            "properties": {
+              "may_quote_as_official_direct_offer": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "description": "price and booking are required when availability.available is true (docs/stay-contract.md \u00a76.1)"
+      },
+      "QuoteResult": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "quoteable",
+              "unavailable",
+              "unknown"
+            ]
+          },
+          "offer": {
+            "$ref": "#/components/schemas/SignedOffer"
+          },
+          "alternatives": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "check_in",
+                "check_out"
+              ],
+              "properties": {
+                "check_in": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "check_out": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "CheckoutMethod": {
+        "enum": [
+          "partner_link",
+          "bizplug_checkout",
+          "host_confirms"
+        ]
+      },
+      "Guest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "BookResult": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "redirect",
+              "held",
+              "requested"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "hold_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "At least 35 minutes ahead"
+          }
+        }
+      },
+      "BookingState": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "held",
+              "confirmed",
+              "released",
+              "requested",
+              "declined"
+            ]
+          },
+          "reservation_id": {
+            "type": "string"
+          },
+          "hold_until": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "provider",
+          "reference",
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "provider": {
+            "enum": [
+              "stripe",
+              "checkout-com",
+              "dibsy"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Always in the currency's minor unit (stay contract \u00a71.1)"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      },
+      "Connection": {
+        "type": "object",
+        "required": [
+          "connection_token",
+          "label"
+        ],
+        "properties": {
+          "connection_token": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      }
+    }
+  }
+}

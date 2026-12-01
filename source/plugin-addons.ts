@@ -499,6 +499,22 @@ const DIRECT_OFFERS: Addon = {
   link: { label: "How direct offers work", href: "/how-to/plug-in/direct-offers" },
 };
 
+// Partner integrations (plug-in 0.77.0, stay-provider.ts): plug-ins booked by the night. One tile for every listing in
+// the two public repositories (integration-listings.ts); the panel lists them, so a new partner needs no change here.
+const PARTNER_STAYS: Addon = {
+  id: "partner-stays", name: "Partner integrations", group: "website", status: "included",
+  what: "Your rooms or homes, open nights and nightly prices straight from your booking system, through an integration a partner built for it. Before a guest books, your booking system signs the exact price.",
+  needs: ["A partner integration listed for your booking system (property management system). Some are free and open source; a paid one is billed to you by its partner, not by BizPlug."],
+  steps: [
+    "Pick the integration for your booking system and press Connect. Depending on the partner, you sign in on its own page or fill in the fields it asks for here; either way, your booking system's keys stay with the partner.",
+    "Press Check the connection: it shows what your booking system calls the account and the rooms or homes it gives.",
+    "Choose how guests book: on the booking link the integration gives, on your own checkout with the signed total (needs a payment account under Integrations, and the BizPlug team's approval for live payments), or as a request you confirm in your booking system.",
+    "It applies to your test and live plug-in at once, from plug-in version 0.77.0. If your plug-in runs an older version, press Upgrade on its Overview tab.",
+    "To stop, press Disconnect: your plug-in uses your published rooms or homes again.",
+  ],
+  link: { label: "How partner integrations work", href: "/how-to/plug-in/partner-integrations" },
+};
+
 // Ticket Tailor (plug-in 0.54.0, ticket-tailor.ts): events plug-ins only, under Event-specific tools (shown only there).
 // Humanitix (plug-in 0.56.0, humanitix.ts): events plug-ins only, under Event-specific tools.
 // 0.58.0 (registration-self-service.ts): attendees open and correct their own registration from the card.
@@ -582,11 +598,17 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] 
   const concierge = engine === "order" || (engine === "stay" && span === "nights") ? WHATSAPP_READY : MSG2AI_ASSISTANT;
   // Checkout where a request carries a firm price: an order, a booked service, or a stay (stripe-checkout.ts).
   const checkout = engine === "order" || engine === "appt" || engine === "stay" ? [STRIPE_CHECKOUT, CHECKOUT_COM, DIBSY] : [];
-  const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS] : [];
+  const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS, PARTNER_STAYS] : [];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.
   const ticketing = show ? [TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
   const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, WA_SURVEYS, ...direct, ...ticketing, FORMS, ...checkout, ...LINK_ADDONS, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
   return engine === "appt" || engine === "stay" ? [...base, ...CALENDARS] : base;
+}
+
+/** The id of every add-on tile, on any plug-in: a partner listing may not take one (integration-listings.ts). */
+export function allAddonIds(): string[] {
+  const engines: Engine[] = ["order", "stay", "appt", "quote", "track"];
+  return [...new Set(engines.flatMap((e) => [...addonsFor(e, "nights", true), ...addonsFor(e, "days", true), ...addonsFor(e, "single", true)]).map((a) => a.id))];
 }
 
 export const addonGroups = (list: Addon[]) => (Object.keys(ADDON_GROUP_LABEL) as AddonGroup[]).map((g) => ({ group: g, label: ADDON_GROUP_LABEL[g], addons: list.filter((a) => a.group === g) })).filter((g) => g.addons.length);

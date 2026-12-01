@@ -1714,6 +1714,8 @@ const offerOpt = () => state.options.findIndex((o) => o.kind === "directoffer");
 const otherDates = () => { const i = offerOpt(); return i >= 0 ? '<button class="btn" data-open="' + i + '">Check other dates</button>' : ""; };
 function directOfferView() {
   const d = state.data.directOffer || {};
+  // 0.77.0: a price signed by the business's booking system through a partner integration, from its booking tool.
+  if (d.source === "booking-system") return systemOfferView(d);
   const site = esc(d.domain || "the host's website");
   const head = top(d.property || "Price for your dates") + '<div class="hint">' + esc(d.when || "") + "</div>";
   const menuBtn = '<button class="btn" data-view="menu">← Menu</button>';
@@ -1749,6 +1751,33 @@ function directOfferView() {
     '<div class="qlabel" style="margin-top:12px">Cancellation</div><div class="sent sm">' + refund + "</div>" +
     '<div class="actions" style="margin-top:12px">' + book + otherDates() + menuBtn + "</div>" +
     '<div class="note">' + (expired ? "This offer has expired. Check the price again before you book." : "The offer comes from " + site + ", signed by the host and checked. You confirm and pay on the host's own website; nothing is booked or paid here.") + "</div>";
+}
+function systemOfferView(d) {
+  const head = top(d.property || "Price for your dates") + '<div class="hint">' + esc(d.when || "") + "</div>";
+  const menuBtn = '<button class="btn" data-view="menu">← Menu</button>';
+  if (d.state === "unknown") {
+    return head + '<div class="sent"><b>No price to show</b><p>The booking system could not confirm a price for these dates just now.</p>' +
+      '<p class="note">Nothing is quoted when the price cannot be checked.</p></div><div class="actions" style="margin-top:12px">' + otherDates() + menuBtn + "</div>";
+  }
+  if (d.state === "unavailable") {
+    return head + '<div class="sent"><b>Not available for these dates</b><p>The booking system says these dates are taken.</p></div>' +
+      '<div class="actions" style="margin-top:12px">' + otherDates() + menuBtn + "</div>";
+  }
+  const expired = !(Date.parse(d.validUntil || "") > Date.now());
+  const rules = d.rules || {};
+  const line = (label, value) => (value ? '<div class="bl" style="margin:2px 0"><span style="font-weight:600">' + esc(label) + "</span> " + esc(value) + "</div>" : "");
+  const nights = (d.nightly || []).map((n) => '<div class="it"><div class="nm"><span>' + esc(n.date) + "</span><b>" + esc(n.rate) + "</b></div></div>").join("") +
+    (d.adjustments || []).map((a) => '<div class="it"><div class="nm"><span>' + esc(a.label) + "</span><b>" + esc(a.amount) + "</b></div></div>").join("");
+  const refund = rules.refund ? '<ul style="margin:0;padding-left:18px">' + rules.refund.map((r) => "<li>" + esc(r) + "</li>").join("") + "</ul>" : "<p>Not stated in the offer.</p>";
+  const book = !expired && d.bookingUrl ? '<button class="primary" data-href="' + esc(d.bookingUrl) + '">Book &amp; pay</button>' : "";
+  return head +
+    '<div class="sent"><b>' + esc(d.total) + "</b><p>Total for " + esc(String(d.nights)) + (d.nights === 1 ? " night" : " nights") + ", " + esc(String(d.guests)) + (d.guests === 1 ? " guest" : " guests") + "</p></div>" +
+    (nights ? '<div class="qlabel" style="margin-top:12px">Night by night</div><div class="list">' + nights + "</div>" : "") +
+    '<div class="qlabel" style="margin-top:12px">House rules</div><div class="sum sm" style="margin:0"><div>' +
+      line("Check-in", rules.checkInTime) + line("Check-out", rules.checkOutTime) + line("Pets", rules.pets) + "</div></div>" +
+    '<div class="qlabel" style="margin-top:12px">Cancellation</div><div class="sent sm">' + refund + "</div>" +
+    '<div class="actions" style="margin-top:12px">' + book + otherDates() + menuBtn + "</div>" +
+    '<div class="note">' + (expired ? "This price has expired. Ask for it again before you book." : d.bookingUrl ? "The price comes from the business's booking system, signed and checked. You book and pay on its booking page; nothing is booked or paid here." : "The price comes from the business's booking system, signed and checked.") + "</div>";
 }
 const offerArgs = (checkIn, checkOut) => { const d = state.data.directOffer || {}; return { check_in: checkIn || d.checkIn, check_out: checkOut || d.checkOut, guests: d.guests }; };
 
