@@ -4,7 +4,7 @@
 
 Published by **Bart Cant - msg2ai**.
 
-The standard BizPlug plug-in for each of 92 industries. A plug-in is an MCP (Model Context Protocol) server, hosted by BizPlug, that lets a business's customers ask questions and send orders, bookings or requests from inside ChatGPT. The business confirms every request itself. Customers pay the business directly: a Pay online button after a request opens the business's own payment page (Stripe is the official payment provider; PayPal, Square and other payment pages work too), and the money never passes through BizPlug.
+The standard BizPlug plug-in for each of 93 industries. A plug-in is an MCP (Model Context Protocol) server, hosted by BizPlug, that lets a business's customers ask questions and send orders, bookings or requests from inside ChatGPT. The business confirms every request itself. Customers pay the business directly: a Pay online button after a request opens the business's own payment page (Stripe is the official payment provider; PayPal, Square and other payment pages work too), and the money never passes through BizPlug.
 
 This repository holds the plug-in **packages**: what each plug-in is called, what its tools do, where its server lives and what data a business provides to get its own copy. It is generated from the BizPlug website's data files on every release, so please do not edit it by hand. It also holds the source files those packages are generated from (see below). The server that answers the tools and all business data are not part of this repository.
 
@@ -14,7 +14,7 @@ Everyone who builds a plug-in for BizPlug starts in this repository. First decid
 
 | Your idea | What you do here |
 | --- | --- |
-| **A business** that fits one of the 92 industries below (a yoga studio is Fitness & Gyms, a vegan restaurant is Restaurants & Food Service) | Nothing here: the business signs up at https://www.bizplug.ai/portal, picks its industry and gets its own plug-in |
+| **A business** that fits one of the 93 industries below (a yoga studio is Fitness & Gyms, a vegan restaurant is Restaurants & Food Service) | Nothing here: the business signs up at https://www.bizplug.ai/portal, picks its industry and gets its own plug-in |
 | **A new industry**: what its customers do, or the words its plug-in needs, fit none of the industries | **One JSON file**, `community/industries/<slug>.json`. No code: the file defines the plug-in, and BizPlug serves it. Steps below |
 | **Your own MCP server or tool** (open source, or one you host) | A package in `community/plugins/<name>/`: see [CONTRIBUTING.md](CONTRIBUTING.md) |
 
@@ -164,7 +164,7 @@ Not on GitHub? Use the forms instead: [Propose a card theme](https://github.com/
 
 ## Version 0.79.0
 
-All 92 plug-ins share one version. What changed in each:
+All 93 plug-ins share one version. What changed in each:
 
 - **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
@@ -261,7 +261,7 @@ The plug-ins BizPlug serves besides the industry plug-ins, newest first, as on h
 | [gener8tor Charlotte Startups for Investors](plugins/gener8tor-charlotte) | Startup directory | 2026-11-15 | Find the gBETA Charlotte startups that match your investment thesis. | `https://mcp.bizplug.ai/plugin/startups/gener8tor-charlotte` |
 | [Web Summit Qatar Startups for Investors](plugins/websummit-qatar) | Startup directory | 2026-11-14 | Find Web Summit Qatar 2026 startups that match your investment thesis. | `https://mcp.bizplug.ai/plugin/startups/websummit-qatar` |
 
-## The 92 industry plug-ins
+## The 93 industry plug-ins
 
 The standard plug-in of each industry, as on https://www.bizplug.ai/plugins/industries. A business gets its own copy, built from its profile.
 
@@ -382,6 +382,7 @@ The standard plug-in of each industry, as on https://www.bizplug.ai/plugins/indu
 | [HR & Internal Comms](plugins/hr-comms) | Book a platform demo | `https://mcp.bizplug.ai/plugin/hr-comms` |
 | [Cybersecurity](plugins/cybersecurity) | Book a security assessment call | `https://mcp.bizplug.ai/plugin/cybersecurity` |
 | [Developer Tools](plugins/dev-tools) | Book a technical demo or onboarding | `https://mcp.bizplug.ai/plugin/dev-tools` |
+| [Estate Planning](plugins/estate-planning) | Book an estate planning consultation | `https://mcp.bizplug.ai/plugin/estate-planning` |
 
 ### Home & trades
 

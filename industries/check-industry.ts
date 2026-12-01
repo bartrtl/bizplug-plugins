@@ -1107,6 +1107,13 @@ const RULES: IndustryFileRules = {
       "about": "the activities on offer, their dates and prices, who they suit, what to bring and where to meet. What is on this Saturday, and are there places for three?"
     },
     {
+      "slug": "estate-planning",
+      "name": "Estate Planning",
+      "group": "Finance & B2B",
+      "engine": "appt",
+      "about": "planning packages and flat fees, wills, trusts, powers of attorney and healthcare directives, plan reviews, probate and trust administration help, workshops and consultation requests. What does a revocable living trust package cost, and can I meet someone next week?"
+    },
+    {
       "slug": "marinas",
       "name": "Marinas & Boat Slips",
       "group": "Travel & leisure",

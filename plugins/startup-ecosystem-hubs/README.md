@@ -16,7 +16,8 @@ Version 0.79.0. Programs, events and resources for founders for startup ecosyste
 - **Look up a reference**: Look up the status of a reference you already have.
 - **Enquiry status**: Check a request with its reference.
 - **Programs**: The hub's programs for founders: what each one is, who it is for, how it runs and how to join.
-- **Founder resources**: The guides, reports and how-tos the hub publishes for founders, searchable by topic.
+- **Founder resources**: The hub's guides and reports for founders, by topic.
+- **Startups**: Startups from the hub's community and cohorts: what each does, its sector and program.
 - **Ecosystem partners**: The member businesses here, when the business has published its member list: find one by name, kind of business, or what you need or offer, and contact it directly.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
@@ -36,7 +37,8 @@ Version 0.79.0. Programs, events and resources for founders for startup ecosyste
 | `find_members` | Find the member businesses of this startup ecosystem hubs business, from the member list it published. Search by a name, a kind of business, or what the person needs or offers, optionally narrowed to an industry or a location; with no query it lists the members by industry. Returns each match with its description, what it is looking for, what it offers and its published contact details. Creates nothing and sends nothing. Contact is direct: the person writes or calls the member themselves, and neither the business nor BizPlug introduces, forwards or vouches. Share only what the business lists for a member. |
 | `write_to_member` | Draft a first message from the person to one member business, in their own words and signed with their own name, and return the member's own published ways to receive it: an email link with the draft filled in, WhatsApp on the member's number, its website. Nothing is sent: the person reads the draft and sends it themselves. Use it when the person wants to contact a member they found with find_members. Contact is direct: the person writes or calls the member themselves, and neither the business nor BizPlug introduces, forwards or vouches. |
 | `find_founder_programs` | Search the programs this startup ecosystem hubs business published: The hub's programs for founders: what each one is, who it is for, how it runs and how to join. Returns each program with what the business lists for it. Creates nothing. |
-| `search_founder_resources` | Search the founder resources this startup ecosystem hubs business published: The guides, reports and how-tos the hub publishes for founders, searchable by topic. Returns each guide with what the business lists for it. Creates nothing. |
+| `search_founder_resources` | Search the founder resources this startup ecosystem hubs business published: The hub's guides and reports for founders, by topic. Returns each guide with what the business lists for it. Creates nothing. |
+| `find_startups` | Search the startups this startup ecosystem hubs business published: Startups from the hub's community and cohorts: what each does, its sector and program. Returns each startup with what the business lists for it. Creates nothing. |
 | `take_survey` | Send this business's short survey to the customer's own WhatsApp number, from the business's WA Surveys account. Takes the number with its country code and consent: true, given only when the customer agreed to receive it. Use only once the customer asked for the survey and gave their own number. |
 | `my_registration` | Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only. |
 

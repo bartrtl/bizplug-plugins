@@ -1,6 +1,6 @@
 # Plug-in packages
 
-BizPlug's plug-ins, one folder each: the 92 industry plug-ins and 2 startup directories. These folders are generated from the BizPlug website on each release, so please do not change them. Plug-ins from collaborators are in [`community/plugins/`](../community); to add yours, see [Contribute a plug-in](#contribute-a-plug-in). To propose a new industry, see [INDUSTRIES.md](../INDUSTRIES.md).
+BizPlug's plug-ins, one folder each: the 93 industry plug-ins and 2 startup directories. These folders are generated from the BizPlug website on each release, so please do not change them. Plug-ins from collaborators are in [`community/plugins/`](../community); to add yours, see [Contribute a plug-in](#contribute-a-plug-in). To propose a new industry, see [INDUSTRIES.md](../INDUSTRIES.md).
 
 ## What is in a package
 
@@ -143,6 +143,7 @@ To try a plug-in first, add its MCP server URL as a plug-in in ChatGPT (Plugins,
 | [`hr-comms/`](hr-comms) | HR & Internal Comms: Book a platform demo | `https://mcp.bizplug.ai/plugin/hr-comms` |
 | [`cybersecurity/`](cybersecurity) | Cybersecurity: Book a security assessment call | `https://mcp.bizplug.ai/plugin/cybersecurity` |
 | [`dev-tools/`](dev-tools) | Developer Tools: Book a technical demo or onboarding | `https://mcp.bizplug.ai/plugin/dev-tools` |
+| [`estate-planning/`](estate-planning) | Estate Planning: Book an estate planning consultation | `https://mcp.bizplug.ai/plugin/estate-planning` |
 
 ### Home & trades
 

@@ -561,7 +561,7 @@
           "label": "What it is",
           "required": false,
           "type": "text",
-          "example": "A free cohort that helps founders test their idea with real customers before they build.",
+          "example": "A free cohort to test an idea with customers.",
           "help": "A few sentences."
         },
         {
@@ -569,7 +569,7 @@
           "label": "Details",
           "required": false,
           "type": "text",
-          "example": "Six weekly sessions with mentors. Open to founders at the idea stage; applications open each quarter.",
+          "example": "Six weekly sessions with mentors.",
           "help": "A few sentences."
         },
         {
@@ -577,7 +577,7 @@
           "label": "More and apply",
           "required": false,
           "type": "url",
-          "example": "https://example.org/programs/customer-discovery",
+          "example": "https://example.org/programs",
           "help": "A full https address."
         }
       ],
@@ -590,7 +590,7 @@
       "id": "resources",
       "file": "resources.csv",
       "title": "Founder resources",
-      "why": "The guides, reports and how-tos the hub publishes for founders, searchable by topic. One row per guide; people search them in the plug-in.",
+      "why": "The hub's guides and reports for founders, by topic. One row per guide; people search them in the plug-in.",
       "required": false,
       "maxRows": 500,
       "columns": [
@@ -607,7 +607,7 @@
           "label": "About",
           "required": false,
           "type": "text",
-          "example": "How funding works for an early-stage startup, from bootstrapping to venture capital.",
+          "example": "How early-stage funding works.",
           "help": "A few sentences."
         },
         {
@@ -615,7 +615,7 @@
           "label": "Text",
           "required": false,
           "type": "text",
-          "example": "Angel investors are individuals who invest their own money in early-stage startups, usually in exchange for equity.",
+          "example": "Angels invest their own money for equity.",
           "help": "A few sentences."
         },
         {
@@ -623,12 +623,98 @@
           "label": "Read more",
           "required": false,
           "type": "url",
-          "example": "https://example.org/guides/capital",
+          "example": "https://example.org/guides",
           "help": "A full https address."
         }
       ],
       "collect": [
         "List each guide you publish, one per row, with the columns above.",
+        "Only what you would publish on your own website: nothing about a person that they did not agree to share."
+      ]
+    },
+    {
+      "id": "startups",
+      "file": "startups.csv",
+      "title": "Startups",
+      "why": "Startups from the hub's community and cohorts: what each does, its sector and program. One row per startup; people search them in the plug-in.",
+      "required": false,
+      "maxRows": 500,
+      "columns": [
+        {
+          "key": "name",
+          "label": "Startup",
+          "required": true,
+          "type": "text",
+          "example": "Graphio.ai",
+          "help": ""
+        },
+        {
+          "key": "logo",
+          "label": "Logo",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org/logo.png",
+          "help": "An https image address (PNG, JPEG or WebP)."
+        },
+        {
+          "key": "description",
+          "label": "What it does",
+          "required": false,
+          "type": "text",
+          "example": "Finds the causes of churn in company data.",
+          "help": "A few sentences."
+        },
+        {
+          "key": "sector",
+          "label": "Sector",
+          "required": false,
+          "type": "text",
+          "example": "Data & analytics",
+          "help": "Use the same words for the same value: people filter by it."
+        },
+        {
+          "key": "program",
+          "label": "Program",
+          "required": false,
+          "type": "text",
+          "example": "gBETA Charlotte",
+          "help": "Use the same words for the same value: people filter by it."
+        },
+        {
+          "key": "cohort",
+          "label": "Cohort",
+          "required": false,
+          "type": "text",
+          "example": "Spring 2025",
+          "help": ""
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "required": false,
+          "type": "text",
+          "example": "Charlotte, NC",
+          "help": ""
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "required": false,
+          "type": "url",
+          "example": "https://example.org",
+          "help": "A full https address."
+        },
+        {
+          "key": "linkedin",
+          "label": "LinkedIn",
+          "required": false,
+          "type": "url",
+          "example": "https://linkedin.com/company/x",
+          "help": "A full https address."
+        }
+      ],
+      "collect": [
+        "List each startup you publish, one per row, with the columns above.",
         "Only what you would publish on your own website: nothing about a person that they did not agree to share."
       ]
     },

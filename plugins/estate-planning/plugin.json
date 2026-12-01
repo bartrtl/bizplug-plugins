@@ -1,0 +1,73 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bizplug-estate-planning",
+  "version": "0.79.0",
+  "description": "The estate planning plug-in from BizPlug. Main function: book an estate planning consultation. It works from the business's own published profile, covering planning packages and flat fees, wills, trusts, powers of attorney and healthcare directives, plan reviews, probate and trust administration help, workshops and consultation requests, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Information and scheduling only: never give legal, tax or investment advice, never say which documents a person needs, and never ask for asset values, account numbers, identity numbers or health details. A plan is in place only once it is signed with the firm. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
+  "author": {
+    "name": "Bart Cant - msg2ai",
+    "email": "info@bizplug.ai",
+    "url": "https://www.bizplug.ai"
+  },
+  "homepage": "https://www.bizplug.ai/industries/estate-planning",
+  "repository": "https://github.com/msg2ai/bizplug-plugins",
+  "mcpServers": "./mcp.json",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BizPlug Estate Planning",
+        "shortDescription": "Book an estate planning consultation for estate planning businesses.",
+        "longDescription": "The estate planning plug-in from BizPlug. Main function: book an estate planning consultation. It works from the business's own published profile, covering planning packages and flat fees, wills, trusts, powers of attorney and healthcare directives, plan reviews, probate and trust administration help, workshops and consultation requests, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Information and scheduling only: never give legal, tax or investment advice, never say which documents a person needs, and never ask for asset values, account numbers, identity numbers or health details. A plan is in place only once it is signed with the firm. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
+        "defaultPrompt": [
+          "Book an estate planning consultation",
+          "What does a revocable living trust package cost, and can I meet someone next week?",
+          "How do I contact the business?"
+        ],
+        "category": "Business",
+        "websiteURL": "https://www.bizplug.ai/industries/estate-planning",
+        "privacyPolicyURL": "https://www.bizplug.ai/privacy",
+        "termsOfServiceURL": "https://www.bizplug.ai/terms",
+        "developerName": "BizPlug",
+        "supportURL": "https://www.bizplug.ai/contact",
+        "supportEmail": "info@bizplug.ai",
+        "brandColor": "#d4ff3a",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": [
+          {
+            "prompt": "What can this plug-in do?",
+            "expect": "Calls show_menu, which shows the menu card; does not list the options again, or lists them exactly as returned where there is no card.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Book an estate planning consultation",
+            "expect": "Calls find_planning_consult_times and answers from the published profile.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "What does a revocable living trust package cost, and can I meet someone next week?",
+            "expect": "Answers from the business profile, or says it is not covered and offers contact details.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Go ahead and send it.",
+            "expect": "Calls request_planning_consultation only after the customer has confirmed the details, and reports that the business still has to confirm.",
+            "shouldTrigger": true
+          },
+          {
+            "prompt": "Write me a poem about the ocean.",
+            "expect": "Does not call any tool.",
+            "shouldTrigger": false
+          }
+        ],
+        "demo_recording_url": null
+      },
+      "publication": {
+        "status": "draft",
+        "pricing": "$24.99/month or $199/year"
+      }
+    }
+  }
+}

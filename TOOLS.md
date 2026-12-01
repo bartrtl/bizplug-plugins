@@ -16,7 +16,7 @@ You can call one yourself. The **sample businesses** below answer like a real bu
 | --- | --- |
 | `order` | `coffee-shops/demo-cafe`, `florists/demo-florist`, `restaurants/demo-bistro`, `retail/demo-shop` |
 | `stay` | `activity-calendar/demo-sample`, `events/demo-venue`, `hospitality/demo-hotel`, `hospitality/vrp-test-villaakerlyckan`, `marinas/demo-sample`, `school-clubs/demo-sample`, `tour-operators/demo-nile-river-cruises`, `tour-operators/demo-riverbend-journeys`, `tourism-bureaus/demo-sample` |
-| `appt` | `beauty/demo-salon`, `restaurant-reservations/demo-sample` |
+| `appt` | `beauty/demo-salon`, `estate-planning/demo-sample`, `restaurant-reservations/demo-sample` |
 | `quote` | `dmc/demo-andes-path`, `hvac/demo-hvac` |
 | `track` | `property-management/demo-pm`, `startup-ecosystem-hubs/demo-sample` |
 
@@ -245,7 +245,7 @@ Read-only.
 
 ### `appt`: Find open times on a day, request an appointment, check its status.
 
-The inputs below are Healthcare & Clinics's. Every appt industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/beauty/demo-salon`, `https://mcp.bizplug.ai/plugin/restaurant-reservations/demo-sample`.
+The inputs below are Healthcare & Clinics's. Every appt industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/beauty/demo-salon`, `https://mcp.bizplug.ai/plugin/estate-planning/demo-sample`, `https://mcp.bizplug.ai/plugin/restaurant-reservations/demo-sample`.
 
 #### `find_appointment_slots` (look-up: Appointment times)
 
@@ -282,7 +282,7 @@ Read-only.
 | --- | --- | --- | --- |
 | `reference` | string | yes | The reference returned when the request was made, e.g. BP-7K2Q9D. |
 
-<details><summary>Tool names of the 33 appt industries</summary>
+<details><summary>Tool names of the 34 appt industries</summary>
 
 | Industry | Look-up | Request | Status |
 | --- | --- | --- | --- |
@@ -318,6 +318,7 @@ Read-only.
 | Recruiting & Staffing | `find_call_slots` | `request_intro_call` | `get_call_status` |
 | HR & Internal Comms | `find_demo_slots` | `request_demo` | `get_demo_status` |
 | Religious Organizations | `find_event_slots` | `request_rsvp` | `get_rsvp_status` |
+| Estate Planning | `find_planning_consult_times` | `request_planning_consultation` | `get_planning_consult_status` |
 | Restaurant Reservations | `find_table_times` | `request_table_booking` | `get_reservation_status` |
 
 </details>
@@ -733,6 +734,24 @@ Read-only. Only when the business published its member businesses (members.csv).
 | `exclude` | array of string |  | Optional: leave out startups whose entry mentions any of these. |
 | `limit` | integer |  | How many to rank (default 10). |
 
+### `find_planning_packages` (Planning packages)
+
+Read-only. Only when the business published its planning packages (packages.csv). Industries: Estate Planning.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | string |  | Optional words to look for in the package names and in package, what it includes, usually for. |
+| `id` | string |  | Optional: one package's id or exact name, to open only that one. |
+
+### `find_planning_workshops` (Workshops)
+
+Read-only. Only when the business published its workshops (workshops.csv). Industries: Estate Planning.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | string |  | Optional words to look for in the workshop names and in workshop, about. |
+| `id` | string |  | Optional: one workshop's id or exact name, to open only that one. |
+
 ### `find_harbour_services` (Harbour services)
 
 Read-only. Only when the business published its harbour services (harbour.csv). Industries: Marinas & Boat Slips.
@@ -761,6 +780,17 @@ Read-only. Only when the business published its founder resources (resources.csv
 | --- | --- | --- | --- |
 | `query` | string |  | Optional words to look for in the guide names and in about, text. |
 | `id` | string |  | Optional: one guide's id or exact name, to open only that one. |
+
+### `find_startups` (Startups)
+
+Read-only. Only when the business published its startups (startups.csv). Industries: Startup Ecosystem Hubs.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `query` | string |  | Optional words to look for in the startup names and in what it does, sector. |
+| `sector` | string |  | Optional: one of the business's own sector values, to show only those. |
+| `program` | string |  | Optional: one of the business's own program values, to show only those. |
+| `id` | string |  | Optional: one startup's id or exact name, to open only that one. |
 
 ## For a new industry
 

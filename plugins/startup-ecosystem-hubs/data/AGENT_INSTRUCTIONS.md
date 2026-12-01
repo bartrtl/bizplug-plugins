@@ -137,25 +137,43 @@ The hub's programs for founders: what each one is, who it is for, how it runs an
 
 Columns (first row of the file, exactly these names):
 - `name` (required): Program, text.  Example: Customer Discovery Labs
-- `description`: What it is, text. A few sentences. Example: A free cohort that helps founders test their idea with real customers before they build.
-- `details`: Details, text. A few sentences. Example: Six weekly sessions with mentors. Open to founders at the idea stage; applications open each quarter.
-- `link`: More and apply, url. A full https address. Example: https://example.org/programs/customer-discovery
+- `description`: What it is, text. A few sentences. Example: A free cohort to test an idea with customers.
+- `details`: Details, text. A few sentences. Example: Six weekly sessions with mentors.
+- `link`: More and apply, url. A full https address. Example: https://example.org/programs
 
 How to collect it:
 1. List each program you publish, one per row, with the columns above.
 2. Only what you would publish on your own website: nothing about a person that they did not agree to share.
 
 ### resources.csv (optional, up to 500 rows)
-The guides, reports and how-tos the hub publishes for founders, searchable by topic. One row per guide; people search them in the plug-in.
+The hub's guides and reports for founders, by topic. One row per guide; people search them in the plug-in.
 
 Columns (first row of the file, exactly these names):
 - `name` (required): Guide, text.  Example: Capital Guide · Angel investors
-- `description`: About, text. A few sentences. Example: How funding works for an early-stage startup, from bootstrapping to venture capital.
-- `details`: Text, text. A few sentences. Example: Angel investors are individuals who invest their own money in early-stage startups, usually in exchange for equity.
-- `link`: Read more, url. A full https address. Example: https://example.org/guides/capital
+- `description`: About, text. A few sentences. Example: How early-stage funding works.
+- `details`: Text, text. A few sentences. Example: Angels invest their own money for equity.
+- `link`: Read more, url. A full https address. Example: https://example.org/guides
 
 How to collect it:
 1. List each guide you publish, one per row, with the columns above.
+2. Only what you would publish on your own website: nothing about a person that they did not agree to share.
+
+### startups.csv (optional, up to 500 rows)
+Startups from the hub's community and cohorts: what each does, its sector and program. One row per startup; people search them in the plug-in.
+
+Columns (first row of the file, exactly these names):
+- `name` (required): Startup, text.  Example: Graphio.ai
+- `logo`: Logo, url. An https image address (PNG, JPEG or WebP). Example: https://example.org/logo.png
+- `description`: What it does, text. A few sentences. Example: Finds the causes of churn in company data.
+- `sector`: Sector, text. Use the same words for the same value: people filter by it. Example: Data & analytics
+- `program`: Program, text. Use the same words for the same value: people filter by it. Example: gBETA Charlotte
+- `cohort`: Cohort, text.  Example: Spring 2025
+- `city`: City, text.  Example: Charlotte, NC
+- `website`: Website, url. A full https address. Example: https://example.org
+- `linkedin`: LinkedIn, url. A full https address. Example: https://linkedin.com/company/x
+
+How to collect it:
+1. List each startup you publish, one per row, with the columns above.
 2. Only what you would publish on your own website: nothing about a person that they did not agree to share.
 
 ### social.csv (optional, up to 60 rows)
