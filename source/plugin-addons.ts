@@ -597,11 +597,13 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] 
   // runs for pickup orders and room nights; for other plug-in types it needs building.
   const concierge = engine === "order" || (engine === "stay" && span === "nights") ? WHATSAPP_READY : MSG2AI_ASSISTANT;
   // Checkout where a request carries a firm price: an order, a booked service, or a stay (stripe-checkout.ts).
-  const checkout = engine === "order" || engine === "appt" || engine === "stay" ? [STRIPE_CHECKOUT, CHECKOUT_COM, DIBSY] : [];
+  // Events take no payment for now (show; client-integrations.ts keeps payments off for them too).
+  const checkout = !show && (engine === "order" || engine === "appt" || engine === "stay") ? [STRIPE_CHECKOUT, CHECKOUT_COM, DIBSY] : [];
+  const links = show ? LINK_ADDONS.filter((a) => a.group !== "payments") : LINK_ADDONS;
   const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS, PARTNER_STAYS] : [];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.
   const ticketing = show ? [TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
-  const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, WA_SURVEYS, ...direct, ...ticketing, FORMS, ...checkout, ...LINK_ADDONS, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
+  const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, WA_SURVEYS, ...direct, ...ticketing, FORMS, ...checkout, ...links, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
   return engine === "appt" || engine === "stay" ? [...base, ...CALENDARS] : base;
 }
 
