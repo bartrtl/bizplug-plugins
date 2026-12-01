@@ -62,7 +62,23 @@ export type IndustryFunction = {
   shortlist?: boolean;
   /** 0.73.0 (`reviews`, reviews.ts): customers can leave a review (1 to 5 stars and their words), sent to the business's own channels. */
   reviews?: boolean;
+  /**
+   * 0.78.0 (`industryTexts`): the industry's own words for its three engine tools ([look-up, request, status]) and
+   * their menu options, and for what get_business_info covers. Plug-ins on an older version keep the engine's
+   * (plugins.ts keeps them as `before`, plugin-mcp.ts `textsFor` serves them).
+   */
+  texts?: IndustryTexts;
   show?: boolean; // events: from 0.18.0 a show or conference that published its programme gets the event guide (Agenda, Speakers, Exhibitors & sponsors, Enquiry; event-guide.ts)
+};
+
+export type IndustryTexts = {
+  titles?: [string, string, string];
+  tools?: [string, string, string];
+  menu?: [string, string, string];
+  examples?: [string, string, string];
+  covers?: string;
+  /** What the request tool sends, with its article ("a hold request"), in the status tool's reference description. */
+  request?: string;
 };
 
 const NO_ADVICE = "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records.";
@@ -71,7 +87,7 @@ const NO_FIN = "Information and scheduling only: never give financial, investmen
 // slug | engine | title | tool names | noun | span | perGuest | note
 const r = (
   slug: string, engine: Engine, title: string, tools: [string, string, string], noun: string,
-  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "nouns" | "itinerary" | "memberWords" | "shortlist" | "reviews">> = {},
+  extra: Partial<Pick<IndustryFunction, "span" | "perGuest" | "note" | "members" | "infoFirst" | "software" | "show" | "visits" | "concierge" | "nouns" | "itinerary" | "memberWords" | "shortlist" | "reviews" | "texts">> = {},
 ): IndustryFunction => ({ slug, engine, title, tools, noun, ...extra });
 
 export const industryFunctions: IndustryFunction[] = [
@@ -94,8 +110,8 @@ export const industryFunctions: IndustryFunction[] = [
   // Lodging, venues, tickets and rentals: stay engine
   r("hospitality", "stay", "Room availability, rates and booking requests", ["check_room_availability", "request_booking", "get_booking_status"], "room type", { span: "nights", concierge: "guides", nouns: { host: "hotel", home: "room", homes: "rooms", houseGuide: "hotel guide" } }),
   r("casinos", "stay", "Hotel rooms and show tickets (no wagering)", ["check_room_availability", "request_booking", "get_booking_status"], "room or show", { span: "nights", note: "Never place, take or discuss wagers or odds." }),
-  r("events", "stay", "Venue availability, pricing and date holds", ["check_venue_availability", "request_venue_hold", "get_hold_status"], "venue space", { span: "days", show: true }),
-  r("wedding-services", "stay", "Check your date and request a consultation", ["check_date_availability", "request_wedding_consultation", "get_request_status"], "package", { span: "single" }),
+  r("events", "stay", "Venue availability, pricing and date holds", ["check_venue_availability", "request_venue_hold", "get_hold_status"], "venue space", { span: "days", show: true, texts: { request: "a hold request", titles: ["Venue availability", "Request a date hold", "Hold status"], tools: ["Check which venue spaces are free on the customer's dates for their headcount, with the published rate and total. Creates nothing.", "Send a hold request for the chosen venue space and dates to the business. Use only once the customer has chosen a space. The business confirms the hold; nothing is charged in chat.", "Look up the status of a hold request by its reference."], menu: ["See which spaces are free for your dates and headcount.", "Ask to hold a space on your dates. The venue confirms it.", "Check a hold request with its reference."], examples: ["Is the main hall free next Saturday for 200 people?", "Please hold the first space for us", "What's the status of my hold request?"], covers: "schedule, venue, tickets and parking" } }),
+  r("wedding-services", "stay", "Check your date and request a consultation", ["check_date_availability", "request_wedding_consultation", "get_request_status"], "package", { span: "single", texts: { request: "a consultation request", titles: ["Check your date", "Request a consultation", "Consultation status"], tools: ["Check whether the business is free on the couple's wedding date, with the packages it published and their prices. Creates nothing.", "Send a consultation request for the chosen package and date to the business. Use only once the couple has chosen a package. The business confirms the consultation; nothing is held or charged in chat.", "Look up the status of a consultation request by its reference."], menu: ["See whether your date is free, with packages and prices.", "Ask for a consultation about a package. The business confirms it.", "Check a consultation request with its reference."], examples: ["Are you free on October 18?", "Book a consultation about the first package", "What's the status of my consultation request?"] } }),
   r("bars-nightlife", "stay", "Table and guest-list requests", ["check_table_availability", "request_table", "get_reservation_status"], "table or guest list", { span: "single" }),
   r("travel", "stay", "Tour and trip availability with price per traveller", ["check_trip_availability", "request_trip_booking", "get_booking_status"], "trip or tour", { span: "single", perGuest: true }),
   r("cruise-lines", "stay", "Sailing availability and cabin pricing", ["check_sailings", "request_cabin_hold", "get_hold_status"], "cabin on a sailing", { span: "single", perGuest: true }),
@@ -154,9 +170,9 @@ export const industryFunctions: IndustryFunction[] = [
   r("dmc", "quote", "Tailor-made packages with a price breakdown, and proposals day by day", ["get_package_estimate", "request_custom_proposal", "get_proposal_status"], "travel package", { itinerary: "dmc", note: "Share only the packages, proposals and prices the company published; a proposal's price holds only until the date it gives, and the company confirms every booking. Never invent a flight, hotel, time, booking reference or price." }),
   r("catering", "quote", "Catering price by headcount", ["get_catering_estimate", "request_catering_quote", "get_quote_status"], "catering package"),
   r("logistics", "quote", "Shipping rate estimate and pickup request", ["get_shipping_estimate", "request_pickup", "track_shipment"], "shipment"),
-  r("insurance", "quote", "Quote request intake", ["get_quote_requirements", "request_quote", "get_quote_status"], "policy type", { note: NO_FIN + " Do not quote premiums; collect details for a licensed agent." }),
-  r("telecom", "quote", "Compare plans and request service", ["get_plan_estimate", "request_service", "get_order_status"], "plan"),
-  r("crypto", "quote", "Fee estimate and onboarding request", ["get_fee_estimate", "request_onboarding", "get_request_status"], "service", { note: NO_FIN + " Never discuss price predictions." }),
+  r("insurance", "quote", "Quote request intake", ["get_quote_requirements", "request_quote", "get_quote_status"], "policy type", { note: NO_FIN + " Do not quote premiums; collect details for a licensed agent.", texts: { request: "a quote request", titles: ["Policy types", "Request a quote", "Quote status"], tools: ["List the policy types the business published, with its notes on what each needs. Creates nothing. Never present a listed price as a premium: premiums come only from a licensed agent.", "Send the customer's quote request for a policy type, with the details they gave, to the business's licensed agents. Use only once the customer agrees to send it. The agents reply with a quote.", "Look up the status of a quote request by its reference."], menu: ["See the policy types and what each needs.", "Send your details so a licensed agent can quote.", "Check a quote request with its reference."], examples: ["What do you need for a home insurance quote?", "Send my details to an agent", "What's the status of my quote request?"] } }),
+  r("telecom", "quote", "Compare plans and request service", ["get_plan_estimate", "request_service", "get_order_status"], "plan", { texts: { request: "a service request", titles: ["Compare plans", "Request service", "Request status"], tools: ["Compare the plans the business published, with their prices, or estimate a plan for the customer. Creates nothing and is never a final price.", "Send the customer's service request for the chosen plan, with its estimate, to the business so it can confirm. Use only once the customer agrees to send it.", "Look up the status of a service request by its reference."], menu: ["Compare the published plans and prices.", "Ask for the plan you chose. The business confirms it.", "Check a request with its reference."], examples: ["Which plans do you have for a family of four?", "I'd like the first plan", "What's the status of my request?"] } }),
+  r("crypto", "quote", "Fee estimate and onboarding request", ["get_fee_estimate", "request_onboarding", "get_request_status"], "service", { note: NO_FIN + " Never discuss price predictions.", texts: { request: "an onboarding request", titles: ["Fee estimate", "Request onboarding", "Request status"], tools: ["Work out the fee for a service from the business's published fee schedule, or list the fees it publishes. Creates nothing and is never a final fee.", "Send the customer's onboarding request, with the service and its fee estimate, to the business. Use only once the customer agrees to send it. Nothing is paid or deposited in chat.", "Look up the status of an onboarding request by its reference."], menu: ["See the fee for a service from the published fee schedule.", "Ask to get started. The business follows up.", "Check a request with its reference."], examples: ["What are your fees to buy and hold?", "I'd like to get started", "What's the status of my request?"] } }),
 
   // References and requests: track engine
   r("government", "track", "Service requests and case status", ["lookup_case_status", "submit_service_request", "get_request_status"], "service request"),

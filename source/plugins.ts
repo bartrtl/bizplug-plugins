@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
 
-export const PLUGIN_VERSION = "0.77.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.78.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -28,6 +28,8 @@ export type PluginTool = {
   readOnly: boolean;
   /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`), for plug-ins on an older version. */
   defaultTitle?: string;
+  /** 0.78.0 (`industryTexts`): the engine's title and description, kept when the industry gives its own words (industry-functions.ts `texts`). */
+  before?: { title: string; description: string };
 };
 
 export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: boolean };
@@ -42,7 +44,7 @@ export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" 
  * published its programme (from 0.18.0), and "venue" options the menu of a venue; plugin-mcp.ts shows one of the two.
  * `hidden`: the card needs the option (a demo request is sent from the open times) but draws no button for it.
  */
-export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string };
+export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string };
 
 export type IndustryPlugin = {
   slug: string;
@@ -201,8 +203,13 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
   const { engine, tools } = fn;
   const example = (idx: 0 | 1 | 2) => (engine === "stay" && idx === 0 ? STAY_FIRST[fn.span ?? "single"] : MENU_EXAMPLES[engine][idx]);
   const KINDS = ["lookup", "request", "status"] as const;
-  const step = (idx: 0 | 1 | 2): MenuOption => ({ tool: tools[idx], kind: KINDS[idx], title: titlesOf(fn)[idx], description: MENU_COPY[engine][idx], example: example(idx) });
-  const question: MenuOption = { tool: "get_business_info", kind: "question", title: "Ask a question", description: `Answers from the business's own information: ${i.covers}.`, example: i.ask };
+  const own = fn.texts;
+  const step = (idx: 0 | 1 | 2): MenuOption =>
+    ownOption({ tool: tools[idx], kind: KINDS[idx], title: titlesOf(fn)[idx], description: MENU_COPY[engine][idx], example: example(idx) }, { title: own?.titles?.[idx], description: own?.menu?.[idx], example: own?.examples?.[idx] });
+  const question: MenuOption = ownOption(
+    { tool: "get_business_info", kind: "question", title: "Ask a question", description: `Answers from the business's own information: ${i.covers}.`, example: i.ask },
+    { description: own?.covers ? `Answers from the business's own information: ${own.covers}.` : undefined },
+  );
   // 0.15.0, software products: what it does, what it costs, how to use it, getting help, and a demo. The engine's
   // look-up and request stay, as Book a demo; the menu before 0.15.0 stays for plug-ins pinned to it.
   if (fn.software) {
@@ -226,7 +233,7 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
   if (fn.show) {
     const venue = (o: MenuOption): MenuOption => ({ ...o, only: "venue" });
     return [
-      { ...question, title: "About the event", description: "Dates, venue, opening hours, tickets and the event's own questions and answers.", example: "When and where is it?", only: "show" },
+      { ...question, before: undefined, title: "About the event", description: "Dates, venue, opening hours, tickets and the event's own questions and answers.", example: "When and where is it?", only: "show" },
       { tool: SHOW_TOOLS.agenda, kind: "agenda", title: "Agenda", description: "The sessions by day: times, formats and speakers.", example: "What's on the first day?", only: "show" },
       { tool: SHOW_TOOLS.speakers, kind: "speakers", title: "Speakers", description: "Who speaks, their role and the sessions to catch them in.", example: "Who is speaking about sustainability?", only: "show" },
       { tool: SHOW_TOOLS.exhibitors, kind: "exhibitors", title: "Exhibitors & sponsors", description: "Find an exhibitor or sponsor by name or what it does, and contact it directly.", example: "Which exhibitors do stage lighting?", only: "show" },
@@ -325,6 +332,19 @@ function withIndustryTitles(fn: IndustryFunction, tools: PluginTool[], menu: Men
   return { tools: outTools, menu: outMenu };
 }
 
+const infoDescription = (noun: string, covers: string, rule: string) =>
+  `Answer a general question about this ${noun} business using only its published profile: ${covers}. Creates nothing. If the profile does not cover the question, say so and use get_contact.${rule}`;
+/** 0.78.0: a tool in the industry's own words, keeping the engine's as `before` for plug-ins on an older version. */
+const ownTool = (t: PluginTool, title?: string, description?: string): PluginTool =>
+  (title && title !== t.title) || (description && description !== t.description)
+    ? { ...t, title: title ?? t.title, description: description ?? t.description, before: { title: t.title, description: t.description } }
+    : t;
+/** 0.78.0: a menu option in the industry's own words, likewise. */
+const ownOption = (o: MenuOption, own: Partial<Pick<MenuOption, "title" | "description" | "example">>): MenuOption => {
+  const next = { ...o, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v)) };
+  return next.title === o.title && next.description === o.description && next.example === o.example ? o : { ...next, before: { title: o.title, description: o.description, example: o.example } };
+};
+
 export function buildPlugin(i: Industry): IndustryPlugin {
   const noun = lower(i.name);
   const fn = getFunction(i.slug);
@@ -337,18 +357,18 @@ export function buildPlugin(i: Industry): IndustryPlugin {
       description: "Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing.",
       readOnly: true,
     },
-    ...fn.tools.map((name, idx) => ({
-      name,
-      title: titlesOf(fn)[idx],
-      description: TOOL_COPY[fn.engine][idx].replaceAll("{n}", fn.noun) + (idx < 2 ? rule : ""),
-      readOnly: idx !== 1,
-    })),
-    {
-      name: "get_business_info",
-      title: "Business information",
-      description: `Answer a general question about this ${noun} business using only its published profile: ${i.covers}. Creates nothing. If the profile does not cover the question, say so and use get_contact.${rule}`,
-      readOnly: true,
-    },
+    ...fn.tools.map((name, idx) =>
+      ownTool(
+        { name, title: titlesOf(fn)[idx], description: TOOL_COPY[fn.engine][idx].replaceAll("{n}", fn.noun) + (idx < 2 ? rule : ""), readOnly: idx !== 1 },
+        fn.texts?.titles?.[idx],
+        fn.texts?.tools?.[idx] !== undefined ? fn.texts.tools[idx] + (idx < 2 ? rule : "") : undefined,
+      ),
+    ),
+    ownTool(
+      { name: "get_business_info", title: "Business information", description: infoDescription(noun, i.covers, rule), readOnly: true },
+      undefined,
+      fn.texts?.covers ? infoDescription(noun, fn.texts.covers, rule) : undefined,
+    ),
     {
       name: "get_contact",
       title: "Contact details",

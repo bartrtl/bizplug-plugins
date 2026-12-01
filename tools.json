@@ -1,5 +1,5 @@
 {
-  "version": "0.77.0",
+  "version": "0.78.0",
   "note": "Inputs of the industry-wide plug-in (https://mcp.bizplug.ai/plugin/<industry>). A business's own plug-in (https://mcp.bizplug.ai/plugin/<industry>/<business>) takes the same inputs without \"business\". Generated from the BizPlug plug-in server; see TOOLS.md.",
   "industries": {
     "events": {
@@ -25,8 +25,8 @@
         },
         {
           "name": "check_venue_availability",
-          "title": "Availability and price",
-          "description": "Check which venue space options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Venue availability",
+          "description": "Check which venue spaces are free on the customer's dates for their headcount, with the published rate and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -74,10 +74,10 @@
         },
         {
           "name": "request_venue_hold",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen venue space and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a date hold",
+          "description": "Send a hold request for the chosen venue space and dates to the business. The business confirms the hold; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen a space."
           ],
           "readOnly": false,
           "when": null,
@@ -145,8 +145,8 @@
         },
         {
           "name": "get_hold_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Hold status",
+          "description": "Look up the status of a hold request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -171,7 +171,7 @@
         {
           "name": "get_business_info",
           "title": "Business information",
-          "description": "Answer a general question about this events & conferences business using only its published profile: schedule, venue, ticket and parking questions. Creates nothing.",
+          "description": "Answer a general question about this events & conferences business using only its published profile: schedule, venue, tickets and parking. Creates nothing.",
           "rules": [
             "If the profile does not cover the question, say so and use get_contact."
           ],
@@ -6342,9 +6342,10 @@
         },
         {
           "name": "get_quote_requirements",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a policy type from the business's published price list, or list what can be estimated. Creates nothing and is never a final price. Collect details for a licensed agent.",
+          "title": "Policy types",
+          "description": "List the policy types the business published, with its notes on what each needs. Creates nothing. Collect details for a licensed agent.",
           "rules": [
+            "Never present a listed price as a premium: premiums come only from a licensed agent.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers.",
             "Do not quote premiums."
           ],
@@ -6373,8 +6374,8 @@
         },
         {
           "name": "request_quote",
-          "title": "Request the job",
-          "description": "Send the customer's policy type request and estimate to the business so it can confirm a price and a time. Collect details for a licensed agent.",
+          "title": "Request a quote",
+          "description": "Send the customer's quote request for a policy type, with the details they gave, to the business's licensed agents. The agents reply with a quote. Collect details for a licensed agent.",
           "rules": [
             "Use only once the customer agrees to send it.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers.",
@@ -6427,8 +6428,8 @@
         },
         {
           "name": "get_quote_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Quote status",
+          "description": "Look up the status of a quote request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -19475,8 +19476,8 @@
         },
         {
           "name": "get_fee_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a service from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Fee estimate",
+          "description": "Work out the fee for a service from the business's published fee schedule, or list the fees it publishes. Creates nothing and is never a final fee.",
           "rules": [
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers.",
             "Never discuss price predictions."
@@ -19506,8 +19507,8 @@
         },
         {
           "name": "request_onboarding",
-          "title": "Request the job",
-          "description": "Send the customer's service request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request onboarding",
+          "description": "Send the customer's onboarding request, with the service and its fee estimate, to the business. Nothing is paid or deposited in chat.",
           "rules": [
             "Use only once the customer agrees to send it.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers.",
@@ -19560,8 +19561,8 @@
         },
         {
           "name": "get_request_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Request status",
+          "description": "Look up the status of an onboarding request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -26615,8 +26616,8 @@
         },
         {
           "name": "check_date_availability",
-          "title": "Availability and price",
-          "description": "Check which package options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Check your date",
+          "description": "Check whether the business is free on the couple's wedding date, with the packages it published and their prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -26660,10 +26661,10 @@
         },
         {
           "name": "request_wedding_consultation",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen package and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a consultation",
+          "description": "Send a consultation request for the chosen package and date to the business. The business confirms the consultation; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the couple has chosen a package."
           ],
           "readOnly": false,
           "when": null,
@@ -26727,8 +26728,8 @@
         },
         {
           "name": "get_request_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Consultation status",
+          "description": "Look up the status of a consultation request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -27972,8 +27973,8 @@
         },
         {
           "name": "get_plan_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a plan from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Compare plans",
+          "description": "Compare the plans the business published, with their prices, or estimate a plan for the customer. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -28000,8 +28001,8 @@
         },
         {
           "name": "request_service",
-          "title": "Request the job",
-          "description": "Send the customer's plan request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request service",
+          "description": "Send the customer's service request for the chosen plan, with its estimate, to the business so it can confirm.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -28052,8 +28053,8 @@
         },
         {
           "name": "get_order_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Request status",
+          "description": "Look up the status of a service request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,

@@ -1,6 +1,6 @@
 # BizPlug Insurance
 
-Version 0.77.0. Quote request intake for insurance businesses.
+Version 0.78.0. Quote request intake for insurance businesses.
 
 - Main function: Quote request intake
 - MCP server URL: `https://mcp.bizplug.ai/plugin/insurance` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.77.0. Quote request intake for insurance businesses.
 
 ## What a customer can do
 
-- **Price estimate**: Get an estimate from the published price list. It is never a final price.
-- **Request the job**: Send your request and estimate so the business can confirm a price and a time.
+- **Policy types**: See the policy types and what each needs.
+- **Request a quote**: Send your details so a licensed agent can quote.
 - **Ask a question**: Answers from the business's own information: coverage types and quote requests.
-- **Job status**: Check a request with its reference.
+- **Quote status**: Check a quote request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.77.0. Quote request intake for insurance businesses.
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `get_quote_requirements` | Work out a price estimate for a policy type from the business's published price list, or list what can be estimated. Creates nothing and is never a final price. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Do not quote premiums; collect details for a licensed agent. |
-| `request_quote` | Send the customer's policy type request and estimate to the business so it can confirm a price and a time. Use only once the customer agrees to send it. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Do not quote premiums; collect details for a licensed agent. |
-| `get_quote_status` | Look up the status of a request by its reference. |
+| `get_quote_requirements` | List the policy types the business published, with its notes on what each needs. Creates nothing. Never present a listed price as a premium: premiums come only from a licensed agent. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Do not quote premiums; collect details for a licensed agent. |
+| `request_quote` | Send the customer's quote request for a policy type, with the details they gave, to the business's licensed agents. Use only once the customer agrees to send it. The agents reply with a quote. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Do not quote premiums; collect details for a licensed agent. |
+| `get_quote_status` | Look up the status of a quote request by its reference. |
 | `get_business_info` | Answer a general question about this insurance business using only its published profile: coverage types and quote requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Do not quote premiums; collect details for a licensed agent. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this insurance business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.77.0. Quote request intake for insurance businesses.
 
 ## Changes
 
+- **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.
 - **0.75.0** (30 November 2026): Notices at the top of your card (a closing date, a new shop opening) that a customer can close, and your own footer under the menu: a line of text, links and a picture.

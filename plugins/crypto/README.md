@@ -1,6 +1,6 @@
 # BizPlug Crypto & Fintech
 
-Version 0.77.0. Fee estimate and onboarding request for crypto & fintech businesses.
+Version 0.78.0. Fee estimate and onboarding request for crypto & fintech businesses.
 
 - Main function: Fee estimate and onboarding request
 - MCP server URL: `https://mcp.bizplug.ai/plugin/crypto` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.77.0. Fee estimate and onboarding request for crypto & fintech busines
 
 ## What a customer can do
 
-- **Price estimate**: Get an estimate from the published price list. It is never a final price.
-- **Request the job**: Send your request and estimate so the business can confirm a price and a time.
+- **Fee estimate**: See the fee for a service from the published fee schedule.
+- **Request onboarding**: Ask to get started. The business follows up.
 - **Ask a question**: Answers from the business's own information: supported assets, fees and getting started.
-- **Job status**: Check a request with its reference.
+- **Request status**: Check a request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.77.0. Fee estimate and onboarding request for crypto & fintech busines
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `get_fee_estimate` | Work out a price estimate for a service from the business's published price list, or list what can be estimated. Creates nothing and is never a final price. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Never discuss price predictions. |
-| `request_onboarding` | Send the customer's service request and estimate to the business so it can confirm a price and a time. Use only once the customer agrees to send it. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Never discuss price predictions. |
-| `get_request_status` | Look up the status of a request by its reference. |
+| `get_fee_estimate` | Work out the fee for a service from the business's published fee schedule, or list the fees it publishes. Creates nothing and is never a final fee. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Never discuss price predictions. |
+| `request_onboarding` | Send the customer's onboarding request, with the service and its fee estimate, to the business. Use only once the customer agrees to send it. Nothing is paid or deposited in chat. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Never discuss price predictions. |
+| `get_request_status` | Look up the status of an onboarding request by its reference. |
 | `get_business_info` | Answer a general question about this crypto & fintech business using only its published profile: supported assets, fees and getting started. Creates nothing. If the profile does not cover the question, say so and use get_contact. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. Never discuss price predictions. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this crypto & fintech business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.77.0. Fee estimate and onboarding request for crypto & fintech busines
 
 ## Changes
 
+- **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.
 - **0.75.0** (30 November 2026): Notices at the top of your card (a closing date, a new shop opening) that a customer can close, and your own footer under the menu: a line of text, links and a picture.

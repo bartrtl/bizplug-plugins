@@ -1,6 +1,6 @@
 # BizPlug Events & Conferences
 
-Version 0.77.0. Venue availability, pricing and date holds for events & conferences businesses.
+Version 0.78.0. Venue availability, pricing and date holds for events & conferences businesses.
 
 - Main function: Venue availability, pricing and date holds
 - MCP server URL: `https://mcp.bizplug.ai/plugin/events` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.77.0. Venue availability, pricing and date holds for events & conferen
 
 ## What a customer can do
 
-- **Availability and price**: See what is free for your dates and party size, with the total price.
-- **Request the booking**: Send a booking request. The business confirms it; nothing is held or charged here.
-- **Ask a question**: Answers from the business's own information: schedule, venue, ticket and parking questions.
-- **Booking status**: Check a booking request with its reference.
+- **Venue availability**: See which spaces are free for your dates and headcount.
+- **Request a date hold**: Ask to hold a space on your dates. The venue confirms it.
+- **Ask a question**: Answers from the business's own information: schedule, venue, tickets and parking.
+- **Hold status**: Check a hold request with its reference.
 - **Contact the business**: Phone, email, website and opening hours.
 
 ## Tools
@@ -20,10 +20,10 @@ Version 0.77.0. Venue availability, pricing and date holds for events & conferen
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `check_venue_availability` | Check which venue space options are free for the customer's dates and party size, with the published rate and total price. Creates nothing. |
-| `request_venue_hold` | Send a booking request for the chosen venue space and dates to the business. Use only once the customer has chosen an option. The business confirms; nothing is held or charged in chat. |
-| `get_hold_status` | Look up the status of a booking request by its reference. |
-| `get_business_info` | Answer a general question about this events & conferences business using only its published profile: schedule, venue, ticket and parking questions. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
+| `check_venue_availability` | Check which venue spaces are free on the customer's dates for their headcount, with the published rate and total. Creates nothing. |
+| `request_venue_hold` | Send a hold request for the chosen venue space and dates to the business. Use only once the customer has chosen a space. The business confirms the hold; nothing is charged in chat. |
+| `get_hold_status` | Look up the status of a hold request by its reference. |
+| `get_business_info` | Answer a general question about this events & conferences business using only its published profile: schedule, venue, tickets and parking. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this events & conferences business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
 | `get_agenda` | List the sessions of this show or conference from the agenda it published, by day, with times, formats and speakers; optionally one day or sessions matching words (a topic, a speaker, a format). Says when the event is over. Creates nothing. |
@@ -36,6 +36,7 @@ Version 0.77.0. Venue availability, pricing and date holds for events & conferen
 
 ## Changes
 
+- **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.
 - **0.75.0** (30 November 2026): Notices at the top of your card (a closing date, a new shop opening) that a customer can close, and your own footer under the menu: a line of text, links and a picture.
