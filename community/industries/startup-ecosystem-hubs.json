@@ -17,9 +17,9 @@
   "rules": [
     "When a founder describes their startup, ask its stage and what they need most, then suggest up to three programs, events or resources from the hub's own lists, each with its link.",
     "A partner organization, fund or investor is contacted directly by the founder, with the details the hub lists. Never offer to introduce or vouch for a founder.",
-    "For an event, give its date and place as published and send the founder to its own registration link. Say when an event has no date published."
+    "For an event, give its date and place as published, with its own registration link."
   ],
-  "who": "Entrepreneur support organizations, innovation hubs and startup community groups that run programs and events for founders and publish their guides and partners.",
+  "who": "Entrepreneur support organizations, innovation hubs and startup communities that run programs and events for founders.",
   "options": ["infoFirst", "members"],
   "example": { "business": "Riverside Founders Hub", "item": "Customer Discovery Labs" },
   "menuTitles": {
@@ -51,13 +51,9 @@
       "layout": "list",
       "columns": [
         { "key": "name", "label": "Program", "type": "text", "example": "Customer Discovery Labs" },
-        { "key": "description", "label": "What it is", "type": "longtext", "search": true, "example": "A free cohort that helps founders test their idea with real customers before they build." },
-        { "key": "details", "label": "Details", "type": "longtext", "search": true, "example": "Six weekly sessions with mentors. Open to founders at the idea stage; applications open each quarter." },
-        { "key": "link", "label": "More and apply", "type": "link", "example": "https://example.org/programs/customer-discovery" }
-      ],
-      "sample": [
-        { "name": "Customer Discovery Labs", "description": "A free cohort that helps founders test their idea with real customers before they build." },
-        { "name": "Founder Mentorship", "description": "A team of two to four volunteer mentors meets with one startup on an ongoing, confidential basis." }
+        { "key": "description", "label": "What it is", "type": "longtext", "search": true, "example": "A free cohort to test an idea with customers." },
+        { "key": "details", "label": "Details", "type": "longtext", "search": true, "example": "Six weekly sessions with mentors." },
+        { "key": "link", "label": "More and apply", "type": "link", "example": "https://example.org/programs" }
       ]
     },
     {
@@ -65,18 +61,34 @@
       "tool": "search_founder_resources",
       "title": "Founder resources",
       "noun": "guide",
-      "description": "The guides, reports and how-tos the hub publishes for founders, searchable by topic.",
+      "description": "The hub's guides and reports for founders, by topic.",
       "ask": "How do founders here usually raise a first round?",
       "layout": "list",
       "columns": [
         { "key": "name", "label": "Guide", "type": "text", "example": "Capital Guide · Angel investors" },
-        { "key": "description", "label": "About", "type": "longtext", "search": true, "example": "How funding works for an early-stage startup, from bootstrapping to venture capital." },
-        { "key": "details", "label": "Text", "type": "longtext", "search": true, "example": "Angel investors are individuals who invest their own money in early-stage startups, usually in exchange for equity." },
-        { "key": "link", "label": "Read more", "type": "link", "example": "https://example.org/guides/capital" }
-      ],
-      "sample": [
-        { "name": "Capital Guide · Bootstrapping", "description": "How funding works for an early-stage startup, from bootstrapping to venture capital." },
-        { "name": "Capital Guide · Angel investors", "description": "How funding works for an early-stage startup, from bootstrapping to venture capital." }
+        { "key": "description", "label": "About", "type": "longtext", "search": true, "example": "How early-stage funding works." },
+        { "key": "details", "label": "Text", "type": "longtext", "search": true, "example": "Angels invest their own money for equity." },
+        { "key": "link", "label": "Read more", "type": "link", "example": "https://example.org/guides" }
+      ]
+    },
+    {
+      "key": "startups",
+      "tool": "find_startups",
+      "title": "Startups",
+      "noun": "startup",
+      "description": "Startups from the hub's community and cohorts: what each does, its sector and program.",
+      "ask": "Which health startups came out of the last cohort?",
+      "layout": "grid",
+      "columns": [
+        { "key": "name", "label": "Startup", "type": "text", "example": "Graphio.ai" },
+        { "key": "logo", "label": "Logo", "type": "image", "example": "https://example.org/logo.png" },
+        { "key": "description", "label": "What it does", "type": "longtext", "search": true, "example": "Finds the causes of churn in company data." },
+        { "key": "sector", "label": "Sector", "type": "choice", "search": true, "filter": true, "example": "Data & analytics" },
+        { "key": "program", "label": "Program", "type": "choice", "filter": true, "example": "gBETA Charlotte" },
+        { "key": "cohort", "label": "Cohort", "type": "text", "example": "Spring 2025" },
+        { "key": "city", "label": "City", "type": "text", "example": "Charlotte, NC" },
+        { "key": "website", "label": "Website", "type": "link", "example": "https://example.org" },
+        { "key": "linkedin", "label": "LinkedIn", "type": "link", "example": "https://linkedin.com/company/x" }
       ]
     }
   ],
@@ -96,7 +108,7 @@
   ],
   "page": {
     "headline": "When founders ask AI where to start, answer with your programs",
-    "problem": "Founders ask ChatGPT and Claude which program, event or investor fits their startup, and get generic lists from across the web. Your programs, events, guides and partners are spread over your website, newsletters and notes, so they rarely come up, or come up out of date.",
+    "problem": "Founders ask ChatGPT and Claude which program, event or investor fits their startup, and get generic lists from across the web. Your programs, events and partners rarely come up, or come up out of date.",
     "valueProps": [
       "Your programs, matched to the founder::Founders describe their stage and needs; the plug-in answers with your own programs, events and guides, each with its link.",
       "Your events and news, as you publish them::Dates, places and registration links from your own list, never invented.",
