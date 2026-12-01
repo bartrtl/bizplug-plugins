@@ -10,9 +10,9 @@ This page covers the three steps in order. The examples use the Coffee Shops & C
 
 A plug-in is an MCP server hosted by BizPlug. There is nothing to install or run: you give ChatGPT the plug-in's address.
 
-1. In ChatGPT, open Settings, then Apps & Connectors, and turn on developer mode.
-2. Create a connector. Paste the plug-in's MCP server URL, for example `https://mcp.bizplug.ai/plugin/coffee-shops`. Every URL is in the [README](README.md) and in each package's `mcp.json`. No sign-in is needed.
-3. Start a new chat, pick the connector and ask "What can this plug-in do?" It answers with its menu.
+1. In ChatGPT, open Plugins (chatgpt.com/plugins) and press Add.
+2. Add the plug-in with its MCP server URL, for example `https://mcp.bizplug.ai/plugin/coffee-shops`. Every URL is in the [README](README.md) and in each package's `mcp.json`. No sign-in is needed.
+3. Start a new chat, pick the plug-in and ask "What can this plug-in do?" It answers with its menu.
 
 There are two kinds of address:
 

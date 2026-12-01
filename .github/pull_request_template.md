@@ -35,7 +35,7 @@
 ## Plug-in: `community/plugins/<name>/`
 
 - [ ] Only `community/plugins/<name>/` is added, with `plugin.json`, `mcp.json` and `README.md` ([CONTRIBUTING.md](https://github.com/msg2ai/bizplug-plugins/blob/main/CONTRIBUTING.md))
-- [ ] It works in ChatGPT developer mode with the URL in `mcp.json`
+- [ ] It works in ChatGPT, added under Plugins with the URL in `mcp.json`
 - [ ] `plugin.json` links a privacy policy and terms of service, and has review test cases, one of which must not call a tool
 - [ ] No secrets (API keys, tokens) are in the package
 - Hosting: <!-- my own endpoint, or hosted by BizPlug -->

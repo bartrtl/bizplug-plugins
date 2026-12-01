@@ -248,7 +248,7 @@ npx tsx industries/check-industry.ts community/industries/<slug>.json
 
 **5. Try your industry yourself.** The address in the comment is a working plug-in for a sample business made from your file, with your `example` item first. Nothing it does reaches anyone: a sample business never sends a request.
 
-- In ChatGPT, where your plan offers developer mode: open Settings, then Apps & Connectors, turn on developer mode, create a connector with that address, and ask it what it can do. Try your `ask` question.
+- In ChatGPT: open Plugins (chatgpt.com/plugins), press Add, add the plug-in with that address, and ask it what it can do. Try your `ask` question.
 - In Claude: add the address as a custom connector (Settings, Connectors).
 - Without either, the terminal test below tries the same steps and needs only Node.js.
 - From your terminal, the same test the workflow runs:

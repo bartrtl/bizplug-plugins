@@ -24,7 +24,7 @@ Everyone who builds a plug-in for BizPlug starts in this repository. First decid
 2. **Write what your plug-in does.** Pick the engine (what customers mainly do: order, book dates, book a time, ask for a quote, follow a request), name its three tools and the words customers use. Then, optionally, make it richer with no code: switch on existing **options**, define your own searchable **collections** (a shop's bikes for sale), name the menu in your **own words**, and give every business **request forms** (a warranty claim). [`industries/example.json`](industries/example.json), a bike shop, shows collections, own words and request forms; [`community/industries/marinas.json`](community/industries/marinas.json), a marina, also switches on an option. [INDUSTRIES.md](INDUSTRIES.md#add-a-new-industry) explains every field, which ones are required and their limits. The file is named after its `slug`: rename both together.
 3. **Open the pull request** against `main`, adding only your file. Its checklist asks which existing industry is closest and why it does not fit.
 4. **Read what the checks say.** **Check contributions** runs the same check as `npx tsx industries/check-industry.ts community/industries/<slug>.json` and lists what to fix. **Test industry proposals** builds your industry as a working plug-in for a made-up sample business at `https://mcp-test.bizplug.ai/plugin/proposal/<pull request number>` and comments the address on your pull request. Each new commit updates both.
-5. **Try your plug-in** at that address in ChatGPT (developer mode, a connector) or Claude (a custom connector): ask your customer question, open your lists and forms. A sample business never sends anything.
+5. **Try your plug-in** at that address in ChatGPT (Plugins, then Add) or Claude (a custom connector): ask your customer question, open your lists and forms. A sample business never sends anything.
 6. **Merge is the release.** Once the team approves and merges it, your industry is live within minutes: its plug-in at `https://mcp.bizplug.ai/plugin/<slug>`, its page on www.bizplug.ai, credited to you, and offered to businesses in the portal. A comment on the pull request says when.
 
 Prefer not to write the file? Describe the industry in the [Propose a new industry](https://github.com/msg2ai/bizplug-plugins/issues/new?template=new-industry.yml) form instead.
@@ -106,9 +106,9 @@ source/
 
 ## Try a plug-in in ChatGPT
 
-1. In ChatGPT, open Settings, then Apps & Connectors, and turn on developer mode.
-2. Create a connector with a plug-in's MCP server URL from the tables below (no sign-in needed).
-3. Start a new chat, pick the connector and ask "What can this plug-in do?"
+1. In ChatGPT, open Plugins (chatgpt.com/plugins) and press Add.
+2. Add a plug-in with its MCP server URL from the tables below (no sign-in needed).
+3. Start a new chat, pick the plug-in and ask "What can this plug-in do?"
 
 An industry URL serves every business in that industry, so the assistant asks which business you mean. A business with its own plug-in has its own URL: `https://mcp.bizplug.ai/plugin/coffee-shops/<business>`.
 
@@ -134,7 +134,7 @@ Collaborators can add four kinds of work to this repository with a pull request:
 | --- | --- | --- | --- |
 | A **card theme** (five colours) | `themes/<id>.json` ([themes/README.md](themes/README.md), [THEMES.md](THEMES.md)) | `npx tsx themes/check-theme.ts themes/<id>.json` | Listed in the [BizPlug marketplace](https://www.bizplug.ai/marketplace) within about fifteen minutes; offered on every business's plug-in when featured, otherwise once a business adds it |
 | A **menu layout** (how the card's menu is drawn) | `community/layouts/<id>/` ([LAYOUTS.md](LAYOUTS.md)) | `npx tsx layouts/check-layout.ts community/layouts/<id>` | Listed in the [BizPlug marketplace](https://www.bizplug.ai/marketplace) within about fifteen minutes, with you as its author; offered on every business's plug-in when featured, otherwise once a business adds it |
-| A **plug-in** (an MCP server of your own) | `community/plugins/<name>/` ([CONTRIBUTING.md](CONTRIBUTING.md)) | It works in ChatGPT developer mode ([SETUP.md](SETUP.md#setup)) | Listed in the [BizPlug marketplace](https://www.bizplug.ai/marketplace) within about fifteen minutes; a business that adds it asks the BizPlug team to set it up with its plug-in |
+| A **plug-in** (an MCP server of your own) | `community/plugins/<name>/` ([CONTRIBUTING.md](CONTRIBUTING.md)) | It works in ChatGPT, added under Plugins ([SETUP.md](SETUP.md#setup)) | Listed in the [BizPlug marketplace](https://www.bizplug.ai/marketplace) within about fifteen minutes; a business that adds it asks the BizPlug team to set it up with its plug-in |
 | A **new industry** (an industry plug-in on one of the engines) | `community/industries/<slug>.json` ([INDUSTRIES.md](INDUSTRIES.md#add-a-new-industry)) | `npx tsx industries/check-industry.ts community/industries/<slug>.json`; once the pull request is open, a workflow previews it on the test server and comments the results of `industries/test-industry.ts` | The file is the industry: the website is built again with it, and its plug-in, its page and its place in the portal go live with that build. Its package appears in `plugins/<slug>/` with this repository's next update |
 
 The **Check contributions** and **Check card themes** workflows run the checks on every pull request.

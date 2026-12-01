@@ -6,7 +6,7 @@ BizPlug lists plug-ins (MCP servers) that work next to the BizPlug industry plug
 
 Add your plug-in to this repository with a pull request:
 
-1. Build your plug-in with the components below, and check it in ChatGPT developer mode (see [SETUP.md](SETUP.md#setup)).
+1. Build your plug-in with the components below, and check it in ChatGPT, added under Plugins (see [SETUP.md](SETUP.md#setup)).
 2. Fork this repository and add your package as `community/plugins/<name>/`, with the layout below. Do not add it under `plugins/`: that folder is generated from the BizPlug website on every release, while `community/` is kept as you wrote it.
 3. Open a pull request against `main` that adds only that folder, and fill in its checklist: who hosts the server, your website and contact, and a screenshot in ChatGPT. The **Check contributions** workflow checks that the package has its files, valid JSON and no secrets.
 4. We review the tools, descriptions, test cases and data handling in the pull request, and merge it once approved. It then stays in this repository, credited to you.

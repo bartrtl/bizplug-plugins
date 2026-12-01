@@ -22,7 +22,7 @@ plugins/<slug>/
 3. Fill in the CSV templates from `data/templates/` with your own information and upload them in the portal, or give `data/AGENT_INSTRUCTIONS.md` to an AI agent to collect them.
 4. Request a test deploy. BizPlug publishes your plug-in to a test address; try it in ChatGPT ([SETUP.md](../SETUP.md)), then request production.
 
-To try a plug-in first, add its MCP server URL as a connector in ChatGPT developer mode: the industry URL serves every business in that industry, and the assistant asks which one you mean.
+To try a plug-in first, add its MCP server URL as a plug-in in ChatGPT (Plugins, then Add): the industry URL serves every business in that industry, and the assistant asks which one you mean.
 
 ## The industry plug-ins
 
@@ -169,7 +169,7 @@ To try a plug-in first, add its MCP server URL as a connector in ChatGPT develop
 A plug-in of your own (an MCP server you built) is added in `community/plugins/<name>/`, never here. [CONTRIBUTING.md](../CONTRIBUTING.md) says what it must contain.
 
 1. Fork https://github.com/msg2ai/bizplug-plugins and add your package as `community/plugins/<name>/`, with the same layout as the packages above: at least `plugin.json`, `mcp.json` and `README.md`, and `data/` only if a business must provide data.
-2. Check that it works in ChatGPT developer mode with your MCP server URL ([SETUP.md](../SETUP.md#setup)).
+2. Check that it works in ChatGPT, added under Plugins with your MCP server URL ([SETUP.md](../SETUP.md#setup)).
 3. Open a pull request against `main` that adds only that folder, and fill in its checklist: who hosts the server, your privacy policy and terms, and a screenshot in ChatGPT. The **Check contributions** workflow checks the package.
 4. We review the tools, descriptions, test cases and data handling in the pull request, and merge it once approved.
 5. Once merged, it is listed in the [BizPlug marketplace](https://www.bizplug.ai/marketplace) within about fifteen minutes, from its `plugin.json` and `mcp.json`. A business that adds it asks the BizPlug team to set it up with its plug-in, at your own endpoint unless we agree with you to host it.

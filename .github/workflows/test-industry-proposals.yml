@@ -59,7 +59,7 @@ jobs:
               const r = JSON.parse(fs.readFileSync("result.json", "utf8") || "{}");
               const mark = (ok) => ok === true ? "✓" : ok === false ? "✗" : "–";
               body += "**" + (r.passed ? "All checks passed." : "Some checks failed.") + "** " + (r.plugin || "") + ", engine `" + (r.engine || "?") + "`, sample business (nothing is sent).\n\n";
-              body += "Try it yourself: add **" + url + "** as a connector in ChatGPT developer mode, or run `npx tsx industries/test-industry.ts " + process.env.PR + "`.\n\n";
+              body += "Try it yourself: add **" + url + "** as a plug-in in ChatGPT (Plugins, then Add), or run `npx tsx industries/test-industry.ts " + process.env.PR + "`.\n\n";
               body += "| | Step | Result |\n| --- | --- | --- |\n" + (r.checks || []).map((c) => "| " + mark(c.ok) + " | " + c.step + " | " + String(c.detail).replace(/\|/g, "\\|") + " |").join("\n") + "\n";
             }
             fs.writeFileSync("comment.md", body);
