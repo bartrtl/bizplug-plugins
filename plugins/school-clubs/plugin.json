@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bizplug-school-clubs",
-  "version": "0.75.0",
+  "version": "0.76.0",
   "description": "The school clubs plug-in from BizPlug. Main function: find a club and see what is on. It works from the business's own published profile, covering the school's clubs, what each one does, when it meets, the club events calendar and how clubs can work together, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Never name a student or give a student's personal contact details. Share only what the school's clubs have published. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
   "author": {
     "name": "Bart Cant - msg2ai",
