@@ -42,6 +42,11 @@
         "color": "#fde68a",
         "motion": "twinkle"
       }
-    ]
+    ],
+    "background": "aurora",
+    "surface": "glass",
+    "enter": "rise",
+    "hover": "spotlight",
+    "intro": "paint"
   }
 }
