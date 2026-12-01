@@ -1,0 +1,30 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "guesty",
+  "kind": "open",
+  "name": "Guesty (open-source adapter)",
+  "summary": "Your Guesty listings, open nights, nightly prices and terms in your plug-in, with quotes from Guesty itself.",
+  "partner": { "name": "Rethink AI", "url": "https://www.bizplug.ai", "support_email": "info@bizplug.ai", "github": ["msg2ai"] },
+  "contract": "stay/1",
+  "systems": ["Guesty"],
+  "spans": ["nights"],
+  "capabilities": ["units", "calendar", "quote", "book"],
+  "base_url": "https://guesty.adapters.bizplug.ai",
+  "jwks_url": "https://guesty.adapters.bizplug.ai/.well-known/jwks.json",
+  "checkout": ["partner_link", "bizplug_checkout", "host_confirms"],
+  "booking_hosts": ["guesty.adapters.bizplug.ai"],
+  "connect": {
+    "kind": "fields",
+    "fields": [
+      { "key": "client_id", "label": "Guesty client ID", "type": "text", "help": "From your Guesty Open API application (Integrations > Guesty Open API).", "required": true },
+      { "key": "client_secret", "label": "Guesty client secret", "type": "secret", "help": "Shown once when the Open API application is created.", "required": true },
+      { "key": "booking_url", "label": "Your booking page (optional)", "type": "url", "help": "Where guests book and pay on your own site. May use {unit}, {check_in}, {check_out}, {guests}.", "required": false },
+      { "key": "listing_ids", "label": "Guesty listing IDs (optional)", "type": "text", "help": "Only these listings, separated by commas. Empty offers every active listing.", "required": false }
+    ]
+  },
+  "pricing": { "model": "free" },
+  "source": "https://github.com/msg2ai/bizplug-plugins/tree/main/community/integrations/guesty",
+  "license": "MIT",
+  "docs_url": "https://github.com/msg2ai/bizplug-plugins/blob/main/community/integrations/guesty/README.md",
+  "added": "2026-12-01"
+}
