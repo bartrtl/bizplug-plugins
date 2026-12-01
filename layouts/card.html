@@ -3414,7 +3414,14 @@ function applyTheme(mode) {
   const t = p().theme, root = document.documentElement.style;
   if (!t) return;
   root.setProperty("--a1", t.a1); root.setProperty("--a2", t.a2); root.setProperty("--ink", t.ink); root.setProperty("--glow", t.glow);
-  if (mode !== "light") root.setProperty("--bg", t.bg); else root.removeProperty("--bg");
+  // A theme's own light background (cream, off-white) is the card's background in light mode too, with the tiles
+  // tinted from it and the accent; a dark one gives way to white there.
+  const own = mode === "light" && lightColour(t.bg);
+  if (mode !== "light" || own) root.setProperty("--bg", t.bg); else root.removeProperty("--bg");
+  if (own) {
+    root.setProperty("--card", "color-mix(in srgb," + t.bg + " 93%," + t.a1 + ")");
+    root.setProperty("--card2", "color-mix(in srgb," + t.bg + " 86%," + t.a1 + ")");
+  } else { root.removeProperty("--card"); root.removeProperty("--card2"); }
 }
 // A business's theme with a light background (its own colours, e.g. #fafafa) is drawn in light mode even in a dark
 // host: its background under the dark mode's light text left titles, dates and prices white on white.

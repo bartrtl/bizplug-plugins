@@ -35,7 +35,7 @@ A theme is five colours, the ones the card reads, and optionally decorations (be
 | `a1` | Start of the accent gradient: buttons, icon tiles, badges | `#rrggbb`, lower case |
 | `a2` | End of the accent gradient, and the colour of links and of a focused field's border | `#rrggbb`, lower case |
 | `ink` | Text and icons drawn on the accent | `#rrggbb`, lower case |
-| `bg` | The card's background in ChatGPT's dark mode (light mode uses white) | `#rrggbb`, lower case |
+| `bg` | The card's background in ChatGPT's dark mode (light mode uses white). A light one, such as cream, makes the card light in both modes and is its background there | `#rrggbb`, lower case |
 | `glow` | A soft light in the card's corner | `rgba(r,g,b,alpha)`, alpha .25 or less |
 
 With them, a theme has an `id` (2 to 24 lower-case letters or hyphens, never `business`, and not one already used), a `name` (up to 24 characters), a one-sentence `description` of the look and the kind of business it suits (up to 160 characters), and an `author`: the name or company it is credited to. Optionally add `authorUrl` (your own https link, a site or a profile) and `github` (your GitHub username): the credit in the portal and on [www.bizplug.ai/contributors](https://www.bizplug.ai/contributors) then links to you. Everything in the file is public.
