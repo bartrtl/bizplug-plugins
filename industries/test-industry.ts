@@ -105,7 +105,8 @@ async function main() {
   // 3. The look-up, and what to request from it.
   let la: Json = {};
   if (engine === "stay") la = { start: day(10), end: day(12) };
-  if (engine === "track") la = { reference: sampleRef ?? "BP-TEST00" };
+  // A look-up takes a reference the business gave itself; a BP- reference is one from a request, for the status tool.
+  if (engine === "track") la = { reference: sampleRef ?? "REF-TEST00" };
   const look = await call(url, lookup, la);
   const sc = look.structuredContent ?? {};
   const sample = sc.plugin?.sample === true || menu.structuredContent?.plugin?.sample === true || textOf(look).startsWith("[SAMPLE DATA");
