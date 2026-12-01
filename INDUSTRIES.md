@@ -33,7 +33,7 @@ Every plug-in also has `show_menu`, `get_business_info`, `get_contact`, `take_su
 
 Browse a catalog with prices, send a pickup or delivery order, check its status.
 
-- Tools, as Restaurants & Food Service names them: `browse_menu` (Browse and prices), `place_order` (Place the order), `get_order_status` (Order status). The tool names differ from industry to industry.
+- Tools, as Restaurants & Food Service names them: `browse_menu` (Menu and prices), `place_order` (Place an order), `get_order_status` (Order status). The tool names differ from industry to industry.
 - Data the engine adds: `catalog.csv` (required).
 - 14 industries: Restaurants & Food Service, Coffee Shops & Cafes, Florists & Flower Delivery, Food Delivery, Ghost & Cloud Kitchens, Meal Kits & Subscriptions, Grocery & Supermarkets, Convenience & C-Stores, Retail & E-commerce, Fashion & Apparel, Electronics & Gadgets, Furniture & Home Goods, Beauty E-commerce, Subscription Boxes.
 
@@ -41,7 +41,7 @@ Browse a catalog with prices, send a pickup or delivery order, check its status.
 
 Check what is free for dates and party size with the total price, send a booking request, check its status.
 
-- Tools, as Hospitality & Hotels names them: `check_room_availability` (Availability and price), `request_booking` (Request the booking), `get_booking_status` (Booking status). The tool names differ from industry to industry.
+- Tools, as Hospitality & Hotels names them: `check_room_availability` (Rooms and rates), `request_booking` (Request a room), `get_booking_status` (Booking status). The tool names differ from industry to industry.
 - Data the engine adds: `inventory.csv` (required), `blocked-dates.csv`, `rates.csv`.
 - A stay industry is booked one of 3 ways:
   - Booked by the night: Hospitality & Hotels, Casinos & Gaming, Vacation Rentals, Marinas & Boat Slips, Tourism Bureaus & Destinations.
@@ -54,7 +54,7 @@ Check what is free for dates and party size with the total price, send a booking
 
 Find open times on a day, request an appointment, check its status.
 
-- Tools, as Healthcare & Clinics names them: `find_appointment_slots` (Open times), `request_appointment` (Request the appointment), `get_appointment_status` (Request status). The tool names differ from industry to industry.
+- Tools, as Healthcare & Clinics names them: `find_appointment_slots` (Appointment times), `request_appointment` (Request an appointment), `get_appointment_status` (Appointment status). The tool names differ from industry to industry.
 - Data the engine adds: `bookable.csv` (required), `open-hours.csv` (required).
 - 33 industries: Healthcare & Clinics, Dental Practices, Optometry & Eye Care, Dermatology & Skin, Chiropractic & PT, Mental Health & Therapy, Veterinary & Pet Care, Med Spas & Aesthetics, Beauty & Salons, Fitness & Gyms, Automotive & Dealerships, Home Health & Hospice, Senior Care & Communities, Real Estate, Legal Services, Tax & Accounting, Financial Services & Banking, Wealth & Investing, Lending & Mortgages, Tutoring & Test Prep, Childcare & Daycare, Photography & Creative, Education & Schools, Universities & Colleges, Consulting & Professional Services, Marketing Agencies, SaaS & Software, Developer Tools, Cybersecurity, Recruiting & Staffing, HR & Internal Comms, Religious Organizations, Restaurant Reservations.
 
@@ -62,7 +62,7 @@ Find open times on a day, request an appointment, check its status.
 
 Work out an estimate from published price rules, request a quote or a visit, check its status.
 
-- Tools, as HVAC & Heating/Cooling names them: `get_service_estimate` (Price estimate), `request_service_visit` (Request the job), `get_job_status` (Job status). The tool names differ from industry to industry.
+- Tools, as HVAC & Heating/Cooling names them: `get_service_estimate` (Service estimate), `request_service_visit` (Request a service visit), `get_job_status` (Visit status). The tool names differ from industry to industry.
 - Data the engine adds: `price-rules.csv` (required).
 - 15 industries: HVAC & Heating/Cooling, Plumbing, Electricians, Local & Home Services, Cleaning Services, Landscaping & Lawn, Pest Control, Solar & Clean Energy, Moving & Storage, Destination Management Companies, Catering & Events, Logistics & Delivery, Insurance, Telecom & ISPs, Crypto & Fintech.
 
@@ -70,7 +70,7 @@ Work out an estimate from published price rules, request a quote or a visit, che
 
 Look up a reference the customer already has, send a new request, check its status.
 
-- Tools, as Government & Public Sector names them: `lookup_case_status` (Look up a reference), `submit_service_request` (Send a request), `get_request_status` (Request status). The tool names differ from industry to industry.
+- Tools, as Government & Public Sector names them: `lookup_case_status` (Case status), `submit_service_request` (Submit a service request), `get_request_status` (Request status). The tool names differ from industry to industry.
 - Data the engine adds: `records.csv`.
 - 11 industries: Government & Public Sector, Utilities & Energy, Property Management, Nonprofits & Charities, Chambers of Commerce & Business Associations, Startup Directories, Membership Associations, Political Campaigns & Advocacy, Airlines, Public Transit & Mobility, Pharmacies.
 

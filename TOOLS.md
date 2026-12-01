@@ -1,6 +1,6 @@
 # Tools
 
-Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.78.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
+Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.79.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
 
 ## How a plug-in is called
 
@@ -114,7 +114,7 @@ Every industry runs on one of 5 engines ([INDUSTRIES.md](INDUSTRIES.md)). The en
 
 The inputs below are Restaurants & Food Service's. Every order industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe`, `https://mcp.bizplug.ai/plugin/florists/demo-florist`, `https://mcp.bizplug.ai/plugin/restaurants/demo-bistro`, `https://mcp.bizplug.ai/plugin/retail/demo-shop`.
 
-#### `browse_menu` (look-up: Browse and prices)
+#### `browse_menu` (look-up: Menu and prices)
 
 Read-only.
 
@@ -123,11 +123,11 @@ Read-only.
 | `query` | string |  | Optional words to search the list for, e.g. a menu item name or category. |
 | `category` | string |  | Optional: one of the business's own category names, to show only that category. |
 
-#### `place_order` (request: Place the order)
+#### `place_order` (request: Place an order)
 
 Sends something to the business: once sent, it cannot be taken back.
 
-How the plug-in's instructions tell the assistant to use it: Use only once the customer has confirmed the items.
+How the plug-in's instructions tell the assistant to use it: Use only once the customer has confirmed the dishes.
 
 | Input | Type | Required | What it is |
 | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ Read-only.
 
 The inputs below are Hospitality & Hotels's. Every stay industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/activity-calendar/demo-sample`, `https://mcp.bizplug.ai/plugin/events/demo-venue`, `https://mcp.bizplug.ai/plugin/hospitality/demo-hotel`, `https://mcp.bizplug.ai/plugin/hospitality/vrp-test-villaakerlyckan`, `https://mcp.bizplug.ai/plugin/marinas/demo-sample`, `https://mcp.bizplug.ai/plugin/school-clubs/demo-sample`, `https://mcp.bizplug.ai/plugin/tour-operators/demo-nile-river-cruises`, `https://mcp.bizplug.ai/plugin/tour-operators/demo-riverbend-journeys`, `https://mcp.bizplug.ai/plugin/tourism-bureaus/demo-sample`.
 
-#### `check_room_availability` (look-up: Availability and price)
+#### `check_room_availability` (look-up: Rooms and rates)
 
 Read-only.
 
@@ -190,11 +190,11 @@ Read-only.
 | `rooms` | integer |  | How many rooms of the same type (default 1). |
 | `month` | string |  | YYYY-MM: the calendar month to show, when no dates are chosen yet. |
 
-#### `request_booking` (request: Request the booking)
+#### `request_booking` (request: Request a room)
 
 Sends something to the business: once sent, it cannot be taken back.
 
-How the plug-in's instructions tell the assistant to use it: Use only once the customer has chosen an option.
+How the plug-in's instructions tell the assistant to use it: Use only once the guest has chosen a room.
 
 | Input | Type | Required | What it is |
 | --- | --- | --- | --- |
@@ -247,7 +247,7 @@ Read-only.
 
 The inputs below are Healthcare & Clinics's. Every appt industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/beauty/demo-salon`, `https://mcp.bizplug.ai/plugin/restaurant-reservations/demo-sample`.
 
-#### `find_appointment_slots` (look-up: Open times)
+#### `find_appointment_slots` (look-up: Appointment times)
 
 Read-only.
 
@@ -258,11 +258,11 @@ How the plug-in's instructions tell the assistant to use it: Scheduling and info
 | `service` | string |  | Optional visit type id or name. |
 | `date` | string |  | Day to look at (defaults to the next open day), as YYYY-MM-DD. |
 
-#### `request_appointment` (request: Request the appointment)
+#### `request_appointment` (request: Request an appointment)
 
 Sends something to the business: once sent, it cannot be taken back.
 
-How the plug-in's instructions tell the assistant to use it: Use only once the customer has picked a time. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records.
+How the plug-in's instructions tell the assistant to use it: Use only once the patient has picked a time. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records.
 
 | Input | Type | Required | What it is |
 | --- | --- | --- | --- |
@@ -274,7 +274,7 @@ How the plug-in's instructions tell the assistant to use it: Use only once the c
 | `phone` | string |  | Optional phone number. |
 | `notes` | string |  | Anything else the business should know. |
 
-#### `get_appointment_status` (status: Request status)
+#### `get_appointment_status` (status: Appointment status)
 
 Read-only.
 
@@ -326,7 +326,7 @@ Read-only.
 
 The inputs below are HVAC & Heating/Cooling's. Every quote industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/dmc/demo-andes-path`, `https://mcp.bizplug.ai/plugin/hvac/demo-hvac`.
 
-#### `get_service_estimate` (look-up: Price estimate)
+#### `get_service_estimate` (look-up: Service estimate)
 
 Read-only.
 
@@ -335,7 +335,7 @@ Read-only.
 | `service` | string |  | Optional HVAC service id or name. Omit to list what can be estimated. |
 | `size` | number |  | How much, in the unit the price list uses (e.g. square feet, guests, miles). |
 
-#### `request_service_visit` (request: Request the job)
+#### `request_service_visit` (request: Request a service visit)
 
 Sends something to the business: once sent, it cannot be taken back.
 
@@ -351,7 +351,7 @@ How the plug-in's instructions tell the assistant to use it: Use only once the c
 | `phone` | string |  | Optional phone number. |
 | `notes` | string |  | Anything else the business should know. |
 
-#### `get_job_status` (status: Job status)
+#### `get_job_status` (status: Visit status)
 
 Read-only.
 
@@ -385,7 +385,7 @@ Read-only.
 
 The inputs below are Government & Public Sector's. Every track industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/property-management/demo-pm`.
 
-#### `lookup_case_status` (look-up: Look up a reference)
+#### `lookup_case_status` (look-up: Case status)
 
 Read-only.
 
@@ -393,11 +393,11 @@ Read-only.
 | --- | --- | --- | --- |
 | `reference` | string | yes | The reference or number the customer was given. |
 
-#### `submit_service_request` (request: Send a request)
+#### `submit_service_request` (request: Submit a service request)
 
 Sends something to the business: once sent, it cannot be taken back.
 
-How the plug-in's instructions tell the assistant to use it: Use only once the customer has given the details and agrees to send it.
+How the plug-in's instructions tell the assistant to use it: Use only once the resident has given the details and agrees to send it.
 
 | Input | Type | Required | What it is |
 | --- | --- | --- | --- |

@@ -1,5 +1,5 @@
 {
-  "version": "0.78.0",
+  "version": "0.79.0",
   "note": "Inputs of the industry-wide plug-in (https://mcp.bizplug.ai/plugin/<industry>). A business's own plug-in (https://mcp.bizplug.ai/plugin/<industry>/<business>) takes the same inputs without \"business\". Generated from the BizPlug plug-in server; see TOOLS.md.",
   "industries": {
     "events": {
@@ -561,8 +561,8 @@
         },
         {
           "name": "check_room_availability",
-          "title": "Availability and price",
-          "description": "Check which room type options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Rooms and rates",
+          "description": "Check which room types are free for the guest's dates and number of guests, with the published nightly rate and total price. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -616,10 +616,10 @@
         },
         {
           "name": "request_booking",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen room type and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a room",
+          "description": "Send a booking request for the chosen room type and dates to the hotel. The hotel confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the guest has chosen a room."
           ],
           "readOnly": false,
           "when": null,
@@ -1100,8 +1100,8 @@
         },
         {
           "name": "find_call_slots",
-          "title": "Open times",
-          "description": "List bookable strategy call options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Call times",
+          "description": "List the strategy calls this agency offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -1128,8 +1128,8 @@
         },
         {
           "name": "request_strategy_call",
-          "title": "Request the appointment",
-          "description": "Send a request for a strategy call at an open time to the business. The business confirms the appointment.",
+          "title": "Request a strategy call",
+          "description": "Send a strategy call request at an open time to the agency. The agency confirms the call.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -1183,8 +1183,8 @@
         },
         {
           "name": "get_call_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Call status",
+          "description": "Look up the status of a strategy call request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -1463,10 +1463,10 @@
         },
         {
           "name": "submit_volunteer_or_donation_request",
-          "title": "Send a request",
-          "description": "Send a new volunteer or donation request to the business.",
+          "title": "Volunteer or donate",
+          "description": "Send a new volunteer or donation request to the organization.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it.",
+            "Use only once the person has given the details and agrees to send it.",
             "Never take card or bank details in chat."
           ],
           "readOnly": false,
@@ -1515,7 +1515,7 @@
         {
           "name": "get_request_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of a volunteer or donation request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -2224,8 +2224,8 @@
         },
         {
           "name": "find_call_slots",
-          "title": "Open times",
-          "description": "List bookable discovery call options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Call times",
+          "description": "List the discovery calls this firm offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -2252,8 +2252,8 @@
         },
         {
           "name": "request_discovery_call",
-          "title": "Request the appointment",
-          "description": "Send a request for a discovery call at an open time to the business. The business confirms the appointment.",
+          "title": "Request a discovery call",
+          "description": "Send a discovery call request at an open time to the firm. The firm confirms the call.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -2307,8 +2307,8 @@
         },
         {
           "name": "get_call_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Call status",
+          "description": "Look up the status of a discovery call request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -2560,8 +2560,8 @@
         },
         {
           "name": "search_products",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published product list. Creates nothing.",
+          "title": "Products and prices",
+          "description": "List or search the products this store publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -2588,10 +2588,10 @@
         },
         {
           "name": "reserve_item",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Reserve in store",
+          "description": "Send the customer's reservation of the chosen products to the store with a priced summary. The store confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the products."
           ],
           "readOnly": false,
           "when": null,
@@ -2669,8 +2669,8 @@
         },
         {
           "name": "get_reservation_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Reservation status",
+          "description": "Look up the status of a reservation by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -2922,8 +2922,8 @@
         },
         {
           "name": "browse_menu",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published menu item list. Creates nothing.",
+          "title": "Menu and prices",
+          "description": "List or search the dishes and drinks on this restaurant's published menu, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -2950,10 +2950,10 @@
         },
         {
           "name": "place_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Place an order",
+          "description": "Send the customer's order to the restaurant with a priced summary. The restaurant confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the dishes."
           ],
           "readOnly": false,
           "when": null,
@@ -3284,8 +3284,8 @@
         },
         {
           "name": "find_showing_slots",
-          "title": "Open times",
-          "description": "List bookable showing options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Showing times",
+          "description": "List the properties and showings this agency offers and the open showing times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -3312,8 +3312,8 @@
         },
         {
           "name": "request_showing",
-          "title": "Request the appointment",
-          "description": "Send a request for a showing at an open time to the business. The business confirms the appointment.",
+          "title": "Request a showing",
+          "description": "Send a showing request for a property at an open time to the agency. The agency confirms the showing.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -3367,8 +3367,8 @@
         },
         {
           "name": "get_showing_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Showing status",
+          "description": "Look up the status of a showing request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -3620,8 +3620,8 @@
         },
         {
           "name": "find_appointment_slots",
-          "title": "Open times",
-          "description": "List bookable visit type options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Appointment times",
+          "description": "List the visit types this practice offers and its open appointment times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -3650,10 +3650,10 @@
         },
         {
           "name": "request_appointment",
-          "title": "Request the appointment",
-          "description": "Send a request for a visit type at an open time to the business. The business confirms the appointment.",
+          "title": "Request an appointment",
+          "description": "Send an appointment request for a visit type at an open time to the practice. The practice confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the patient has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -3706,8 +3706,8 @@
         },
         {
           "name": "get_appointment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Appointment status",
+          "description": "Look up the status of an appointment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -3960,8 +3960,8 @@
         },
         {
           "name": "find_visit_slots",
-          "title": "Open times",
-          "description": "List bookable visit options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Visit times",
+          "description": "List the campus visits and info sessions this school offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -3988,10 +3988,10 @@
         },
         {
           "name": "request_visit",
-          "title": "Request the appointment",
-          "description": "Send a request for a visit at an open time to the business. The business confirms the appointment.",
+          "title": "Request a visit",
+          "description": "Send a visit or info session request at an open time to the school. The school confirms the visit.",
           "rules": [
-            "Use only once the customer has picked a time."
+            "Use only once the family has picked a time."
           ],
           "readOnly": false,
           "when": null,
@@ -4043,8 +4043,8 @@
         },
         {
           "name": "get_visit_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Visit status",
+          "description": "Look up the status of a visit request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -4296,8 +4296,8 @@
         },
         {
           "name": "check_trip_availability",
-          "title": "Availability and price",
-          "description": "Check which trip or tour options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Trips and prices",
+          "description": "Check which trips and tours are available on the customer's date for the number of travellers, with the published price per traveller and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -4341,10 +4341,10 @@
         },
         {
           "name": "request_trip_booking",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen trip or tour and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a trip",
+          "description": "Send a booking request for the chosen trip or tour and date to the business. The business confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen a trip."
           ],
           "readOnly": false,
           "when": null,
@@ -4409,7 +4409,7 @@
         {
           "name": "get_booking_status",
           "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "description": "Look up the status of a trip booking request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -4661,8 +4661,8 @@
         },
         {
           "name": "get_service_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a home service from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Service estimate",
+          "description": "Work out an estimate for a home service from the business's published price list, or list the services it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -4689,8 +4689,8 @@
         },
         {
           "name": "request_service_visit",
-          "title": "Request the job",
-          "description": "Send the customer's home service request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a service visit",
+          "description": "Send the customer's service visit request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -4741,8 +4741,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Visit status",
+          "description": "Look up the status of a service visit request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -4994,8 +4994,8 @@
         },
         {
           "name": "find_class_slots",
-          "title": "Open times",
-          "description": "List bookable class or trial options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Classes and times",
+          "description": "List the classes, trials and tours this gym offers and the open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -5022,8 +5022,8 @@
         },
         {
           "name": "request_class_spot",
-          "title": "Request the appointment",
-          "description": "Send a request for a class or trial at an open time to the business. The business confirms the appointment.",
+          "title": "Request a spot",
+          "description": "Send a request for a spot in a class, a trial or a tour at an open time to the gym. The gym confirms the spot.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -5077,8 +5077,8 @@
         },
         {
           "name": "get_booking_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Spot status",
+          "description": "Look up the status of a class or trial request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -5330,8 +5330,8 @@
         },
         {
           "name": "find_salon_slots",
-          "title": "Open times",
-          "description": "List bookable service options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Services and times",
+          "description": "List this salon's services and the open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -5358,10 +5358,10 @@
         },
         {
           "name": "request_salon_appointment",
-          "title": "Request the appointment",
-          "description": "Send a request for a service at an open time to the business. The business confirms the appointment.",
+          "title": "Request an appointment",
+          "description": "Send an appointment request for a salon service at an open time to the salon. The salon confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time."
+            "Use only once the client has picked a time."
           ],
           "readOnly": false,
           "when": null,
@@ -5413,8 +5413,8 @@
         },
         {
           "name": "get_appointment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Appointment status",
+          "description": "Look up the status of an appointment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -5666,8 +5666,8 @@
         },
         {
           "name": "find_service_slots",
-          "title": "Open times",
-          "description": "List bookable service or test drive options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Service times",
+          "description": "List the services and test drives this dealership or shop offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -5694,8 +5694,8 @@
         },
         {
           "name": "request_service_appointment",
-          "title": "Request the appointment",
-          "description": "Send a request for a service or test drive at an open time to the business. The business confirms the appointment.",
+          "title": "Request service or a test drive",
+          "description": "Send a request for a service appointment or a test drive at an open time to the business. The business confirms the appointment.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -5749,8 +5749,8 @@
         },
         {
           "name": "get_appointment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Appointment status",
+          "description": "Look up the status of a service or test-drive request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -6002,8 +6002,8 @@
         },
         {
           "name": "find_meeting_slots",
-          "title": "Open times",
-          "description": "List bookable meeting options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Meeting times",
+          "description": "List the meetings with a banker or advisor this business offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
@@ -6032,8 +6032,8 @@
         },
         {
           "name": "request_meeting",
-          "title": "Request the appointment",
-          "description": "Send a request for a meeting at an open time to the business. The business confirms the appointment.",
+          "title": "Request a meeting",
+          "description": "Send a meeting request at an open time to the business. The business confirms the meeting.",
           "rules": [
             "Use only once the customer has picked a time.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
@@ -6088,8 +6088,8 @@
         },
         {
           "name": "get_meeting_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Meeting status",
+          "description": "Look up the status of a meeting request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -6683,8 +6683,8 @@
         },
         {
           "name": "find_consult_slots",
-          "title": "Open times",
-          "description": "List bookable consultation options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Consultation times",
+          "description": "List the consultations this firm offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
@@ -6713,10 +6713,10 @@
         },
         {
           "name": "request_consultation",
-          "title": "Request the appointment",
-          "description": "Send a request for a consultation at an open time to the business. The business confirms the appointment.",
+          "title": "Request a consultation",
+          "description": "Send a consultation request at an open time to the firm. The firm confirms the consultation.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the client has picked a time.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
           "readOnly": false,
@@ -6769,8 +6769,8 @@
         },
         {
           "name": "get_consult_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Consultation status",
+          "description": "Look up the status of a consultation request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -7023,8 +7023,8 @@
         },
         {
           "name": "get_shipping_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a shipment from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Shipping estimate",
+          "description": "Work out a shipping rate estimate for a shipment from the business's published rates, or list the services it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -7051,8 +7051,8 @@
         },
         {
           "name": "request_pickup",
-          "title": "Request the job",
-          "description": "Send the customer's shipment request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a pickup",
+          "description": "Send the customer's pickup request and rate estimate to the business so it can confirm a price and a pickup time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -7103,8 +7103,8 @@
         },
         {
           "name": "track_shipment",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Shipment status",
+          "description": "Look up the status of a pickup request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -7356,8 +7356,8 @@
         },
         {
           "name": "find_appointment_slots",
-          "title": "Open times",
-          "description": "List bookable dental visit options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Appointment times",
+          "description": "List the dental visits this practice offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -7386,10 +7386,10 @@
         },
         {
           "name": "request_appointment",
-          "title": "Request the appointment",
-          "description": "Send a request for a dental visit at an open time to the business. The business confirms the appointment.",
+          "title": "Request an appointment",
+          "description": "Send an appointment request for a dental visit at an open time to the practice. The practice confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the patient has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -7442,8 +7442,8 @@
         },
         {
           "name": "get_appointment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Appointment status",
+          "description": "Look up the status of an appointment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -7696,8 +7696,8 @@
         },
         {
           "name": "find_exam_slots",
-          "title": "Open times",
-          "description": "List bookable eye-care visit options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Exam times",
+          "description": "List the eye exams and fittings this practice offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -7726,10 +7726,10 @@
         },
         {
           "name": "request_exam",
-          "title": "Request the appointment",
-          "description": "Send a request for a eye-care visit at an open time to the business. The business confirms the appointment.",
+          "title": "Request an exam",
+          "description": "Send a request for an eye exam or fitting at an open time to the practice. The practice confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the patient has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -7782,8 +7782,8 @@
         },
         {
           "name": "get_exam_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Exam status",
+          "description": "Look up the status of an exam request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -8036,8 +8036,8 @@
         },
         {
           "name": "find_appointment_slots",
-          "title": "Open times",
-          "description": "List bookable skin visit options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Appointment times",
+          "description": "List the skin-care visits this clinic offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -8066,10 +8066,10 @@
         },
         {
           "name": "request_appointment",
-          "title": "Request the appointment",
-          "description": "Send a request for a skin visit at an open time to the business. The business confirms the appointment.",
+          "title": "Request an appointment",
+          "description": "Send an appointment request for a skin-care visit at an open time to the clinic. The clinic confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the patient has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -8122,8 +8122,8 @@
         },
         {
           "name": "get_appointment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Appointment status",
+          "description": "Look up the status of an appointment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -8376,8 +8376,8 @@
         },
         {
           "name": "find_session_slots",
-          "title": "Open times",
-          "description": "List bookable session options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Session times",
+          "description": "List the adjustments and therapy sessions this clinic offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -8406,10 +8406,10 @@
         },
         {
           "name": "request_session",
-          "title": "Request the appointment",
-          "description": "Send a request for a session at an open time to the business. The business confirms the appointment.",
+          "title": "Request a session",
+          "description": "Send a session request at an open time to the clinic. The clinic confirms the session.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the patient has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -8462,8 +8462,8 @@
         },
         {
           "name": "get_session_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Session status",
+          "description": "Look up the status of a session request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -8716,8 +8716,8 @@
         },
         {
           "name": "find_intake_slots",
-          "title": "Open times",
-          "description": "List bookable session options and the open times on a day, from the business's published hours. Creates nothing. If the customer seems in crisis, point them to their local emergency number or crisis line instead of booking (in the US: 988 or 911).",
+          "title": "Intake times",
+          "description": "List the intake and session types this practice offers and its open times on a day, from its published hours. Creates nothing. If the customer seems in crisis, point them to their local emergency number or crisis line instead of booking (in the US: 988 or 911).",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -8746,10 +8746,10 @@
         },
         {
           "name": "request_intake",
-          "title": "Request the appointment",
-          "description": "Send a request for a session at an open time to the business. The business confirms the appointment. If the customer seems in crisis, point them to their local emergency number or crisis line instead of booking (in the US: 988 or 911).",
+          "title": "Request an intake",
+          "description": "Send an intake or session request at an open time to the practice. The practice confirms the appointment. If the customer seems in crisis, point them to their local emergency number or crisis line instead of booking (in the US: 988 or 911).",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the client has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -8803,7 +8803,7 @@
         {
           "name": "get_request_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of an intake or session request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -9056,8 +9056,8 @@
         },
         {
           "name": "find_pet_appointment_slots",
-          "title": "Open times",
-          "description": "List bookable pet visit options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Pet appointment times",
+          "description": "List the pet visit types this clinic offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Do not give veterinary advice.",
             "For an emergency tell the owner to call the clinic or an emergency vet now."
@@ -9087,10 +9087,10 @@
         },
         {
           "name": "request_pet_appointment",
-          "title": "Request the appointment",
-          "description": "Send a request for a pet visit at an open time to the business. The business confirms the appointment.",
+          "title": "Request a pet appointment",
+          "description": "Send a pet appointment request at an open time to the clinic. The clinic confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the owner has picked a time.",
             "Do not give veterinary advice.",
             "For an emergency tell the owner to call the clinic or an emergency vet now."
           ],
@@ -9144,8 +9144,8 @@
         },
         {
           "name": "get_appointment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Appointment status",
+          "description": "Look up the status of a pet appointment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -9399,7 +9399,7 @@
         },
         {
           "name": "lookup_refill_status",
-          "title": "Look up a reference",
+          "title": "Refill status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing. The pharmacy gets those by phone.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records.",
@@ -9427,8 +9427,8 @@
         },
         {
           "name": "request_callback",
-          "title": "Send a request",
-          "description": "Send a new callback request to the business. The pharmacy gets those by phone.",
+          "title": "Request a callback",
+          "description": "Send a new callback request to the pharmacy. The pharmacy gets those by phone.",
           "rules": [
             "Use only once the customer has given the details and agrees to send it.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records.",
@@ -9479,8 +9479,8 @@
         },
         {
           "name": "get_callback_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Callback status",
+          "description": "Look up the status of a callback request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -9734,8 +9734,8 @@
         },
         {
           "name": "find_treatment_slots",
-          "title": "Open times",
-          "description": "List bookable treatment options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Treatment times",
+          "description": "List the aesthetic treatments and consults this med spa offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -9764,10 +9764,10 @@
         },
         {
           "name": "request_treatment",
-          "title": "Request the appointment",
-          "description": "Send a request for a treatment at an open time to the business. The business confirms the appointment.",
+          "title": "Request a treatment",
+          "description": "Send a treatment or consult request at an open time to the med spa. The med spa confirms the appointment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the client has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -9820,8 +9820,8 @@
         },
         {
           "name": "get_treatment_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Treatment status",
+          "description": "Look up the status of a treatment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -10074,8 +10074,8 @@
         },
         {
           "name": "find_tour_slots",
-          "title": "Open times",
-          "description": "List bookable tour options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Tour times",
+          "description": "List the community tours this business offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -10104,10 +10104,10 @@
         },
         {
           "name": "request_tour",
-          "title": "Request the appointment",
-          "description": "Send a request for a tour at an open time to the business. The business confirms the appointment.",
+          "title": "Request a tour",
+          "description": "Send a community tour request at an open time to the community. The community confirms the tour.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the family has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -10160,8 +10160,8 @@
         },
         {
           "name": "get_tour_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Tour status",
+          "description": "Look up the status of a tour request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -10414,8 +10414,8 @@
         },
         {
           "name": "find_assessment_slots",
-          "title": "Open times",
-          "description": "List bookable assessment options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Assessment times",
+          "description": "List the care assessments this agency offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
@@ -10444,10 +10444,10 @@
         },
         {
           "name": "request_assessment",
-          "title": "Request the appointment",
-          "description": "Send a request for a assessment at an open time to the business. The business confirms the appointment.",
+          "title": "Request an assessment",
+          "description": "Send a care assessment request at an open time to the agency. The agency confirms the assessment.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the family has picked a time.",
             "Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records."
           ],
           "readOnly": false,
@@ -10500,8 +10500,8 @@
         },
         {
           "name": "get_request_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Assessment status",
+          "description": "Look up the status of an assessment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -10754,8 +10754,8 @@
         },
         {
           "name": "get_menu",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published drink or snack list. Creates nothing.",
+          "title": "Menu and prices",
+          "description": "List or search the drinks and snacks on this coffee shop's published menu, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -10782,8 +10782,8 @@
         },
         {
           "name": "place_pickup_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Order ahead",
+          "description": "Send the customer's order ahead for pickup to the coffee shop with a priced summary. The coffee shop confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
             "Use only once the customer has confirmed the items."
           ],
@@ -11116,8 +11116,8 @@
         },
         {
           "name": "check_table_availability",
-          "title": "Availability and price",
-          "description": "Check which table or guest list options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Tables and guest list",
+          "description": "Check which tables and guest-list spots are free on the customer's night for their party size, with the published price and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -11161,8 +11161,8 @@
         },
         {
           "name": "request_table",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen table or guest list and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a table",
+          "description": "Send a table or guest-list request for the chosen night to the venue. The venue confirms; nothing is held or charged in chat.",
           "rules": [
             "Use only once the customer has chosen an option."
           ],
@@ -11228,8 +11228,8 @@
         },
         {
           "name": "get_reservation_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Reservation status",
+          "description": "Look up the status of a table or guest-list request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -11481,8 +11481,8 @@
         },
         {
           "name": "get_catering_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a catering package from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Catering estimate",
+          "description": "Work out an estimate for a catering package by headcount from the business's published price list, or list the packages it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -11509,8 +11509,8 @@
         },
         {
           "name": "request_catering_quote",
-          "title": "Request the job",
-          "description": "Send the customer's catering package request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a catering quote",
+          "description": "Send the customer's catering quote request and estimate to the caterer so it can confirm a price and the date.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -11561,8 +11561,8 @@
         },
         {
           "name": "get_quote_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Quote status",
+          "description": "Look up the status of a catering quote request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -11814,8 +11814,8 @@
         },
         {
           "name": "browse_menu",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published menu item list. Creates nothing.",
+          "title": "Menu and prices",
+          "description": "List or search the dishes this business delivers, from its published menu, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -11842,10 +11842,10 @@
         },
         {
           "name": "place_delivery_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Order delivery",
+          "description": "Send the customer's delivery order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the dishes."
           ],
           "readOnly": false,
           "when": null,
@@ -11923,8 +11923,8 @@
         },
         {
           "name": "get_delivery_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Delivery status",
+          "description": "Look up the status of a delivery order by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -12176,8 +12176,8 @@
         },
         {
           "name": "list_plans_and_meals",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published meal plan or kit list. Creates nothing.",
+          "title": "Plans and meals",
+          "description": "List the meal plans and kits this business publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -12204,10 +12204,10 @@
         },
         {
           "name": "request_box_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Order a box",
+          "description": "Send the customer's box order, with the chosen plan or kits, to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the box."
           ],
           "readOnly": false,
           "when": null,
@@ -12285,8 +12285,8 @@
         },
         {
           "name": "get_box_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Box status",
+          "description": "Look up the status of a box order by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -12538,8 +12538,8 @@
         },
         {
           "name": "search_products",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published grocery product list. Creates nothing.",
+          "title": "Groceries and prices",
+          "description": "List or search the groceries this store publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -12566,8 +12566,8 @@
         },
         {
           "name": "place_pickup_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Order groceries",
+          "description": "Send the customer's grocery order to the store with a priced summary. The store confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
             "Use only once the customer has confirmed the items."
           ],
@@ -12900,8 +12900,8 @@
         },
         {
           "name": "browse_brand_menus",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published dish list. Creates nothing.",
+          "title": "Brands and menus",
+          "description": "List or search the dishes of this kitchen's brands, from their published menus, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -12928,7 +12928,7 @@
         },
         {
           "name": "place_order",
-          "title": "Place the order",
+          "title": "Place an order",
           "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
             "Use only once the customer has confirmed the items."
@@ -13262,8 +13262,8 @@
         },
         {
           "name": "search_apparel",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published garment list. Creates nothing.",
+          "title": "Styles and prices",
+          "description": "List or search the garments this store publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -13290,10 +13290,10 @@
         },
         {
           "name": "reserve_for_tryon",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Reserve to try on",
+          "description": "Send the customer's try-on reservation of the chosen garments to the store with a priced summary. The store confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the garments."
           ],
           "readOnly": false,
           "when": null,
@@ -13371,8 +13371,8 @@
         },
         {
           "name": "get_reservation_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Reservation status",
+          "description": "Look up the status of a try-on reservation by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -13624,8 +13624,8 @@
         },
         {
           "name": "search_gadgets",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published gadget list. Creates nothing.",
+          "title": "Gadgets and prices",
+          "description": "List or search the gadgets this store publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -13652,10 +13652,10 @@
         },
         {
           "name": "reserve_gadget",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Reserve a gadget",
+          "description": "Send the customer's reservation of the chosen gadgets to the store with a priced summary. The store confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the gadgets."
           ],
           "readOnly": false,
           "when": null,
@@ -13733,8 +13733,8 @@
         },
         {
           "name": "get_reservation_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Reservation status",
+          "description": "Look up the status of a reservation by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -13986,8 +13986,8 @@
         },
         {
           "name": "browse_collection",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published piece list. Creates nothing.",
+          "title": "Collection and prices",
+          "description": "List or search the furniture and home goods this store publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -14014,10 +14014,10 @@
         },
         {
           "name": "request_furniture_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Request an order",
+          "description": "Send the customer's order request for the chosen pieces to the store with a priced summary. The store confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the pieces."
           ],
           "readOnly": false,
           "when": null,
@@ -14348,8 +14348,8 @@
         },
         {
           "name": "search_beauty_products",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published beauty product list. Creates nothing.",
+          "title": "Products and prices",
+          "description": "List or search the beauty products this shop publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -14376,10 +14376,10 @@
         },
         {
           "name": "place_order",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Place an order",
+          "description": "Send the customer's order to the shop with a priced summary. The shop confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the products."
           ],
           "readOnly": false,
           "when": null,
@@ -14710,8 +14710,8 @@
         },
         {
           "name": "list_boxes",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published box list. Creates nothing.",
+          "title": "Boxes and prices",
+          "description": "List the subscription boxes this business publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -14738,10 +14738,10 @@
         },
         {
           "name": "request_subscription",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Request a subscription",
+          "description": "Send the customer's subscription request for the chosen box to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has confirmed the items."
+            "Use only once the customer has confirmed the box."
           ],
           "readOnly": false,
           "when": null,
@@ -14819,8 +14819,8 @@
         },
         {
           "name": "get_subscription_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Subscription status",
+          "description": "Look up the status of a subscription request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -15072,8 +15072,8 @@
         },
         {
           "name": "browse_bouquets",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published bouquet list. Creates nothing. The florist confirms every order and may substitute flowers of the same style and value.",
+          "title": "Bouquets and prices",
+          "description": "List or search the bouquets and arrangements this florist publishes, with ids and prices. Creates nothing. The florist confirms every order and may substitute flowers of the same style and value.",
           "rules": [
             "Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed."
           ],
@@ -15102,10 +15102,10 @@
         },
         {
           "name": "order_flowers",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat. The florist confirms every order and may substitute flowers of the same style and value.",
+          "title": "Order flowers",
+          "description": "Send the customer's flower order for pickup or delivery to the florist with a priced summary. The florist confirms and takes payment itself; nothing is charged in chat. The florist confirms every order and may substitute flowers of the same style and value.",
           "rules": [
-            "Use only once the customer has confirmed the items.",
+            "Use only once the customer has confirmed the bouquets.",
             "Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed."
           ],
           "readOnly": false,
@@ -15184,8 +15184,8 @@
         },
         {
           "name": "get_flower_order_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Flower order status",
+          "description": "Look up the status of a flower order by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -15438,8 +15438,8 @@
         },
         {
           "name": "search_items",
-          "title": "Browse and prices",
-          "description": "List or search what this business sells, with ids and prices, from its published store item list. Creates nothing.",
+          "title": "Items and prices",
+          "description": "List or search the items this store publishes, with ids and prices. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -15466,8 +15466,8 @@
         },
         {
           "name": "reserve_for_pickup",
-          "title": "Place the order",
-          "description": "Send the customer's order to the business with a priced summary. The business confirms and takes payment itself; nothing is charged in chat.",
+          "title": "Reserve for pickup",
+          "description": "Send the customer's pickup reservation to the store with a priced summary. The store confirms and takes payment itself; nothing is charged in chat.",
           "rules": [
             "Use only once the customer has confirmed the items."
           ],
@@ -15547,8 +15547,8 @@
         },
         {
           "name": "get_pickup_status",
-          "title": "Order status",
-          "description": "Look up the status of an order by its reference.",
+          "title": "Pickup status",
+          "description": "Look up the status of a pickup reservation by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -15800,8 +15800,8 @@
         },
         {
           "name": "get_service_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a HVAC service from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Service estimate",
+          "description": "Work out an estimate for an HVAC service from the business's published price list, or list the services it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -15828,8 +15828,8 @@
         },
         {
           "name": "request_service_visit",
-          "title": "Request the job",
-          "description": "Send the customer's HVAC service request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a service visit",
+          "description": "Send the customer's service visit request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -15880,8 +15880,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Visit status",
+          "description": "Look up the status of a service visit request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -16133,8 +16133,8 @@
         },
         {
           "name": "get_service_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a plumbing job from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Plumbing estimate",
+          "description": "Work out an estimate for a plumbing job from the business's published price list, or list the jobs it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -16161,8 +16161,8 @@
         },
         {
           "name": "request_plumber_visit",
-          "title": "Request the job",
-          "description": "Send the customer's plumbing job request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a plumber",
+          "description": "Send the customer's plumber visit request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -16213,8 +16213,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Visit status",
+          "description": "Look up the status of a plumber visit request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -16466,8 +16466,8 @@
         },
         {
           "name": "get_service_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a electrical job from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Electrical estimate",
+          "description": "Work out an estimate for an electrical job from the business's published price list, or list the jobs it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -16494,8 +16494,8 @@
         },
         {
           "name": "request_electrician_visit",
-          "title": "Request the job",
-          "description": "Send the customer's electrical job request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request an electrician",
+          "description": "Send the customer's electrician visit request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -16546,8 +16546,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Visit status",
+          "description": "Look up the status of an electrician visit request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -16799,8 +16799,8 @@
         },
         {
           "name": "get_cleaning_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a clean from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Cleaning estimate",
+          "description": "Work out an estimate for a clean from the business's published prices by home size, or list the cleans it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -16827,8 +16827,8 @@
         },
         {
           "name": "request_cleaning",
-          "title": "Request the job",
-          "description": "Send the customer's clean request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a clean",
+          "description": "Send the customer's cleaning request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -16879,8 +16879,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Cleaning status",
+          "description": "Look up the status of a cleaning request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -17132,8 +17132,8 @@
         },
         {
           "name": "get_landscaping_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a landscaping job from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Landscaping estimate",
+          "description": "Work out an estimate for lawn or landscape work from the business's published price list, or list the work it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -17160,8 +17160,8 @@
         },
         {
           "name": "request_site_visit",
-          "title": "Request the job",
-          "description": "Send the customer's landscaping job request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a site visit",
+          "description": "Send the customer's site visit request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -17212,8 +17212,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Visit status",
+          "description": "Look up the status of a site visit request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -17465,8 +17465,8 @@
         },
         {
           "name": "get_treatment_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a treatment from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Treatment estimate",
+          "description": "Work out an estimate for a pest treatment from the business's published price list, or list the treatments it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -17493,7 +17493,7 @@
         },
         {
           "name": "request_treatment",
-          "title": "Request the job",
+          "title": "Request a treatment",
           "description": "Send the customer's treatment request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it."
@@ -17545,8 +17545,8 @@
         },
         {
           "name": "get_job_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Treatment status",
+          "description": "Look up the status of a treatment request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -17798,8 +17798,8 @@
         },
         {
           "name": "get_moving_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a move or storage unit from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Moving estimate",
+          "description": "Work out an estimate for a move or a storage unit from the business's published price list, or list what it prices. Creates nothing and is never a final price.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -17826,8 +17826,8 @@
         },
         {
           "name": "request_move",
-          "title": "Request the job",
-          "description": "Send the customer's move or storage unit request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a move",
+          "description": "Send the customer's move or storage request and estimate to the business so it can confirm a price and a date.",
           "rules": [
             "Use only once the customer agrees to send it."
           ],
@@ -17878,8 +17878,8 @@
         },
         {
           "name": "get_move_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Move status",
+          "description": "Look up the status of a move request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -18131,8 +18131,8 @@
         },
         {
           "name": "get_solar_estimate",
-          "title": "Price estimate",
-          "description": "Work out a price estimate for a solar system from the business's published price list, or list what can be estimated. Creates nothing and is never a final price.",
+          "title": "Solar estimate",
+          "description": "Work out a rough estimate for a solar system from the business's published price ranges, or list the systems it prices. Creates nothing and is never a final price.",
           "rules": [
             "Estimates are rough published ranges, never a guarantee of savings or output."
           ],
@@ -18161,8 +18161,8 @@
         },
         {
           "name": "request_site_survey",
-          "title": "Request the job",
-          "description": "Send the customer's solar system request and estimate to the business so it can confirm a price and a time.",
+          "title": "Request a site survey",
+          "description": "Send the customer's site survey request and estimate to the business so it can confirm a price and a time.",
           "rules": [
             "Use only once the customer agrees to send it.",
             "Estimates are rough published ranges, never a guarantee of savings or output."
@@ -18214,8 +18214,8 @@
         },
         {
           "name": "get_survey_status",
-          "title": "Job status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Survey status",
+          "description": "Look up the status of a site survey request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -18468,7 +18468,7 @@
         },
         {
           "name": "lookup_request_status",
-          "title": "Look up a reference",
+          "title": "Request status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [],
           "readOnly": true,
@@ -18493,10 +18493,10 @@
         },
         {
           "name": "submit_maintenance_request",
-          "title": "Send a request",
-          "description": "Send a new maintenance request to the business.",
+          "title": "Submit a maintenance request",
+          "description": "Send a new maintenance request to the property manager.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it."
+            "Use only once the resident has given the details and agrees to send it."
           ],
           "readOnly": false,
           "when": null,
@@ -18543,8 +18543,8 @@
         },
         {
           "name": "get_request_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Maintenance status",
+          "description": "Look up the status of a maintenance request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -18796,8 +18796,8 @@
         },
         {
           "name": "find_consult_slots",
-          "title": "Open times",
-          "description": "List bookable consultation options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Consultation times",
+          "description": "List the loan and mortgage consultations this lender offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
@@ -18826,8 +18826,8 @@
         },
         {
           "name": "request_consultation",
-          "title": "Request the appointment",
-          "description": "Send a request for a consultation at an open time to the business. The business confirms the appointment.",
+          "title": "Request a consultation",
+          "description": "Send a consultation request at an open time to the lender. The lender confirms the consultation.",
           "rules": [
             "Use only once the customer has picked a time.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
@@ -18882,8 +18882,8 @@
         },
         {
           "name": "get_consult_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Consultation status",
+          "description": "Look up the status of a consultation request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -19136,8 +19136,8 @@
         },
         {
           "name": "find_meeting_slots",
-          "title": "Open times",
-          "description": "List bookable meeting options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Meeting times",
+          "description": "List the intro meetings with an advisor this firm offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
@@ -19166,10 +19166,10 @@
         },
         {
           "name": "request_meeting",
-          "title": "Request the appointment",
-          "description": "Send a request for a meeting at an open time to the business. The business confirms the appointment.",
+          "title": "Request an intro meeting",
+          "description": "Send an intro meeting request at an open time to the firm. The firm confirms the meeting.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the client has picked a time.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
           "readOnly": false,
@@ -19222,8 +19222,8 @@
         },
         {
           "name": "get_meeting_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Meeting status",
+          "description": "Look up the status of a meeting request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -19816,8 +19816,8 @@
         },
         {
           "name": "find_consult_slots",
-          "title": "Open times",
-          "description": "List bookable consultation options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Consultation times",
+          "description": "List the tax and bookkeeping consultations this firm offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
@@ -19846,10 +19846,10 @@
         },
         {
           "name": "request_consultation",
-          "title": "Request the appointment",
-          "description": "Send a request for a consultation at an open time to the business. The business confirms the appointment.",
+          "title": "Request a consultation",
+          "description": "Send a consultation request at an open time to the firm. The firm confirms the consultation.",
           "rules": [
-            "Use only once the customer has picked a time.",
+            "Use only once the client has picked a time.",
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
           "readOnly": false,
@@ -19902,8 +19902,8 @@
         },
         {
           "name": "get_consult_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Consultation status",
+          "description": "Look up the status of a consultation request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -20156,7 +20156,7 @@
         },
         {
           "name": "lookup_membership_reference",
-          "title": "Look up a reference",
+          "title": "Membership reference",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [
             "Share only what the chamber or association has published about membership, dues, events and programs.",
@@ -20184,8 +20184,8 @@
         },
         {
           "name": "send_chamber_enquiry",
-          "title": "Send a request",
-          "description": "Send a new membership or event enquiry to the business.",
+          "title": "Send an enquiry",
+          "description": "Send a new membership or event enquiry to the chamber.",
           "rules": [
             "Use only once the customer has given the details and agrees to send it.",
             "Share only what the chamber or association has published about membership, dues, events and programs.",
@@ -20236,8 +20236,8 @@
         },
         {
           "name": "get_enquiry_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Enquiry status",
+          "description": "Look up the status of an enquiry by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -20570,7 +20570,7 @@
         },
         {
           "name": "lookup_application_reference",
-          "title": "Look up a reference",
+          "title": "Application reference",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [
             "Share only what the list publishes about each startup.",
@@ -20598,10 +20598,10 @@
         },
         {
           "name": "send_programme_enquiry",
-          "title": "Send a request",
-          "description": "Send a new programme enquiry to the business.",
+          "title": "Send an enquiry",
+          "description": "Send a new programme enquiry to the team that runs the list.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it.",
+            "Use only once the person has given the details and agrees to send it.",
             "Share only what the list publishes about each startup.",
             "Never give investment advice, and never invent funding, traction, valuation or team facts."
           ],
@@ -20650,8 +20650,8 @@
         },
         {
           "name": "get_enquiry_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Enquiry status",
+          "description": "Look up the status of an enquiry by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -21046,8 +21046,8 @@
         },
         {
           "name": "find_call_slots",
-          "title": "Open times",
-          "description": "List bookable intro call options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Call times",
+          "description": "List the intro calls this firm offers to employers and candidates and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -21074,8 +21074,8 @@
         },
         {
           "name": "request_intro_call",
-          "title": "Request the appointment",
-          "description": "Send a request for a intro call at an open time to the business. The business confirms the appointment.",
+          "title": "Request an intro call",
+          "description": "Send an intro call request at an open time to the firm. The firm confirms the call.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -21129,8 +21129,8 @@
         },
         {
           "name": "get_call_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Call status",
+          "description": "Look up the status of an intro call request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -21382,8 +21382,8 @@
         },
         {
           "name": "find_demo_slots",
-          "title": "Open times",
-          "description": "List bookable demo options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Demo times",
+          "description": "List the platform demos this company offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -21410,8 +21410,8 @@
         },
         {
           "name": "request_demo",
-          "title": "Request the appointment",
-          "description": "Send a request for a demo at an open time to the business. The business confirms the appointment.",
+          "title": "Request a demo",
+          "description": "Send a platform demo request at an open time to the company. The company confirms the demo.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -21465,8 +21465,8 @@
         },
         {
           "name": "get_demo_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Demo status",
+          "description": "Look up the status of a demo request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -21718,8 +21718,8 @@
         },
         {
           "name": "find_assessment_slots",
-          "title": "Open times",
-          "description": "List bookable assessment call options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Call times",
+          "description": "List the security assessment calls this firm offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [
             "Never ask for credentials, keys or details of live vulnerabilities in chat."
           ],
@@ -21748,8 +21748,8 @@
         },
         {
           "name": "request_assessment_call",
-          "title": "Request the appointment",
-          "description": "Send a request for a assessment call at an open time to the business. The business confirms the appointment.",
+          "title": "Request an assessment call",
+          "description": "Send an assessment call request at an open time to the firm. The firm confirms the call.",
           "rules": [
             "Use only once the customer has picked a time.",
             "Never ask for credentials, keys or details of live vulnerabilities in chat."
@@ -21804,8 +21804,8 @@
         },
         {
           "name": "get_call_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Call status",
+          "description": "Look up the status of an assessment call request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -22058,8 +22058,8 @@
         },
         {
           "name": "find_demo_slots",
-          "title": "Open times",
-          "description": "List bookable demo options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Demo times",
+          "description": "List the technical demos and onboarding sessions this company offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -22086,8 +22086,8 @@
         },
         {
           "name": "request_demo",
-          "title": "Request the appointment",
-          "description": "Send a request for a demo at an open time to the business. The business confirms the appointment.",
+          "title": "Request a demo",
+          "description": "Send a demo or onboarding request at an open time to the company. The company confirms the demo.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -22141,8 +22141,8 @@
         },
         {
           "name": "get_demo_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Demo status",
+          "description": "Look up the status of a demo request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -22394,7 +22394,7 @@
         },
         {
           "name": "lookup_flight_status",
-          "title": "Look up a reference",
+          "title": "Flight status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [],
           "readOnly": true,
@@ -22419,8 +22419,8 @@
         },
         {
           "name": "submit_support_request",
-          "title": "Send a request",
-          "description": "Send a new flight or support request to the business.",
+          "title": "Send a support request",
+          "description": "Send a new support request to the airline.",
           "rules": [
             "Use only once the customer has given the details and agrees to send it."
           ],
@@ -22470,7 +22470,7 @@
         {
           "name": "get_request_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of a support request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -22722,8 +22722,8 @@
         },
         {
           "name": "check_sailings",
-          "title": "Availability and price",
-          "description": "Check which cabin on a sailing options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Sailings and cabins",
+          "description": "Check which cabins are free on the sailings for the customer's date and number of guests, with the published fare per guest and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -22767,10 +22767,10 @@
         },
         {
           "name": "request_cabin_hold",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen cabin on a sailing and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a cabin hold",
+          "description": "Send a cabin hold request for the chosen sailing and cabin to the cruise line. The cruise line confirms the hold; nothing is charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen a cabin."
           ],
           "readOnly": false,
           "when": null,
@@ -22834,8 +22834,8 @@
         },
         {
           "name": "get_hold_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Hold status",
+          "description": "Look up the status of a cabin hold request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -23087,8 +23087,8 @@
         },
         {
           "name": "check_rental_availability",
-          "title": "Availability and price",
-          "description": "Check which home options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Homes and rates",
+          "description": "Check which homes are free for the guest's dates and number of guests, with the published nightly rate and total price. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -23142,10 +23142,10 @@
         },
         {
           "name": "request_booking",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen home and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a stay",
+          "description": "Send a booking request for the chosen home and dates to the host. The host confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the guest has chosen a home."
           ],
           "readOnly": false,
           "when": null,
@@ -24720,8 +24720,8 @@
         },
         {
           "name": "check_vehicle_availability",
-          "title": "Availability and price",
-          "description": "Check which vehicle class options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Vehicles and rates",
+          "description": "Check which vehicle classes are free for the customer's rental days, with the published daily rate and total price. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -24769,10 +24769,10 @@
         },
         {
           "name": "request_reservation",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen vehicle class and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a reservation",
+          "description": "Send a reservation request for the chosen vehicle class and dates to the rental company. The company confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen a vehicle."
           ],
           "readOnly": false,
           "when": null,
@@ -24840,8 +24840,8 @@
         },
         {
           "name": "get_reservation_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Reservation status",
+          "description": "Look up the status of a reservation request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -25093,8 +25093,8 @@
         },
         {
           "name": "check_ticket_availability",
-          "title": "Availability and price",
-          "description": "Check which ticket options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Tickets and prices",
+          "description": "Check which tickets are available for the customer's visit date and number of guests, with the published price per guest and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -25138,10 +25138,10 @@
         },
         {
           "name": "request_tickets",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen ticket and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request tickets",
+          "description": "Send a ticket request for the chosen tickets and visit date to the park. The park confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen tickets."
           ],
           "readOnly": false,
           "when": null,
@@ -25205,8 +25205,8 @@
         },
         {
           "name": "get_ticket_request_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Ticket request status",
+          "description": "Look up the status of a ticket request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -25458,8 +25458,8 @@
         },
         {
           "name": "check_ticket_availability",
-          "title": "Availability and price",
-          "description": "Check which ticket options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Tickets and exhibitions",
+          "description": "Check which timed tickets and exhibitions are available on the visitor's date for their group, with the published price per visitor and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -25503,10 +25503,10 @@
         },
         {
           "name": "request_tickets",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen ticket and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request tickets",
+          "description": "Send a ticket request for the chosen ticket or exhibition and date to the museum. The museum confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the visitor has chosen tickets."
           ],
           "readOnly": false,
           "when": null,
@@ -25570,8 +25570,8 @@
         },
         {
           "name": "get_ticket_request_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Ticket request status",
+          "description": "Look up the status of a ticket request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -25823,8 +25823,8 @@
         },
         {
           "name": "check_room_availability",
-          "title": "Availability and price",
-          "description": "Check which room or show options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Rooms and shows",
+          "description": "Check which hotel rooms and show tickets are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
           "rules": [
             "Never place, take or discuss wagers or odds."
           ],
@@ -25880,8 +25880,8 @@
         },
         {
           "name": "request_booking",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen room or show and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a booking",
+          "description": "Send a booking request for the chosen room or show and dates to the resort. The resort confirms; nothing is held or charged in chat.",
           "rules": [
             "Use only once the customer has chosen an option.",
             "Never place, take or discuss wagers or odds."
@@ -26251,8 +26251,8 @@
         },
         {
           "name": "check_seat_availability",
-          "title": "Availability and price",
-          "description": "Check which seat section options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Seats and prices",
+          "description": "Check which seat sections are free for the customer's game date and number of fans, with the published price per seat and total. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -26296,10 +26296,10 @@
         },
         {
           "name": "request_tickets",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen seat section and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request tickets",
+          "description": "Send a ticket request for the chosen seat section and game to the team. The team confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen a section."
           ],
           "readOnly": false,
           "when": null,
@@ -26363,8 +26363,8 @@
         },
         {
           "name": "get_ticket_request_status",
-          "title": "Booking status",
-          "description": "Look up the status of a booking request by its reference.",
+          "title": "Ticket request status",
+          "description": "Look up the status of a ticket request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -26981,8 +26981,8 @@
         },
         {
           "name": "find_shoot_slots",
-          "title": "Open times",
-          "description": "List bookable shoot options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Shoot times",
+          "description": "List the shoots and consultations this studio offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -27009,8 +27009,8 @@
         },
         {
           "name": "request_shoot",
-          "title": "Request the appointment",
-          "description": "Send a request for a shoot at an open time to the business. The business confirms the appointment.",
+          "title": "Request a shoot",
+          "description": "Send a shoot or consultation request at an open time to the studio. The studio confirms the shoot.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -27064,8 +27064,8 @@
         },
         {
           "name": "get_shoot_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Shoot status",
+          "description": "Look up the status of a shoot request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -27317,7 +27317,7 @@
         },
         {
           "name": "lookup_case_status",
-          "title": "Look up a reference",
+          "title": "Case status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [],
           "readOnly": true,
@@ -27342,10 +27342,10 @@
         },
         {
           "name": "submit_service_request",
-          "title": "Send a request",
-          "description": "Send a new service request to the business.",
+          "title": "Submit a service request",
+          "description": "Send a new service request to the office.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it."
+            "Use only once the resident has given the details and agrees to send it."
           ],
           "readOnly": false,
           "when": null,
@@ -27393,7 +27393,7 @@
         {
           "name": "get_request_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of a service request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -27645,7 +27645,7 @@
         },
         {
           "name": "lookup_service_status",
-          "title": "Look up a reference",
+          "title": "Service status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [],
           "readOnly": true,
@@ -27670,8 +27670,8 @@
         },
         {
           "name": "report_issue",
-          "title": "Send a request",
-          "description": "Send a new service issue to the business.",
+          "title": "Report an issue",
+          "description": "Send a new service issue report to the utility.",
           "rules": [
             "Use only once the customer has given the details and agrees to send it."
           ],
@@ -27720,8 +27720,8 @@
         },
         {
           "name": "get_issue_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Issue status",
+          "description": "Look up the status of an issue report by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -28306,8 +28306,8 @@
         },
         {
           "name": "find_event_slots",
-          "title": "Open times",
-          "description": "List bookable service, event or meeting options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Services and events",
+          "description": "List the services, events and pastoral meetings this congregation publishes and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -28334,10 +28334,10 @@
         },
         {
           "name": "request_rsvp",
-          "title": "Request the appointment",
-          "description": "Send a request for a service, event or meeting at an open time to the business. The business confirms the appointment.",
+          "title": "RSVP",
+          "description": "Send an RSVP for a service or event, or a request for pastoral time, at an open time to the congregation. The congregation confirms it.",
           "rules": [
-            "Use only once the customer has picked a time."
+            "Use only once the person has picked a time."
           ],
           "readOnly": false,
           "when": null,
@@ -28389,8 +28389,8 @@
         },
         {
           "name": "get_rsvp_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "RSVP status",
+          "description": "Look up the status of an RSVP by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -28642,7 +28642,7 @@
         },
         {
           "name": "lookup_membership_status",
-          "title": "Look up a reference",
+          "title": "Membership status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [],
           "readOnly": true,
@@ -28667,10 +28667,10 @@
         },
         {
           "name": "submit_membership_request",
-          "title": "Send a request",
-          "description": "Send a new membership request to the business.",
+          "title": "Apply or renew",
+          "description": "Send a new membership application or renewal request to the association.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it."
+            "Use only once the person has given the details and agrees to send it."
           ],
           "readOnly": false,
           "when": null,
@@ -28718,7 +28718,7 @@
         {
           "name": "get_request_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of a membership request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -28970,8 +28970,8 @@
         },
         {
           "name": "find_tour_slots",
-          "title": "Open times",
-          "description": "List bookable tour options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Tour times",
+          "description": "List the tours and enrollment calls this center offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -28998,10 +28998,10 @@
         },
         {
           "name": "request_tour",
-          "title": "Request the appointment",
-          "description": "Send a request for a tour at an open time to the business. The business confirms the appointment.",
+          "title": "Request a tour",
+          "description": "Send a tour or enrollment call request at an open time to the center. The center confirms the tour.",
           "rules": [
-            "Use only once the customer has picked a time."
+            "Use only once the family has picked a time."
           ],
           "readOnly": false,
           "when": null,
@@ -29053,8 +29053,8 @@
         },
         {
           "name": "get_tour_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Tour status",
+          "description": "Look up the status of a tour request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -29306,8 +29306,8 @@
         },
         {
           "name": "find_session_slots",
-          "title": "Open times",
-          "description": "List bookable session options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Session times",
+          "description": "List the tutoring sessions and prep trials this business offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -29334,8 +29334,8 @@
         },
         {
           "name": "request_session",
-          "title": "Request the appointment",
-          "description": "Send a request for a session at an open time to the business. The business confirms the appointment.",
+          "title": "Request a session",
+          "description": "Send a tutoring session request at an open time to the business. The business confirms the session.",
           "rules": [
             "Use only once the customer has picked a time."
           ],
@@ -29389,8 +29389,8 @@
         },
         {
           "name": "get_session_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Session status",
+          "description": "Look up the status of a session request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -29642,8 +29642,8 @@
         },
         {
           "name": "find_tour_slots",
-          "title": "Open times",
-          "description": "List bookable tour or advising slot options and the open times on a day, from the business's published hours. Creates nothing.",
+          "title": "Tour and advising times",
+          "description": "List the campus tours and advising slots this university offers and its open times on a day, from its published hours. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -29670,10 +29670,10 @@
         },
         {
           "name": "request_tour",
-          "title": "Request the appointment",
-          "description": "Send a request for a tour or advising slot at an open time to the business. The business confirms the appointment.",
+          "title": "Request a tour",
+          "description": "Send a campus tour or advising request at an open time to the university. The university confirms the visit.",
           "rules": [
-            "Use only once the customer has picked a time."
+            "Use only once the student has picked a time."
           ],
           "readOnly": false,
           "when": null,
@@ -29726,7 +29726,7 @@
         {
           "name": "get_tour_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of a tour or advising request by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -29978,7 +29978,7 @@
         },
         {
           "name": "lookup_signup_status",
-          "title": "Look up a reference",
+          "title": "Sign-up status",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [
             "Non-partisan service: share only what the campaign has published.",
@@ -30006,10 +30006,10 @@
         },
         {
           "name": "submit_volunteer_signup",
-          "title": "Send a request",
-          "description": "Send a new volunteer sign-up to the business.",
+          "title": "Volunteer sign-up",
+          "description": "Send a new volunteer or event sign-up to the campaign.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it.",
+            "Use only once the person has given the details and agrees to send it.",
             "Non-partisan service: share only what the campaign has published.",
             "Never persuade, and never take donations in chat."
           ],
@@ -30059,7 +30059,7 @@
         {
           "name": "get_signup_status",
           "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "description": "Look up the status of a volunteer sign-up by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -30313,7 +30313,7 @@
         },
         {
           "name": "lookup_service_alerts",
-          "title": "Look up a reference",
+          "title": "Service alerts",
           "description": "Look up the published status for a reference the customer already has. Creates nothing.",
           "rules": [],
           "readOnly": true,
@@ -30338,10 +30338,10 @@
         },
         {
           "name": "report_issue",
-          "title": "Send a request",
-          "description": "Send a new service alert or report to the business.",
+          "title": "Report an issue",
+          "description": "Send a new issue report to the transit agency.",
           "rules": [
-            "Use only once the customer has given the details and agrees to send it."
+            "Use only once the rider has given the details and agrees to send it."
           ],
           "readOnly": false,
           "when": null,
@@ -30388,8 +30388,8 @@
         },
         {
           "name": "get_issue_status",
-          "title": "Request status",
-          "description": "Look up the status of a request by its reference.",
+          "title": "Issue status",
+          "description": "Look up the status of an issue report by its reference.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -30641,8 +30641,8 @@
         },
         {
           "name": "check_space_availability",
-          "title": "Availability and price",
-          "description": "Check which desk, room or office options are free for the customer's dates and party size, with the published rate and total price. Creates nothing.",
+          "title": "Desks, rooms and rates",
+          "description": "Check which desks, meeting rooms and offices are free for the customer's days and team size, with the published day rate and total price. Creates nothing.",
           "rules": [],
           "readOnly": true,
           "when": null,
@@ -30690,10 +30690,10 @@
         },
         {
           "name": "request_space_booking",
-          "title": "Request the booking",
-          "description": "Send a booking request for the chosen desk, room or office and dates to the business. The business confirms; nothing is held or charged in chat.",
+          "title": "Request a space",
+          "description": "Send a booking request for the chosen desk, room or office and days to the coworking space. The space confirms; nothing is held or charged in chat.",
           "rules": [
-            "Use only once the customer has chosen an option."
+            "Use only once the customer has chosen a space."
           ],
           "readOnly": false,
           "when": null,

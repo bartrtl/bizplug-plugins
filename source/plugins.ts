@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
 
-export const PLUGIN_VERSION = "0.78.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.79.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -205,7 +205,7 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
   const KINDS = ["lookup", "request", "status"] as const;
   const own = fn.texts;
   const step = (idx: 0 | 1 | 2): MenuOption =>
-    ownOption({ tool: tools[idx], kind: KINDS[idx], title: titlesOf(fn)[idx], description: MENU_COPY[engine][idx], example: example(idx) }, { title: own?.titles?.[idx], description: own?.menu?.[idx], example: own?.examples?.[idx] });
+    ownOption({ tool: tools[idx], kind: KINDS[idx], title: titlesOf(fn)[idx], description: MENU_COPY[engine][idx], example: example(idx) }, { title: own?.titles?.[idx] ?? undefined, description: own?.menu?.[idx] ?? undefined, example: own?.examples?.[idx] ?? undefined });
   const question: MenuOption = ownOption(
     { tool: "get_business_info", kind: "question", title: "Ask a question", description: `Answers from the business's own information: ${i.covers}.`, example: i.ask },
     { description: own?.covers ? `Answers from the business's own information: ${own.covers}.` : undefined },
@@ -360,8 +360,8 @@ export function buildPlugin(i: Industry): IndustryPlugin {
     ...fn.tools.map((name, idx) =>
       ownTool(
         { name, title: titlesOf(fn)[idx], description: TOOL_COPY[fn.engine][idx].replaceAll("{n}", fn.noun) + (idx < 2 ? rule : ""), readOnly: idx !== 1 },
-        fn.texts?.titles?.[idx],
-        fn.texts?.tools?.[idx] !== undefined ? fn.texts.tools[idx] + (idx < 2 ? rule : "") : undefined,
+        fn.texts?.titles?.[idx] ?? undefined,
+        fn.texts?.tools?.[idx] ? fn.texts.tools[idx] + (idx < 2 ? rule : "") : undefined,
       ),
     ),
     ownTool(

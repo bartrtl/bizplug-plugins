@@ -1,6 +1,6 @@
 # BizPlug Fashion & Apparel
 
-Version 0.78.0. Find sizes and reserve for try-on for fashion & apparel businesses.
+Version 0.79.0. Find sizes and reserve for try-on for fashion & apparel businesses.
 
 - Main function: Find sizes and reserve for try-on
 - MCP server URL: `https://mcp.bizplug.ai/plugin/fashion` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Find sizes and reserve for try-on for fashion & apparel business
 
 ## What a customer can do
 
-- **Browse and prices**: See what is on offer, with prices.
-- **Place the order**: Send your order. The business confirms it and takes payment itself.
+- **Styles and prices**: Search the garments, with prices.
+- **Reserve to try on**: Reserve garments to try on in store. The store confirms it.
 - **Ask a question**: Answers from the business's own information: sizing, stock, shipping and returns.
-- **Order status**: Check an order with its reference.
+- **Reservation status**: Check a reservation with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Find sizes and reserve for try-on for fashion & apparel business
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `search_apparel` | List or search what this business sells, with ids and prices, from its published garment list. Creates nothing. |
-| `reserve_for_tryon` | Send the customer's order to the business with a priced summary. Use only once the customer has confirmed the items. The business confirms and takes payment itself; nothing is charged in chat. |
-| `get_reservation_status` | Look up the status of an order by its reference. |
+| `search_apparel` | List or search the garments this store publishes, with ids and prices. Creates nothing. |
+| `reserve_for_tryon` | Send the customer's try-on reservation of the chosen garments to the store with a priced summary. Use only once the customer has confirmed the garments. The store confirms and takes payment itself; nothing is charged in chat. |
+| `get_reservation_status` | Look up the status of a try-on reservation by its reference. |
 | `get_business_info` | Answer a general question about this fashion & apparel business using only its published profile: sizing, stock, shipping and returns. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this fashion & apparel business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Find sizes and reserve for try-on for fashion & apparel business
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

@@ -1,6 +1,6 @@
 # BizPlug Startup Directories
 
-Version 0.78.0. Startup lists for investors, ranked against a thesis for startup directories businesses.
+Version 0.79.0. Startup lists for investors, ranked against a thesis for startup directories businesses.
 
 - Main function: Startup lists for investors, ranked against a thesis
 - MCP server URL: `https://mcp.bizplug.ai/plugin/startup-directories` (streamable HTTP, no sign-in)
@@ -11,10 +11,10 @@ Version 0.78.0. Startup lists for investors, ranked against a thesis for startup
 
 - **Members**: The member businesses here, when the business has published its member list: find one by name, kind of business, or what you need or offer, and contact it directly.
 - **Ranked shortlist**: Say what you look for and what matters most: the entries that fit best, ranked, with why and what they do not mention.
-- **Look up a reference**: Look up the status of a reference you already have.
-- **Send a request**: Send a new request to the business.
+- **Application reference**: Look up an application reference you already have.
+- **Send an enquiry**: Send an enquiry to the team that runs the list.
 - **Ask a question**: Answers from the business's own information: the startups on the list, ranked against an investor's thesis, and how to reach their founders.
-- **Request status**: Check a request with its reference.
+- **Enquiry status**: Check an enquiry with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -25,8 +25,8 @@ Version 0.78.0. Startup lists for investors, ranked against a thesis for startup
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
 | `lookup_application_reference` | Look up the published status for a reference the customer already has. Creates nothing. Share only what the list publishes about each startup. Never give investment advice, and never invent funding, traction, valuation or team facts. |
-| `send_programme_enquiry` | Send a new programme enquiry to the business. Use only once the customer has given the details and agrees to send it. Share only what the list publishes about each startup. Never give investment advice, and never invent funding, traction, valuation or team facts. |
-| `get_enquiry_status` | Look up the status of a request by its reference. |
+| `send_programme_enquiry` | Send a new programme enquiry to the team that runs the list. Use only once the person has given the details and agrees to send it. Share only what the list publishes about each startup. Never give investment advice, and never invent funding, traction, valuation or team facts. |
+| `get_enquiry_status` | Look up the status of an enquiry by its reference. |
 | `get_business_info` | Answer a general question about this startup directories business using only its published profile: the startups on the list, ranked against an investor's thesis, and how to reach their founders. Creates nothing. If the profile does not cover the question, say so and use get_contact. Share only what the list publishes about each startup. Never give investment advice, and never invent funding, traction, valuation or team facts. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this startup directories business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -38,6 +38,7 @@ Version 0.78.0. Startup lists for investors, ranked against a thesis for startup
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

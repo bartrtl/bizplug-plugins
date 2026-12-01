@@ -6,16 +6,26 @@
     {
       "tool": "get_menu",
       "kind": "lookup",
-      "title": "Browse and prices",
-      "description": "See what is on offer, with prices.",
-      "example": "What do you have, and how much is it?"
+      "title": "Menu and prices",
+      "description": "See the drinks and snacks, with prices.",
+      "example": "What drinks do you have, and how much are they?",
+      "before": {
+        "title": "Browse and prices",
+        "description": "See what is on offer, with prices.",
+        "example": "What do you have, and how much is it?"
+      }
     },
     {
       "tool": "place_pickup_order",
       "kind": "request",
-      "title": "Place the order",
-      "description": "Send your order. The business confirms it and takes payment itself.",
-      "example": "I'd like to order for pickup"
+      "title": "Order ahead",
+      "description": "Order ahead for pickup. The coffee shop confirms it and takes payment itself.",
+      "example": "I'd like a latte for pickup",
+      "before": {
+        "title": "Place the order",
+        "description": "Send your order. The business confirms it and takes payment itself.",
+        "example": "I'd like to order for pickup"
+      }
     },
     {
       "tool": "get_business_info",

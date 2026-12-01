@@ -1,6 +1,6 @@
 # BizPlug Dental Practices
 
-Version 0.78.0. Book cleanings, exams and consults for dental practices businesses.
+Version 0.79.0. Book cleanings, exams and consults for dental practices businesses.
 
 - Main function: Book cleanings, exams and consults
 - MCP server URL: `https://mcp.bizplug.ai/plugin/dental` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Book cleanings, exams and consults for dental practices business
 
 ## What a customer can do
 
-- **Open times**: See what can be booked and the open times on a day.
-- **Request the appointment**: Ask for an open time. The business confirms the appointment.
+- **Appointment times**: See the dental visits and the open times on a day.
+- **Request an appointment**: Ask for an appointment time. The practice confirms it.
 - **Ask a question**: Answers from the business's own information: services, hours, insurance and appointment requests.
-- **Request status**: Check a request with its reference.
+- **Appointment status**: Check an appointment request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Book cleanings, exams and consults for dental practices business
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `find_appointment_slots` | List bookable dental visit options and the open times on a day, from the business's published hours. Creates nothing. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
-| `request_appointment` | Send a request for a dental visit at an open time to the business. Use only once the customer has picked a time. The business confirms the appointment. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
-| `get_appointment_status` | Look up the status of a request by its reference. |
+| `find_appointment_slots` | List the dental visits this practice offers and its open times on a day, from its published hours. Creates nothing. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
+| `request_appointment` | Send an appointment request for a dental visit at an open time to the practice. Use only once the patient has picked a time. The practice confirms the appointment. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
+| `get_appointment_status` | Look up the status of an appointment request by its reference. |
 | `get_business_info` | Answer a general question about this dental practices business using only its published profile: services, hours, insurance and appointment requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this dental practices business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Book cleanings, exams and consults for dental practices business
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

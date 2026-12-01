@@ -1,6 +1,6 @@
 # BizPlug Tax & Accounting
 
-Version 0.78.0. Book a tax or bookkeeping consult for tax & accounting businesses.
+Version 0.79.0. Book a tax or bookkeeping consult for tax & accounting businesses.
 
 - Main function: Book a tax or bookkeeping consult
 - MCP server URL: `https://mcp.bizplug.ai/plugin/accounting` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Book a tax or bookkeeping consult for tax & accounting businesse
 
 ## What a customer can do
 
-- **Open times**: See what can be booked and the open times on a day.
-- **Request the appointment**: Ask for an open time. The business confirms the appointment.
+- **Consultation times**: See the open times for a tax or bookkeeping consultation.
+- **Request a consultation**: Ask for a consultation time. The firm confirms it.
 - **Ask a question**: Answers from the business's own information: services, deadlines and consultation requests.
-- **Request status**: Check a request with its reference.
+- **Consultation status**: Check a consultation request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Book a tax or bookkeeping consult for tax & accounting businesse
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `find_consult_slots` | List bookable consultation options and the open times on a day, from the business's published hours. Creates nothing. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. |
-| `request_consultation` | Send a request for a consultation at an open time to the business. Use only once the customer has picked a time. The business confirms the appointment. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. |
-| `get_consult_status` | Look up the status of a request by its reference. |
+| `find_consult_slots` | List the tax and bookkeeping consultations this firm offers and its open times on a day, from its published hours. Creates nothing. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. |
+| `request_consultation` | Send a consultation request at an open time to the firm. Use only once the client has picked a time. The firm confirms the consultation. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. |
+| `get_consult_status` | Look up the status of a consultation request by its reference. |
 | `get_business_info` | Answer a general question about this tax & accounting business using only its published profile: services, deadlines and consultation requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this tax & accounting business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Book a tax or bookkeeping consult for tax & accounting businesse
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

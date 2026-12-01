@@ -1,6 +1,6 @@
 # BizPlug Chambers of Commerce & Business Associations
 
-Version 0.78.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
+Version 0.79.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
 
 - Main function: Chamber information, membership enquiries and member businesses
 - MCP server URL: `https://mcp.bizplug.ai/plugin/chambers` (streamable HTTP, no sign-in)
@@ -12,9 +12,9 @@ Version 0.78.0. Chamber information, membership enquiries and member businesses 
 - **Ask a question**: Answers from the business's own information: membership levels and benefits, events, programs, committees, advocacy and member businesses.
 - **Committees**: The committees and working groups, what each works on and who chairs it, when the business publishes them.
 - **News & events**: The latest news, upcoming events and the newsletter, with links to read more and sign up.
-- **Send a request**: Send a new request to the business.
-- **Look up a reference**: Look up the status of a reference you already have.
-- **Request status**: Check a request with its reference.
+- **Send an enquiry**: Send a membership or event enquiry to the chamber.
+- **Membership reference**: Look up a membership or event reference you already have.
+- **Enquiry status**: Check an enquiry with its reference.
 - **Members**: The member businesses here, when the business has published its member list: find one by name, kind of business, or what you need or offer, and contact it directly.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
@@ -26,8 +26,8 @@ Version 0.78.0. Chamber information, membership enquiries and member businesses 
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
 | `lookup_membership_reference` | Look up the published status for a reference the customer already has. Creates nothing. Share only what the chamber or association has published about membership, dues, events and programs. Never promise that membership will be approved, or any introduction, business lead or policy outcome, and never take payment of dues in chat. |
-| `send_chamber_enquiry` | Send a new membership or event enquiry to the business. Use only once the customer has given the details and agrees to send it. Share only what the chamber or association has published about membership, dues, events and programs. Never promise that membership will be approved, or any introduction, business lead or policy outcome, and never take payment of dues in chat. |
-| `get_enquiry_status` | Look up the status of a request by its reference. |
+| `send_chamber_enquiry` | Send a new membership or event enquiry to the chamber. Use only once the customer has given the details and agrees to send it. Share only what the chamber or association has published about membership, dues, events and programs. Never promise that membership will be approved, or any introduction, business lead or policy outcome, and never take payment of dues in chat. |
+| `get_enquiry_status` | Look up the status of an enquiry by its reference. |
 | `get_business_info` | Answer a general question about this chambers of commerce & business associations business using only its published profile: membership levels and benefits, events, programs, committees, advocacy and member businesses. Creates nothing. If the profile does not cover the question, say so and use get_contact. Share only what the chamber or association has published about membership, dues, events and programs. Never promise that membership will be approved, or any introduction, business lead or policy outcome, and never take payment of dues in chat. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this chambers of commerce & business associations business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -38,6 +38,7 @@ Version 0.78.0. Chamber information, membership enquiries and member businesses 
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

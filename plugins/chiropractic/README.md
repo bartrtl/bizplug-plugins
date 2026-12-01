@@ -1,6 +1,6 @@
 # BizPlug Chiropractic & PT
 
-Version 0.78.0. Book adjustments and therapy sessions for chiropractic & pt businesses.
+Version 0.79.0. Book adjustments and therapy sessions for chiropractic & pt businesses.
 
 - Main function: Book adjustments and therapy sessions
 - MCP server URL: `https://mcp.bizplug.ai/plugin/chiropractic` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Book adjustments and therapy sessions for chiropractic & pt busi
 
 ## What a customer can do
 
-- **Open times**: See what can be booked and the open times on a day.
-- **Request the appointment**: Ask for an open time. The business confirms the appointment.
+- **Session times**: See adjustments and therapy sessions, with the open times on a day.
+- **Request a session**: Ask for a session time. The clinic confirms it.
 - **Ask a question**: Answers from the business's own information: first-visit info, services and appointment requests.
-- **Request status**: Check a request with its reference.
+- **Session status**: Check a session request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Book adjustments and therapy sessions for chiropractic & pt busi
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `find_session_slots` | List bookable session options and the open times on a day, from the business's published hours. Creates nothing. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
-| `request_session` | Send a request for a session at an open time to the business. Use only once the customer has picked a time. The business confirms the appointment. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
-| `get_session_status` | Look up the status of a request by its reference. |
+| `find_session_slots` | List the adjustments and therapy sessions this clinic offers and its open times on a day, from its published hours. Creates nothing. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
+| `request_session` | Send a session request at an open time to the clinic. Use only once the patient has picked a time. The clinic confirms the session. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
+| `get_session_status` | Look up the status of a session request by its reference. |
 | `get_business_info` | Answer a general question about this chiropractic & pt business using only its published profile: first-visit info, services and appointment requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. Scheduling and information only: never give medical, mental-health or clinical advice, and never ask for symptoms or records. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this chiropractic & pt business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Book adjustments and therapy sessions for chiropractic & pt busi
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

@@ -1,6 +1,6 @@
 # BizPlug Car Rental
 
-Version 0.78.0. Vehicle availability and rental price for car rental businesses.
+Version 0.79.0. Vehicle availability and rental price for car rental businesses.
 
 - Main function: Vehicle availability and rental price
 - MCP server URL: `https://mcp.bizplug.ai/plugin/car-rental` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Vehicle availability and rental price for car rental businesses.
 
 ## What a customer can do
 
-- **Availability and price**: See what is free for your dates and party size, with the total price.
-- **Request the booking**: Send a booking request. The business confirms it; nothing is held or charged here.
+- **Vehicles and rates**: See which vehicles are free for your dates, with the daily rate and total.
+- **Request a reservation**: Ask to reserve a vehicle. The company confirms it; nothing is held or charged here.
 - **Ask a question**: Answers from the business's own information: vehicle classes, requirements, fees and reservation requests.
-- **Booking status**: Check a booking request with its reference.
+- **Reservation status**: Check a reservation request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Vehicle availability and rental price for car rental businesses.
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `check_vehicle_availability` | Check which vehicle class options are free for the customer's dates and party size, with the published rate and total price. Creates nothing. |
-| `request_reservation` | Send a booking request for the chosen vehicle class and dates to the business. Use only once the customer has chosen an option. The business confirms; nothing is held or charged in chat. |
-| `get_reservation_status` | Look up the status of a booking request by its reference. |
+| `check_vehicle_availability` | Check which vehicle classes are free for the customer's rental days, with the published daily rate and total price. Creates nothing. |
+| `request_reservation` | Send a reservation request for the chosen vehicle class and dates to the rental company. Use only once the customer has chosen a vehicle. The company confirms; nothing is held or charged in chat. |
+| `get_reservation_status` | Look up the status of a reservation request by its reference. |
 | `get_business_info` | Answer a general question about this car rental business using only its published profile: vehicle classes, requirements, fees and reservation requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this car rental business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Vehicle availability and rental price for car rental businesses.
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

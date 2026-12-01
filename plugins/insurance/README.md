@@ -1,6 +1,6 @@
 # BizPlug Insurance
 
-Version 0.78.0. Quote request intake for insurance businesses.
+Version 0.79.0. Quote request intake for insurance businesses.
 
 - Main function: Quote request intake
 - MCP server URL: `https://mcp.bizplug.ai/plugin/insurance` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.78.0. Quote request intake for insurance businesses.
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

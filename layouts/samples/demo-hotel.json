@@ -6,16 +6,26 @@
     {
       "tool": "check_room_availability",
       "kind": "lookup",
-      "title": "Availability and price",
-      "description": "See what is free for your dates and party size, with the total price.",
-      "example": "Do you have anything free this weekend for 2 guests?"
+      "title": "Rooms and rates",
+      "description": "See which rooms are free for your dates, with the nightly rate and total.",
+      "example": "Do you have anything free this weekend for 2 guests?",
+      "before": {
+        "title": "Availability and price",
+        "description": "See what is free for your dates and party size, with the total price.",
+        "example": "Do you have anything free this weekend for 2 guests?"
+      }
     },
     {
       "tool": "request_booking",
       "kind": "request",
-      "title": "Request the booking",
-      "description": "Send a booking request. The business confirms it; nothing is held or charged here.",
-      "example": "Please request the first option for me"
+      "title": "Request a room",
+      "description": "Ask for the room you chose. The hotel confirms it; nothing is held or charged here.",
+      "example": "Please request the first room for me",
+      "before": {
+        "title": "Request the booking",
+        "description": "Send a booking request. The business confirms it; nothing is held or charged here.",
+        "example": "Please request the first option for me"
+      }
     },
     {
       "tool": "get_business_info",

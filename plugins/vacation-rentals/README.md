@@ -1,6 +1,6 @@
 # BizPlug Vacation Rentals
 
-Version 0.78.0. Home availability, nightly rates and booking for vacation rentals businesses.
+Version 0.79.0. Home availability, nightly rates and booking for vacation rentals businesses.
 
 - Main function: Home availability, nightly rates and booking
 - MCP server URL: `https://mcp.bizplug.ai/plugin/vacation-rentals` (streamable HTTP, no sign-in)
@@ -9,13 +9,13 @@ Version 0.78.0. Home availability, nightly rates and booking for vacation rental
 
 ## What a customer can do
 
-- **Availability and price**: See what is free for your dates and party size, with the total price.
+- **Homes and rates**: See which homes are free for your dates, with the nightly rate and total.
 - **Plan my stay**: A day-by-day plan for your dates and your group from the host's own picks, with the price of the homes that fit and Book.
 - **Explore the area**: The host's own picks nearby: where to eat, the beach, groceries and things to do, with why and how far.
 - **Which home fits?**: Tell us who's coming and what you want: the home that fits best, and why.
 - **Area guide & what's on**: Getting here and around, the seasons, local rules, and what's on during your dates.
 - **House guide**: How things work in the home: the stove, grill, washer, Wi-Fi and more.
-- **Request the booking**: Send a booking request. The business confirms it; nothing is held or charged here.
+- **Request a stay**: Ask to stay in the home you chose. The host confirms it; nothing is held or charged here.
 - **Ask a question**: Answers from the business's own information: homes and who they sleep, nightly rates, house rules, check-in and the local area.
 - **Booking status**: Check a booking request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
@@ -27,8 +27,8 @@ Version 0.78.0. Home availability, nightly rates and booking for vacation rental
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `check_rental_availability` | Check which home options are free for the customer's dates and party size, with the published rate and total price. Creates nothing. |
-| `request_booking` | Send a booking request for the chosen home and dates to the business. Use only once the customer has chosen an option. The business confirms; nothing is held or charged in chat. |
+| `check_rental_availability` | Check which homes are free for the guest's dates and number of guests, with the published nightly rate and total price. Creates nothing. |
+| `request_booking` | Send a booking request for the chosen home and dates to the host. Use only once the guest has chosen a home. The host confirms; nothing is held or charged in chat. |
 | `get_booking_status` | Look up the status of a booking request by its reference. |
 | `get_business_info` | Answer a general question about this vacation rentals business using only its published profile: homes and who they sleep, nightly rates, house rules, check-in and the local area. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
@@ -45,6 +45,7 @@ Version 0.78.0. Home availability, nightly rates and booking for vacation rental
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

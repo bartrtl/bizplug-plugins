@@ -1,6 +1,6 @@
 # BizPlug Moving & Storage
 
-Version 0.78.0. Moving estimate and storage rates for moving & storage businesses.
+Version 0.79.0. Moving estimate and storage rates for moving & storage businesses.
 
 - Main function: Moving estimate and storage rates
 - MCP server URL: `https://mcp.bizplug.ai/plugin/moving-storage` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Moving estimate and storage rates for moving & storage businesse
 
 ## What a customer can do
 
-- **Price estimate**: Get an estimate from the published price list. It is never a final price.
-- **Request the job**: Send your request and estimate so the business can confirm a price and a time.
+- **Moving estimate**: Get an estimate for a move or a storage unit from the published prices. It is never a final price.
+- **Request a move**: Ask for your move or storage. The business confirms the price and the date.
 - **Ask a question**: Answers from the business's own information: move sizes, storage and quote requests.
-- **Job status**: Check a request with its reference.
+- **Move status**: Check a move request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Moving estimate and storage rates for moving & storage businesse
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `get_moving_estimate` | Work out a price estimate for a move or storage unit from the business's published price list, or list what can be estimated. Creates nothing and is never a final price. |
-| `request_move` | Send the customer's move or storage unit request and estimate to the business so it can confirm a price and a time. Use only once the customer agrees to send it. |
-| `get_move_status` | Look up the status of a request by its reference. |
+| `get_moving_estimate` | Work out an estimate for a move or a storage unit from the business's published price list, or list what it prices. Creates nothing and is never a final price. |
+| `request_move` | Send the customer's move or storage request and estimate to the business so it can confirm a price and a date. Use only once the customer agrees to send it. |
+| `get_move_status` | Look up the status of a move request by its reference. |
 | `get_business_info` | Answer a general question about this moving & storage business using only its published profile: move sizes, storage and quote requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this moving & storage business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Moving estimate and storage rates for moving & storage businesse
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

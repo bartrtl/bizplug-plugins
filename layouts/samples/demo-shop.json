@@ -6,16 +6,26 @@
     {
       "tool": "search_products",
       "kind": "lookup",
-      "title": "Browse and prices",
-      "description": "See what is on offer, with prices.",
-      "example": "What do you have, and how much is it?"
+      "title": "Products and prices",
+      "description": "Search the products, with prices.",
+      "example": "Do you have running shoes, and what do they cost?",
+      "before": {
+        "title": "Browse and prices",
+        "description": "See what is on offer, with prices.",
+        "example": "What do you have, and how much is it?"
+      }
     },
     {
       "tool": "reserve_item",
       "kind": "request",
-      "title": "Place the order",
-      "description": "Send your order. The business confirms it and takes payment itself.",
-      "example": "I'd like to order for pickup"
+      "title": "Reserve in store",
+      "description": "Reserve products to collect in store. The store confirms it and takes payment itself.",
+      "example": "Please reserve the first pair for me",
+      "before": {
+        "title": "Place the order",
+        "description": "Send your order. The business confirms it and takes payment itself.",
+        "example": "I'd like to order for pickup"
+      }
     },
     {
       "tool": "get_business_info",
@@ -27,9 +37,14 @@
     {
       "tool": "get_reservation_status",
       "kind": "status",
-      "title": "Order status",
-      "description": "Check an order with its reference.",
-      "example": "What's the status of my order?"
+      "title": "Reservation status",
+      "description": "Check a reservation with its reference.",
+      "example": "What's the status of my reservation?",
+      "before": {
+        "title": "Order status",
+        "description": "Check an order with its reference.",
+        "example": "What's the status of my order?"
+      }
     },
     {
       "tool": "get_contact",

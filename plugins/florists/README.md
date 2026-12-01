@@ -1,6 +1,6 @@
 # BizPlug Florists & Flower Delivery
 
-Version 0.78.0. Bouquets for pickup or delivery for florists & flower delivery businesses.
+Version 0.79.0. Bouquets for pickup or delivery for florists & flower delivery businesses.
 
 - Main function: Bouquets for pickup or delivery
 - MCP server URL: `https://mcp.bizplug.ai/plugin/florists` (streamable HTTP, no sign-in)
@@ -9,10 +9,10 @@ Version 0.78.0. Bouquets for pickup or delivery for florists & flower delivery b
 
 ## What a customer can do
 
-- **Browse and prices**: See what is on offer, with prices.
-- **Place the order**: Send your order. The business confirms it and takes payment itself.
+- **Bouquets and prices**: See the bouquets and arrangements, with prices.
+- **Order flowers**: Order flowers for pickup or delivery. The florist confirms it and takes payment itself.
 - **Ask a question**: Answers from the business's own information: bouquets and prices, seasonal flowers, delivery areas, card messages and wedding and funeral flowers.
-- **Order status**: Check an order with its reference.
+- **Flower order status**: Check a flower order with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
 - **Contact the business**: Phone, email, website and opening hours.
@@ -22,9 +22,9 @@ Version 0.78.0. Bouquets for pickup or delivery for florists & flower delivery b
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `browse_bouquets` | List or search what this business sells, with ids and prices, from its published bouquet list. Creates nothing. Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed; the florist confirms every order and may substitute flowers of the same style and value. |
-| `order_flowers` | Send the customer's order to the business with a priced summary. Use only once the customer has confirmed the items. The business confirms and takes payment itself; nothing is charged in chat. Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed; the florist confirms every order and may substitute flowers of the same style and value. |
-| `get_flower_order_status` | Look up the status of an order by its reference. |
+| `browse_bouquets` | List or search the bouquets and arrangements this florist publishes, with ids and prices. Creates nothing. Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed; the florist confirms every order and may substitute flowers of the same style and value. |
+| `order_flowers` | Send the customer's flower order for pickup or delivery to the florist with a priced summary. Use only once the customer has confirmed the bouquets. The florist confirms and takes payment itself; nothing is charged in chat. Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed; the florist confirms every order and may substitute flowers of the same style and value. |
+| `get_flower_order_status` | Look up the status of a flower order by its reference. |
 | `get_business_info` | Answer a general question about this florists & flower delivery business using only its published profile: bouquets and prices, seasonal flowers, delivery areas, card messages and wedding and funeral flowers. Creates nothing. If the profile does not cover the question, say so and use get_contact. Never promise a delivery time, same-day delivery or an exact seasonal flower the florist has not confirmed; the florist confirms every order and may substitute flowers of the same style and value. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this florists & flower delivery business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
@@ -33,6 +33,7 @@ Version 0.78.0. Bouquets for pickup or delivery for florists & flower delivery b
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.

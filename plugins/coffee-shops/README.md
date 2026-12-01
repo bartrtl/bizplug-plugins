@@ -1,6 +1,6 @@
 # BizPlug Coffee Shops & Cafes
 
-Version 0.78.0. Mobile order-ahead for pickup for coffee shops & cafes businesses.
+Version 0.79.0. Mobile order-ahead for pickup for coffee shops & cafes businesses.
 
 - Main function: Mobile order-ahead for pickup
 - MCP server URL: `https://mcp.bizplug.ai/plugin/coffee-shops` (streamable HTTP, no sign-in)
@@ -9,8 +9,8 @@ Version 0.78.0. Mobile order-ahead for pickup for coffee shops & cafes businesse
 
 ## What a customer can do
 
-- **Browse and prices**: See what is on offer, with prices.
-- **Place the order**: Send your order. The business confirms it and takes payment itself.
+- **Menu and prices**: See the drinks and snacks, with prices.
+- **Order ahead**: Order ahead for pickup. The coffee shop confirms it and takes payment itself.
 - **Ask a question**: Answers from the business's own information: menu, hours, specials and catering orders.
 - **Order status**: Check an order with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
@@ -22,8 +22,8 @@ Version 0.78.0. Mobile order-ahead for pickup for coffee shops & cafes businesse
 | Tool | What it does |
 | --- | --- |
 | `show_menu` | Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Call it when the customer asks what this can do, asks for a menu or options, or opens without a question. ChatGPT shows the menu as a card with a button and a short form for each option; where there is no card, show the options exactly as returned (same titles, same order). Creates nothing. |
-| `get_menu` | List or search what this business sells, with ids and prices, from its published drink or snack list. Creates nothing. |
-| `place_pickup_order` | Send the customer's order to the business with a priced summary. Use only once the customer has confirmed the items. The business confirms and takes payment itself; nothing is charged in chat. |
+| `get_menu` | List or search the drinks and snacks on this coffee shop's published menu, with ids and prices. Creates nothing. |
+| `place_pickup_order` | Send the customer's order ahead for pickup to the coffee shop with a priced summary. Use only once the customer has confirmed the items. The coffee shop confirms and takes payment itself; nothing is charged in chat. |
 | `get_order_status` | Look up the status of an order by its reference. |
 | `get_business_info` | Answer a general question about this coffee shops & cafes business using only its published profile: menu, hours, specials and catering orders. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
@@ -33,6 +33,7 @@ Version 0.78.0. Mobile order-ahead for pickup for coffee shops & cafes businesse
 
 ## Changes
 
+- **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
 - **0.76.0** (30 November 2026): The industry-wide plug-ins support every card language, for businesses that offer it.
