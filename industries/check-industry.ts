@@ -43,6 +43,20 @@ type IndustryFileRules = {
   forms: { max: number; fields: number; options: number; title: number; when: number; label: number; option: number; done: number; fieldTypes: string[]; reservedFieldKeys: string[]; blocked: { pattern: string; flags: string; what: string }[] };
 };
 
+/** The largest industry file, in bytes (UTF-8): the sync, the preview and the public check all refuse a larger one. */
+const MAX_INDUSTRY_FILE_BYTES = 8_000;
+
+/** The size of an industry file's text in bytes, as GitHub counts it. */
+function industryFileBytes(text: string): number {
+  return new TextEncoder().encode(text).length;
+}
+
+/** Why a file's text is too large to be an industry, or null when it is not. */
+function industryFileSizeProblem(text: string): string | null {
+  const bytes = industryFileBytes(text);
+  return bytes > MAX_INDUSTRY_FILE_BYTES ? `the file must be at most ${MAX_INDUSTRY_FILE_BYTES} bytes (it has ${bytes}): shorten its texts or samples.` : null;
+}
+
 function industryFileProblems(p: Record<string, unknown>, rules: IndustryFileRules, fileName?: string): string[] {
   const out: string[] = [];
   const isText = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
@@ -1656,9 +1670,15 @@ if (!file) {
   console.error("usage: npx tsx industries/check-industry.ts community/industries/<slug>.json");
   process.exit(1);
 }
+const text = readFileSync(file, "utf8");
+const tooLarge = industryFileSizeProblem(text);
+if (tooLarge) {
+  console.error("✗ " + tooLarge);
+  process.exit(1);
+}
 let p: Record<string, unknown> = {};
 try {
-  p = JSON.parse(readFileSync(file, "utf8"));
+  p = JSON.parse(text);
 } catch (e) {
   console.error("✗ " + file + " is not valid JSON: " + (e instanceof Error ? e.message : e));
   process.exit(1);

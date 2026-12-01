@@ -237,7 +237,7 @@ Then add `community/industries/<slug>.json`. Start from [The smallest file](#the
 
 **Lists to pick from.** [`industries/industry.schema.json`](industries/industry.schema.json) describes the file for editors. Keep the first line, `"$schema"`, which points to it, and open your file in VS Code or in github.dev (press `.` on any page of this repository): each field offers its allowed values as you type, and a wrong value is underlined. The check still has the last word, since it also checks what a schema cannot, such as an option on the wrong engine. Prefer a form? The [industry builder](https://www.bizplug.ai/industries/new) writes the file for you and opens GitHub with it.
 
-**3. Check it** from the root of your copy, and fix what it reports. When it passes, it also lists the existing industries most like yours, as a warning: read them again before you go on.
+**3. Check it** from the root of your copy, and fix what it reports. A file may be at most 8,000 bytes: a larger one is never published, so shorten its texts or samples. When it passes, it also lists the existing industries most like yours, as a warning: read them again before you go on.
 
 ```bash
 npx tsx industries/check-industry.ts community/industries/<slug>.json
