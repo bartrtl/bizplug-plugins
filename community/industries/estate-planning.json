@@ -1,0 +1,125 @@
+{
+  "$schema": "../../industries/industry.schema.json",
+  "slug": "estate-planning",
+  "name": "Estate Planning",
+  "group": "Finance & B2B",
+  "engine": "appt",
+  "title": "Book an estate planning consultation",
+  "tools": {
+    "lookup": "find_planning_consult_times",
+    "request": "request_planning_consultation",
+    "status": "get_planning_consult_status"
+  },
+  "noun": "planning consultation",
+  "ask": "What does a revocable living trust package cost, and can I meet someone next week?",
+  "covers": "planning packages and flat fees, wills, trusts, powers of attorney and healthcare directives, plan reviews, probate and trust administration help, workshops and consultation requests",
+  "rule": "Information and scheduling only: never give legal, tax or investment advice, never say which documents a person needs, and never ask for asset values, account numbers, identity numbers or health details. A plan is in place only once it is signed with the firm.",
+  "rules": [
+    "When someone asks what they need, list the firm's own packages with what each includes, and say that the firm advises on the choice in the consultation.",
+    "Quote a package's fee only as the firm publishes it, and say the firm confirms the fee once it knows the family's situation.",
+    "When someone has lost a family member, answer with the firm's probate or trust administration help and a consultation time, and keep the reply short and plain."
+  ],
+  "who": "Estate planning and elder law practices that offer consultations, flat-fee planning packages, plan reviews and public workshops.",
+  "example": { "business": "Willow Creek Estate Law", "item": "Initial planning consultation", "price": "0.00" },
+  "menuTitles": {
+    "lookup": "Consultation times",
+    "request": "Request a consultation",
+    "status": "Consultation status"
+  },
+  "collections": [
+    {
+      "key": "packages",
+      "tool": "find_planning_packages",
+      "title": "Planning packages",
+      "noun": "package",
+      "description": "The firm's planning packages: what each includes, who it suits and its published flat fee.",
+      "ask": "What is in your trust package for a married couple?",
+      "layout": "list",
+      "columns": [
+        { "key": "name", "label": "Package", "type": "text", "search": true, "example": "Revocable living trust · couple" },
+        { "key": "includes", "label": "What it includes", "type": "longtext", "search": true, "example": "Revocable living trust, pour-over wills, financial and healthcare powers of attorney, and funding instructions." },
+        { "key": "for", "label": "Usually for", "type": "longtext", "search": true, "example": "Couples who own a home and want to avoid probate." },
+        { "key": "fee", "label": "Flat fee from", "type": "number", "example": "3200" },
+        { "key": "link", "label": "More", "type": "link", "example": "https://example.com/packages/trust-couple" }
+      ],
+      "sample": [
+        { "name": "Will package · single", "includes": "Will, financial power of attorney and healthcare directive.", "fee": "950" },
+        { "name": "Revocable living trust · couple", "includes": "Revocable living trust, pour-over wills, financial and healthcare powers of attorney, and funding instructions.", "fee": "3200" }
+      ]
+    },
+    {
+      "key": "workshops",
+      "tool": "find_planning_workshops",
+      "title": "Workshops",
+      "noun": "workshop",
+      "description": "The firm's workshops and seminars, with date, place and how to register.",
+      "ask": "Do you have a workshop on trusts this month?",
+      "layout": "list",
+      "columns": [
+        { "key": "name", "label": "Workshop", "type": "text", "search": true, "example": "Wills and trusts in plain words" },
+        { "key": "when", "label": "When", "type": "text", "example": "Thursday 15 January, 6pm" },
+        { "key": "place", "label": "Where", "type": "text", "example": "Main Street Library, or online" },
+        { "key": "about", "label": "About", "type": "longtext", "search": true, "example": "A one-hour talk on the difference between a will and a trust, with time for questions." },
+        { "key": "link", "label": "Register", "type": "link", "example": "https://example.com/workshops" }
+      ],
+      "sample": [
+        { "name": "Wills and trusts in plain words", "when": "Thursday 15 January, 6pm" },
+        { "name": "After a loss: what probate involves", "when": "Saturday 7 February, 10am" }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "key": "request_plan_review",
+      "title": "Review my existing plan",
+      "when": "Someone has a will or trust, maybe from another firm, and wants it reviewed after a life change.",
+      "fields": [
+        { "key": "plan_type", "label": "What you have now", "type": "select", "required": true, "options": ["Will", "Trust", "Both", "Not sure"] },
+        { "key": "signed_year", "label": "Year it was signed", "type": "text" },
+        { "key": "signed_where", "label": "State or country where it was signed", "type": "text" },
+        { "key": "change", "label": "What changed", "type": "select", "required": true, "options": ["Marriage or divorce", "A birth or adoption", "A death in the family", "A move", "A home or business bought or sold", "Something else"] },
+        { "key": "about", "label": "Anything else the firm should know", "type": "textarea" }
+      ],
+      "done": "The firm replies to arrange a review. Please do not send documents or account details in the chat."
+    }
+  ],
+  "page": {
+    "headline": "When families ask AI about wills and trusts, answer with your packages",
+    "problem": "People ask ChatGPT and Claude whether they need a will or a trust and what it costs, and get general answers from across the web. Your packages, fees, workshops and consultation times sit on your website and in phone calls, so they rarely come up. A plug-in shows them as you publish them and sends the consultation request to your team. It never gives legal advice.",
+    "valueProps": [
+      "Packages with flat fees::Your wills, trusts and powers of attorney packages, what each includes and the fee you publish.",
+      "Consultation times::Open times within your published hours, sent to your team to confirm.",
+      "Workshops and plan reviews::Your seminar dates with their registration links, and a short form for a plan review after a life change."
+    ],
+    "moments": [
+      "The new parents::They ask what a will package includes and book a first consultation.",
+      "The couple with a home::They compare your trust package with the will package, and the firm advises in the meeting.",
+      "After a loss::A family member asks about probate help and gets a consultation time.",
+      "The old will::Someone married since signing asks for a plan review."
+    ],
+    "journeys": [
+      "See packages and fees",
+      "Find a consultation time",
+      "Request a consultation",
+      "Check the request"
+    ],
+    "faqs": [
+      "Does the plug-in tell people which documents they need?::No. It lists your packages and what each includes, and says your firm advises on the choice. It never gives legal, tax or investment advice.",
+      "Does it ask about assets or health?::No. It never asks for asset values, account numbers, identity numbers or health details. Your team gathers those after the consultation, the way it does today."
+    ]
+  },
+  "chat": {
+    "business": "Willow Creek Estate Law",
+    "answer": [
+      "📜|Initial planning consultation|45 min|Free",
+      "@Tuesday: 10:00, *13:30, 16:00",
+      "~The firm confirms every consultation and advises on the plan."
+    ],
+    "confirm": "13:30, please. We have a house and two young kids.",
+    "sent": "Initial planning consultation · Tue 13:30 · Note: couple, home, two children"
+  },
+  "author": "BizPlug",
+  "icon": "FileText",
+  "accent": "mint",
+  "added": "2026-12-01"
+}
