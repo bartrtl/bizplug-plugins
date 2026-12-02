@@ -9,10 +9,10 @@
   "systems": ["Guesty"],
   "spans": ["nights"],
   "capabilities": ["units", "calendar", "quote", "book"],
-  "base_url": "https://guesty.adapters.bizplug.ai",
-  "jwks_url": "https://guesty.adapters.bizplug.ai/.well-known/jwks.json",
+  "base_url": "https://stays.adapters.bizplug.ai/guesty",
+  "jwks_url": "https://stays.adapters.bizplug.ai/guesty/.well-known/jwks.json",
   "checkout": ["partner_link", "bizplug_checkout", "host_confirms"],
-  "booking_hosts": ["guesty.adapters.bizplug.ai"],
+  "booking_hosts": ["stays.adapters.bizplug.ai"],
   "connect": {
     "kind": "fields",
     "fields": [
