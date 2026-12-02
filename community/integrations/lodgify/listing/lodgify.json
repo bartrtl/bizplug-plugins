@@ -1,0 +1,29 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "lodgify",
+  "kind": "open",
+  "name": "Lodgify (open-source adapter)",
+  "summary": "Your Lodgify rentals, open nights and rates in your plug-in, priced by Lodgify. Guests book on your site or send a request to your Lodgify inbox.",
+  "partner": { "name": "Rethink AI", "url": "https://www.bizplug.ai", "support_email": "info@bizplug.ai", "github": ["msg2ai"] },
+  "contract": "stay/1",
+  "systems": ["Lodgify"],
+  "spans": ["nights"],
+  "capabilities": ["units", "calendar", "quote", "book"],
+  "base_url": "https://stays.adapters.bizplug.ai/lodgify",
+  "jwks_url": "https://stays.adapters.bizplug.ai/lodgify/.well-known/jwks.json",
+  "checkout": ["partner_link", "host_confirms"],
+  "booking_hosts": ["stays.adapters.bizplug.ai"],
+  "connect": {
+    "kind": "fields",
+    "fields": [
+      { "key": "api_key", "label": "Lodgify API key", "type": "secret", "help": "The Public API key of your Lodgify account.", "required": true },
+      { "key": "booking_url", "label": "Your booking page (optional)", "type": "url", "help": "Where guests book and pay on your own site. May use {property_id}, {room_type_id}, {check_in}, {check_out}, {adults}, {children}, {guests}. Empty: guests send a booking request to your Lodgify inbox.", "required": false },
+      { "key": "property_ids", "label": "Lodgify property IDs (optional)", "type": "text", "help": "Only these properties, separated by commas. Empty offers your active properties (the first 50 rentals). All of them must be priced in one currency.", "required": false }
+    ]
+  },
+  "pricing": { "model": "free" },
+  "source": "https://github.com/msg2ai/bizplug-plugins/tree/main/community/integrations/lodgify",
+  "license": "MIT",
+  "docs_url": "https://github.com/msg2ai/bizplug-plugins/blob/main/community/integrations/lodgify/README.md",
+  "added": "2026-12-02"
+}
