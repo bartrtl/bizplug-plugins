@@ -4,7 +4,6 @@
 import { isPreviewSlug, previewPlugins } from "@/lib/preview-registry";
 import { industries, type Industry } from "@/lib/industries";
 import { getFunction, type Engine, type IndustryFunction, type Span } from "@/lib/industry-functions";
-import { pricing } from "@/lib/pricing";
 import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
@@ -624,7 +623,6 @@ export function pluginJson(p: IndustryPlugin) {
           test_cases: p.testCases,
           demo_recording_url: null,
         },
-        publication: { status: "draft", pricing: `${pricing.plugin.monthlyLabel}/month or ${pricing.plugin.annualLabel}/year` },
       },
     },
   };
@@ -681,7 +679,6 @@ export function directoryPluginJson(d: DirectoryDef) {
           ],
           demo_recording_url: null,
         },
-        publication: { status: "draft", pricing: "free" },
       },
     },
   };
