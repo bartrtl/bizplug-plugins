@@ -86,6 +86,10 @@ Any host that runs a Node server works (a container, Render, Fly.io, Railway, a 
 `node:http` wrapper around `createApp` in `app.ts`, a fetch-style `Request → Response` handler, if you prefer to
 mount it elsewhere.
 
+Give each adapter a database of its own: the collections (`connections`, `jtis`, `offers`) have no prefix, so two
+adapters in one database would mix their records. It can be on a cluster that other things use, with a database
+user that can read and write this database only.
+
 ## Connect a business
 
 In the BizPlug portal, the business opens **Integrations**, picks **Guesty (open-source adapter)** and fills in:
