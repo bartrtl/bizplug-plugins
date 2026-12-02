@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bizplug-startup-ecosystem-hubs",
-  "version": "0.80.0",
+  "version": "0.81.0",
   "description": "The startup ecosystem hubs plug-in from BizPlug. Main function: programs, events and resources for founders. It works from the business's own published profile, covering the hub's programs for founders, upcoming events, guides and reports, the partner organizations, funders and investors in its ecosystem, and how to reach the team, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Share only what the hub has published about its programs, events, resources and partners. Never promise a place in a program, an introduction to an investor, funding or a grant, and never give investment advice. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
   "author": {
     "name": "Bart Cant - msg2ai",

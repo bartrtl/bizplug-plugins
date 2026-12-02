@@ -154,21 +154,22 @@ const WHATSAPP: Addon = {
   link: { label: "How WhatsApp works with your plug-in", href: "/how-to/requests/whatsapp" },
 };
 
-const WHATSAPP_PREPARE = [
-  "The phone number your business wants to use on WhatsApp, and whether it is already used in WhatsApp or the WhatsApp Business app.",
-  "Who answers customers there, and in which hours.",
-];
 const CONCIERGE_LINK = { label: "How WhatsApp works with your plug-in", href: "/how-to/requests/whatsapp" };
+// Ordering and booking on WhatsApp (0.81.0), set up by the client alone in one of two ways: its msg2ai assistant with
+// its own API key (msg2ai-connect.ts), or a filled-in message to its own number (client-integrations.ts `handoff`).
 const WHATSAPP_READY: Addon = {
-  id: "whatsapp-concierge", name: "WhatsApp ordering and booking", group: "chat", status: "setup",
-  what: "Customers finish their order or booking on WhatsApp with your business, through msg2ai.",
+  id: "whatsapp-concierge", name: "WhatsApp ordering and booking", group: "chat", status: "included",
+  what: "Customers finish their order or booking with your business on WhatsApp: through your msg2ai assistant, or as a message to your own number.",
+  needs: ["Either a msg2ai account with a WhatsApp assistant and an API key (scopes assistants:read and briefs:write), or a phone number that is on WhatsApp or WhatsApp Business."],
+  value: "A customer who chose an order or a stay in ChatGPT or Claude continues with you on WhatsApp in one tap, with what they chose already there, and without giving a name or email first.",
   steps: [
-    "Open WhatsApp ordering and booking under Integrations, press Request, and request your deploy.",
-    "BizPlug contacts you to connect your business's WhatsApp number through msg2ai, the WhatsApp service of the company behind BizPlug.",
-    "Once it is connected, the plug-in gives your customer a WhatsApp link to finish the order or booking with your business there. The assistant then asks for no name or email.",
-    "Try it on your test plug-in before you request production.",
+    "With msg2ai: in msg2ai, create an API key with the scopes assistants:read and briefs:write and copy it. Paste it under Way 1 and press Check and save. BizPlug asks msg2ai whether the key holds both scopes and which of your assistants have a WhatsApp number, and saves the key, encrypted, only then. Pick the assistant that receives them.",
+    "Without msg2ai: enter your business's WhatsApp number with its country code under Way 2 and press Save. The customer then gets a WhatsApp link to that number with the order or booking written out, and sends it as a message.",
+    "The way you saved last is the one in use. Press Try it with a sample to get the link a customer would get, and open it on your phone. Nothing is sent until you press send in WhatsApp.",
+    "With msg2ai, the plug-in hands your assistant what the customer chose (the items or the room, the dates, the party and the total; nothing about the customer) and gives the customer a code. When they send it, your assistant answers with what they chose, and you confirm it there. With a message, the text is the customer's own: check it against your list, since they can change it before sending.",
+    "Either way the assistant asks for no name or email, no request is emailed to you for it, and nothing is ordered or booked until you confirm it on WhatsApp. msg2ai is a separate product with its own plan.",
+    "It works from plug-in version 0.81.0. If your plug-in runs an older version, press Upgrade on its Overview tab.",
   ],
-  prepare: WHATSAPP_PREPARE,
   link: CONCIERGE_LINK,
 };
 // The business's assistant in msg2ai, the WhatsApp service of the company behind BizPlug: the client enters the

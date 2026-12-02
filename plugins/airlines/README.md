@@ -1,6 +1,6 @@
 # BizPlug Airlines
 
-Version 0.80.0. Flight status and support requests for airlines businesses.
+Version 0.81.0. Flight status and support requests for airlines businesses.
 
 - Main function: Flight status and support requests
 - MCP server URL: `https://mcp.bizplug.ai/plugin/airlines` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.80.0. Flight status and support requests for airlines businesses.
 
 ## Changes
 
+- **0.81.0** (2 December 2026): Pickup orders and stays by the night can be finished with your business on WhatsApp, set up by you: through your msg2ai assistant with your own API key, or as a message to your own number.
 - **0.80.0** (1 December 2026): A plug-in that reads its rooms or homes from a property management system (PMS) names that system when it says where the open nights and the signed price come from.
 - **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
