@@ -9,7 +9,7 @@ import { CONVEX_PATH, CONVEX_SECRET_ENV, CONVEX_TABLE } from "@/lib/convex-table
 import { SUPABASE_SQL, SUPABASE_TABLE } from "@/lib/supabase-table";
 
 export type AddonStatus = "included" | "setup" | "custom";
-export type AddonGroup = "requests" | "chat" | "website" | "ticketing" | "forms" | "payments" | "calendars" | "reviews" | "social" | "access";
+export type AddonGroup = "requests" | "chat" | "website" | "pms" | "ticketing" | "forms" | "payments" | "calendars" | "reviews" | "social" | "access";
 
 export type Addon = {
   id: string;
@@ -55,12 +55,14 @@ export const ADDON_STATUS_NOTE: Record<AddonStatus, string> = {
 /** A line under a group's heading, where its tiles are easy to mistake for something else. */
 export const ADDON_GROUP_HINT: Partial<Record<string, string>> = {
   "Where your customers' requests are sent": "When a customer sends a request from your plug-in, a copy goes to every tool you switch on here. These tools receive requests only: they do not bring your own information into the plug-in. That is done on the Data tab.",
+  "Property management systems (PMS)": "Your rooms or homes, open nights and prices read from your own booking system, through an integration a partner built for it. Each system that has one is listed in the tile below.",
 };
 
 export const ADDON_GROUP_LABEL: Record<AddonGroup, string> = {
   requests: "Where your customers' requests are sent",
   chat: "Chat with your customers",
   website: "Booking from your website",
+  pms: "Property management systems (PMS)",
   ticketing: "Event-specific tools",
   forms: "Forms",
   payments: "Payment pages",
@@ -508,7 +510,7 @@ const DIRECT_OFFERS: Addon = {
 // Partner integrations (plug-in 0.77.0, stay-provider.ts): plug-ins booked by the night. One tile for every listing in
 // the two public repositories (integration-listings.ts); the panel lists them, so a new partner needs no change here.
 const PARTNER_STAYS: Addon = {
-  id: "partner-stays", name: "Partner integrations", group: "website", status: "included",
+  id: "partner-stays", name: "Partner integrations", group: "pms", status: "included",
   what: "Your rooms or homes, open nights and nightly prices straight from your booking system, through an integration a partner built for it. Before a guest books, your booking system signs the exact price.",
   needs: ["A partner integration listed for your booking system (property management system). Some are free and open source; a paid one is billed to you by its partner, not by BizPlug."],
   steps: [

@@ -1,6 +1,6 @@
 # BizPlug Chambers of Commerce & Business Associations
 
-Version 0.79.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
+Version 0.80.0. Chamber information, membership enquiries and member businesses for chambers of commerce & business associations businesses.
 
 - Main function: Chamber information, membership enquiries and member businesses
 - MCP server URL: `https://mcp.bizplug.ai/plugin/chambers` (streamable HTTP, no sign-in)
@@ -38,6 +38,7 @@ Version 0.79.0. Chamber information, membership enquiries and member businesses 
 
 ## Changes
 
+- **0.80.0** (1 December 2026): A plug-in that reads its rooms or homes from a property management system (PMS) names that system when it says where the open nights and the signed price come from.
 - **0.79.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: reservations for shops, tickets for parks and museums, consultations for law and tax firms, service visits for trades, and more.
 - **0.78.0** (1 December 2026): Your plug-in's tools and menu in your industry's own words: date holds for venues, consultations for wedding services, quotes from a licensed agent for insurance, fees for crypto services, plans for telecoms.
 - **0.77.0** (1 December 2026): Your rooms or homes, open nights and prices straight from your booking system, through a partner integration you connect.
