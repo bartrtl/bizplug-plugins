@@ -1,0 +1,27 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "hospitable-self-hosted",
+  "kind": "open",
+  "name": "Hospitable (your own adapter)",
+  "summary": "Your Hospitable properties, open nights and nightly prices in your plug-in, from an adapter you run yourself. Quotes need a Direct plan.",
+  "partner": { "name": "Example Host", "url": "https://host.example", "support_email": "stays@host.example" },
+  "contract": "stay/1",
+  "systems": ["Hospitable"],
+  "spans": ["nights"],
+  "capabilities": ["units", "calendar", "quote"],
+  "base_url": "https://stay.host.example",
+  "jwks_url": "https://stay.host.example/.well-known/jwks.json",
+  "checkout": ["partner_link"],
+  "booking_hosts": ["stay.host.example"],
+  "connect": {
+    "kind": "fields",
+    "fields": [
+      { "key": "access_token", "label": "Hospitable access token", "type": "secret", "help": "In Hospitable: Apps, API access, Add new. It needs read and write.", "required": true },
+      { "key": "property_ids", "label": "Hospitable property IDs (optional)", "type": "text", "help": "Only these properties, separated by commas. Empty offers your listed properties that have a guest capacity (the first 50).", "required": false }
+    ]
+  },
+  "pricing": { "model": "free" },
+  "source": "https://github.com/msg2ai/bizplug-plugins/tree/main/community/integrations/hospitable",
+  "license": "MIT",
+  "added": "2026-12-01"
+}

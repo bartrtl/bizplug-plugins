@@ -1,0 +1,18 @@
+{
+  "data": {
+    "quote_id": "40c9b4fe-6594-4020-8593-886cb91ca35f",
+    "booking_url": "https://booking.hospitable.com/book/external/0e8a6a53-9c1f-4b7e-a4a1-3f1d2c5b7a10/40c9b4fe-6594-4020-8593-886cb91ca35f",
+    "currency": "USD",
+    "financials": {
+      "taxes": [{ "amount": 3992, "formatted": "$39.92", "label": "Lodging taxes", "category": "Pass-through taxes" }],
+      "fees": [{ "amount": 5000, "formatted": "$50.00", "label": "Cleaning fee", "category": "Guest fees" }],
+      "discounts": [{ "amount": -1000, "formatted": "$-10.00", "label": "Promo code (1234)", "category": "Promotion Discount" }],
+      "totals": {
+        "sub_total": [{ "label": "Sub Total", "category": "Total payment", "amount": 34920, "formatted": "$349.20" }],
+        "total_fees": [{ "label": "Total Fees", "category": "Total payment", "amount": 5000, "formatted": "$50.00" }],
+        "total": [{ "label": "Total Price", "category": "Guest total price", "amount": 42912, "formatted": "$429.12" }],
+        "total_without_taxes": [{ "label": "Total without taxes", "category": "Total payment", "amount": 38920, "formatted": "$389.20" }]
+      }
+    }
+  }
+}

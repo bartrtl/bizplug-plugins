@@ -1,0 +1,22 @@
+{
+  "schema": "bizplug-integration/1",
+  "id": "hospitable",
+  "kind": "open",
+  "name": "Hospitable (open-source adapter)",
+  "summary": "Your Hospitable properties, open nights and nightly prices in your plug-in. On a Hospitable Direct plan, also its own quote and booking link.",
+  "partner": { "name": "Rethink AI", "url": "https://www.bizplug.ai", "support_email": "info@bizplug.ai", "github": ["msg2ai"] },
+  "contract": "stay/1",
+  "systems": ["Hospitable"],
+  "spans": ["nights"],
+  "capabilities": ["units", "calendar", "quote"],
+  "base_url": "https://hospitable.adapters.bizplug.ai",
+  "jwks_url": "https://hospitable.adapters.bizplug.ai/.well-known/jwks.json",
+  "checkout": ["partner_link"],
+  "booking_hosts": ["hospitable.adapters.bizplug.ai"],
+  "connect": { "kind": "redirect", "url": "https://hospitable.adapters.bizplug.ai/connect" },
+  "pricing": { "model": "free" },
+  "source": "https://github.com/msg2ai/bizplug-plugins/tree/main/community/integrations/hospitable",
+  "license": "MIT",
+  "docs_url": "https://github.com/msg2ai/bizplug-plugins/blob/main/community/integrations/hospitable/README.md",
+  "added": "2026-12-01"
+}
