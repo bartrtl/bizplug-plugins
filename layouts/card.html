@@ -3821,19 +3821,34 @@ function render() {
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" && el.tagName !== "TEXTAREA") { e.preventDefault(); const b = el.dataset.enter ? app.querySelector('[data-act="' + el.dataset.enter + '"]') : app.querySelector(".primary"); if (b) b.click(); } });
   });
   translateCard(app);
-  try { oa() && oa().notifyIntrinsicHeight && oa().notifyIntrinsicHeight(document.body.scrollHeight); } catch (e) {}
+  // Told only when it changed: each report can make the host resize the frame.
+  const h = document.body.scrollHeight;
+  if (h !== state.toldH) { state.toldH = h; try { oa() && oa().notifyIntrinsicHeight && oa().notifyIntrinsicHeight(h); } catch (e) {} }
 }
 
 if (window.openai) {
   load();
   receive(oa().toolOutput);
+  // ChatGPT sends this whenever any of its globals changes, many times while a card is open (its height, its
+  // safe area, the card's own saved state). The card is drawn again only for what it reads: new tool output, the
+  // theme, the language or full screen. Drawing it again for each of them made an open side panel repaint itself
+  // about once a second while the chat had the focus.
   window.addEventListener("openai:set_globals", (e) => {
     const gl = (e && e.detail && e.detail.globals) || {};
-    if (gl.toolOutput) receive(gl.toolOutput); else render();
+    if (gl.toolOutput) receive(gl.toolOutput);
+    else if ("theme" in gl || "locale" in gl || "displayMode" in gl) render();
   }, { passive: true });
 }
-let resizeT = 0;
-window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (state.plugin) render(); }, 120); }, { passive: true });
+// The layout depends on the width only (side by side from 640 px, split in full screen from 900 px); a change of
+// height, as when the host resizes the frame to the height the card reported, only moves an open side panel.
+let resizeT = 0, lastW = window.innerWidth;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    if (!state.plugin) return;
+    if (window.innerWidth !== lastW) { lastW = window.innerWidth; render(); } else placeSheet(document.querySelector(".fly .sheet"));
+  }, 120);
+}, { passive: true });
 // A logo that fills its own square (opaque corners, e.g. a dark tile with the name in it) is drawn edge to edge in
 // its rounded tile; one on a transparent background keeps the white tile, so a dark logo stays readable on the card.
 // The logo route allows CORS (logo-response.ts), so its corners can be read; if not, nothing changes.
