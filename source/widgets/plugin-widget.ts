@@ -1031,7 +1031,8 @@ function header() {
   // 0.25.0: the business's own logo in place of the store icon; the store icon comes back if the logo fails to load (render).
   const mark = !d.bound ? MARK : d.logo && d.logoWide ? '<span class="wm"><img src="' + esc(d.logo) + '" alt="' + esc(d.title || "") + '" data-fallback="store"></span>' : d.logo ? '<span class="ic logo"><img src="' + esc(d.logo) + '" alt="' + esc(d.title || "") + '" data-fallback="store"' + (/[?&]c=1/.test(d.logo) ? ' crossorigin="anonymous" data-fit' : "") + '></span>' : '<span class="ic">' + icon("store") + "</span>";
   // 0.21.0: the business's own picture above the menu, from BizPlug's site (card-banner.ts); removed if it fails to load (render).
-  const banner = d.banner && state.view === "menu" ? '<img class="banner" src="' + esc(d.banner) + '" alt="' + esc(d.title || "") + '">' : "";
+  // In full screen the menu stays on the left while a screen is open on the right, so the banner stays with it.
+  const banner = d.banner && (state.view === "menu" || splitOn()) ? '<img class="banner" src="' + esc(d.banner) + '" alt="' + esc(d.title || "") + '">' : "";
   return banner + '<div class="glow"></div><div class="head">' + mark + '<div><div class="t">' + esc(d.title || "Plug-in") + '</div><div class="s">' + esc(d.subtitle) + "</div></div></div>";
 }
 // 0.75.0: the business's notices under its name (card-notices.ts), each closed with its ✕ and kept closed in this chat.
