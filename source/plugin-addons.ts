@@ -413,7 +413,7 @@ const CALENDARS: Addon[] = [
 // list them.
 const CHECKOUT_COMMON = [
   "After a customer sends an order or booking with a price, your plug-in opens a checkout page in your business's name, with the price from your published files. You are the merchant: the money goes to your account, never through BizPlug.",
-  "Your plug-in confirms the payment with the provider: on the page the customer returns to, when the customer asks for the status with their reference, and (for Stripe and Dibsy) from the provider's own notifications. You get an email when an order is paid. You still confirm the request itself.",
+  "Your plug-in confirms the payment with the provider: on the page the customer returns to, when the customer asks for the status with their reference, and (for Stripe, Dibsy and SkipCash) from the provider's own notifications. You get an email when an order is paid. You still confirm the request itself.",
   "Paid orders are listed under Payments on your plug-in page, where you can refund one in full or in part.",
   "It starts in test mode: no real money. Live payments are switched on per business once BizPlug has approved yours; then connect your live account the same way.",
   "Checkout shows from plug-in version 0.9.0. If your plug-in runs an older version, press Upgrade on your plug-in page.",
@@ -453,6 +453,23 @@ const DIBSY: Addon = {
     "If Stripe or Checkout.com is connected too, choose Dibsy as your payment provider when you add or open the plug-in.",
     ...CHECKOUT_COMMON,
     "Keep your published prices in Qatari riyals (QAR), and ask Dibsy before using another currency.",
+  ],
+  link: { label: "How checkout works", href: "/how-to/requests/stripe-checkout" },
+};
+
+const SKIPCASH: Addon = {
+  id: "skipcash", name: "SkipCash", group: "payments", status: "included",
+  what: "Customers pay for an order or booking on a SkipCash payment page, on your own SkipCash account. For businesses in Qatar, with prices in Qatari riyals. Sandbox only for now.",
+  needs: ["A SkipCash merchant account in your business's name.", "Its sandbox Client ID, Key ID, Key Secret and Webhook Key."],
+  steps: [
+    "In the SkipCash merchant portal, enable Sandbox under Online Payments and copy the Client ID, Key ID, Key Secret and Webhook Key.",
+    "Paste all four and press Save. They are stored encrypted and not shown again; save the fields empty to disconnect.",
+    "If another provider is connected too, choose SkipCash as your payment provider when you add or open the plug-in.",
+    "After a customer sends an order or booking with a price, the Pay now link asks for their name, email and phone, which SkipCash requires, and then opens SkipCash's payment page. You are the merchant: the money goes to your account, never through BizPlug.",
+    CHECKOUT_COMMON[1],
+    "Paid orders are listed under Payments on your plug-in page. Refund them in the SkipCash merchant portal.",
+    "Sandbox only: no real money. Keep your published prices in Qatari riyals (QAR).",
+    CHECKOUT_COMMON[4],
   ],
   link: { label: "How checkout works", href: "/how-to/requests/stripe-checkout" },
 };
@@ -597,7 +614,7 @@ const TICKET_TAILOR: Addon = {
   link: { label: "How Ticket Tailor works with your plug-in", href: "/how-to/plug-in/ticket-tailor" },
 };
 
-export const GUIDED_ADDONS = { passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, dibsy: DIBSY, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, convex: CONVEX, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, calendarLimit };
+export const GUIDED_ADDONS = { passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, dibsy: DIBSY, skipcash: SKIPCASH, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, convex: CONVEX, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, calendarLimit };
 
 /** The add-ons offered for a plug-in, by what its engine does. */
 export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] {
@@ -606,7 +623,7 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] 
   const concierge = engine === "order" || (engine === "stay" && span === "nights") ? WHATSAPP_READY : MSG2AI_ASSISTANT;
   // Checkout where a request carries a firm price: an order, a booked service, or a stay (stripe-checkout.ts).
   // Events take no payment for now (show; client-integrations.ts keeps payments off for them too).
-  const checkout = !show && (engine === "order" || engine === "appt" || engine === "stay") ? [STRIPE_CHECKOUT, CHECKOUT_COM, DIBSY] : [];
+  const checkout = !show && (engine === "order" || engine === "appt" || engine === "stay") ? [STRIPE_CHECKOUT, CHECKOUT_COM, DIBSY, SKIPCASH] : [];
   const links = show ? LINK_ADDONS.filter((a) => a.group !== "payments") : LINK_ADDONS;
   const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS, PARTNER_STAYS] : [];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.

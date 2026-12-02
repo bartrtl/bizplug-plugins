@@ -1417,7 +1417,7 @@ export type UpgradeContext = {
   reviews?: boolean;
   /** The member list can be ranked (industry-functions.ts `shortlist`, Startup Directories). */
   shortlist?: boolean;
-  /** A Stripe, Checkout.com or Dibsy account is connected and payments are not switched off. */
+  /** A Stripe, Checkout.com, Dibsy or SkipCash account is connected and payments are not switched off. */
   checkout: boolean;
   /** A software product (industry-functions.ts `software`). */
   software: boolean;
