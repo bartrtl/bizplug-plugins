@@ -8,7 +8,7 @@ import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
 
-export const PLUGIN_VERSION = "0.82.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.83.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -43,7 +43,7 @@ export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" 
  * published its programme (from 0.18.0), and "venue" options the menu of a venue; plugin-mcp.ts shows one of the two.
  * `hidden`: the card needs the option (a demo request is sent from the open times) but draws no button for it.
  */
-export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string };
+export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string; /** 0.83.0 (`contactWords`): the Contact option's words for every industry, kept when the industry gives its own. */ contactBefore?: { title: string; example: string } };
 
 export type IndustryPlugin = {
   slug: string;
@@ -284,6 +284,7 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
         { tool: ITINERARY_TOOLS.find, kind: "trips", title: dmc ? "Sample packages" : "Itineraries", description: dmc ? "Sample packages day by day with pictures, and what each costs." : "The itineraries day by day with pictures: where you go, where you stay and what is included.", example: dmc ? "Show me a 10-day Peru package with Machu Picchu" : "Show me the river cruise day by day" },
       ]
     : [];
+  const contact: MenuOption = { tool: "get_contact", kind: "contact", title: "Contact the business", description: "Phone, email, website and opening hours.", example: "How do I contact the business?" };
   const members: MenuOption[] = fn.members
     ? [{ tool: MEMBERS_TOOL, kind: "members" as const, title: "Members", description: "The member businesses here, when the business has published its member list: find one by name, kind of business, or what you need or offer, and contact it directly.", example: "Which member businesses here could help with web design?" }]
     : [];
@@ -302,7 +303,8 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
     { tool: FORM_TOOL, kind: "forms", title: "Forms", description: "The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.", example: "I would like to apply." },
     // 0.30.0, every industry: the business's social media, shown only for a business that published it.
     { tool: "get_business_info", kind: "social", title: "Social media", description: "The latest posts from the business's social media, with their pictures, and where to follow it.", example: "What has the business posted lately?" },
-    { tool: "get_contact", kind: "contact", title: "Contact the business", description: "Phone, email, website and opening hours.", example: "How do I contact the business?" },
+    // 0.83.0: the industry's own words for it (hotels: Contact the concierge), keeping these for an older version.
+    fn.contactWords ? { ...contact, ...fn.contactWords, contactBefore: { title: contact.title, example: contact.example } } : contact,
   ];
 }
 

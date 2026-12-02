@@ -1,6 +1,6 @@
 # BizPlug Hospitality & Hotels
 
-Version 0.82.0. Room availability, rates and booking requests for hospitality & hotels businesses.
+Version 0.83.0. Room availability, rates and booking requests for hospitality & hotels businesses.
 
 - Main function: Room availability, rates and booking requests
 - MCP server URL: `https://mcp.bizplug.ai/plugin/hospitality` (streamable HTTP, no sign-in)
@@ -18,7 +18,7 @@ Version 0.82.0. Room availability, rates and booking requests for hospitality & 
 - **Booking status**: Check a booking request with its reference.
 - **Forms**: The business's own forms, such as an application, a registration or a survey, opened with what you already said filled in.
 - **Social media**: The latest posts from the business's social media, with their pictures, and where to follow it.
-- **Contact the business**: Phone, email, website and opening hours.
+- **Contact the concierge**: Phone, email, website and opening hours.
 
 ## Tools
 
@@ -40,6 +40,7 @@ Version 0.82.0. Room availability, rates and booking requests for hospitality & 
 
 ## Changes
 
+- **0.83.0** (2 December 2026): A hotel's plug-in names its contact option Contact the concierge.
 - **0.82.0** (2 December 2026): Turkish as a card language, next to the fourteen languages a card could already offer besides English.
 - **0.81.0** (2 December 2026): Pickup orders and stays by the night can be finished with your business on WhatsApp, set up by you: through your msg2ai assistant with your own API key, or as a message to your own number.
 - **0.80.0** (1 December 2026): A plug-in that reads its rooms or homes from a property management system (PMS) names that system when it says where the open nights and the signed price come from.

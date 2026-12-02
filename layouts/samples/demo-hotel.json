@@ -44,9 +44,9 @@
     {
       "tool": "get_contact",
       "kind": "contact",
-      "title": "Contact the business",
+      "title": "Contact the concierge",
       "description": "Phone, email, website and opening hours.",
-      "example": "How do I contact the business?"
+      "example": "How do I contact the concierge?"
     }
   ],
   "plugin": {
