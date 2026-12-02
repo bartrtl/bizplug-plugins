@@ -122,8 +122,27 @@ npm start              # PORT, default 8787
 The key set is served at `<base_url>/.well-known/jwks.json` (the listing's `jwks_url`). `server.ts` is a thin
 `node:http` wrapper around `createApp` in `app.ts`, a fetch-style `Request → Response` handler.
 
-**On Vercel.** `Dockerfile.vercel` runs the same server as a container image: create a project with this folder as
-its root directory, set the variables above, and add the host of `ADAPTER_BASE_URL` as the project's domain. The image listens on port 80; set `PORT` for another one.
+**The database.** Give each adapter a database of its own: the collections (`connections`, `jtis`, `offers`,
+`attempts`) have no prefix, so two adapters in one database would mix their records. It can be on a cluster that
+other things use. Use a database user that can read and write this database only, and let the cluster accept
+connections from where the adapter runs. MongoDB makes the database at the first write.
+
+**On Vercel.** `Dockerfile.vercel` runs the same server as a container image. The image listens on port 80; set
+`PORT` for another one. In this order:
+
+1. Create a project with this folder as its root directory, and set the variables above for Production before the
+   first deployment. Vercel makes a new project's first deployment its production one, whatever you asked for, and
+   without `MONGODB_URI` the server stops at start and every call answers 500.
+2. Add the host of `ADAPTER_BASE_URL` as the project's domain. When the domain's DNS is somewhere else, add the
+   record Vercel shows there, a CNAME to `cname.vercel-dns.com` or the project's own target.
+3. Deploy to production from this folder (`vercel deploy --prod`), not from the repository's root: there is no
+   image to build there. A variable changed later takes effect at the next deployment, so deploy again.
+4. Check it: `<base_url>/.well-known/jwks.json` answers the key set, and `<base_url>/v1/status` with any bearer
+   token answers 401 `unauthorized`, which it can only do after asking the database.
+
+Vercel's standard deployment protection covers the project's `vercel.app` addresses, not its own domain, so it
+can stay on.
+`<base_url>/connect` answers 404 until both vendor credentials are set.
 
 The adapter has no rate limit of its own; put it behind a proxy that has one. Each Hospitable call is given 3.5
 seconds, because BizPlug waits 8 for a quote and a quote is a calendar and then a quote.
