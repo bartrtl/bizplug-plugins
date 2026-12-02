@@ -122,6 +122,9 @@ npm start              # PORT, default 8787
 The key set is served at `<base_url>/.well-known/jwks.json` (the listing's `jwks_url`). `server.ts` is a thin
 `node:http` wrapper around `createApp` in `app.ts`, a fetch-style `Request → Response` handler.
 
+**On Vercel.** `Dockerfile.vercel` runs the same server as a container image: create a project with this folder as
+its root directory, set the variables above, and add the host of `ADAPTER_BASE_URL` as the project's domain. The image listens on port 80; set `PORT` for another one.
+
 The adapter has no rate limit of its own; put it behind a proxy that has one. Each Hospitable call is given 3.5
 seconds, because BizPlug waits 8 for a quote and a quote is a calendar and then a quote.
 
@@ -215,7 +218,9 @@ This code is meant for the public repository [msg2ai/bizplug-plugins](https://gi
 in `community/integrations/hospitable/`, next to where its listing goes (`community/integrations/hospitable.json`).
 The listing (`listing/hospitable.json` here) is added by its own pull request once the adapter is deployed and
 Hospitable has approved the vendor application: its `base_url`, `jwks_url`, `booking_hosts` and `connect.url` name
-the deployed host, and a merged listing is offered to businesses within minutes.
+the deployed host (`https://stays.adapters.bizplug.ai/hospitable`, so the redirect URL to give Hospitable is
+`https://stays.adapters.bizplug.ai/hospitable/oauth/callback`), and a merged listing is offered to businesses within
+minutes.
 
 ## Licence
 
