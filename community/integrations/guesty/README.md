@@ -72,7 +72,7 @@ npm start              # PORT, default 8787
 | `ADAPTER_SIGNING_KEY` | Required. Ed25519 private key, PKCS8 PEM (`\n` for line breaks) or a JWK. Signs the offers |
 | `ADAPTER_KEY_ID` | The `kid` in the key set; default is the key's thumbprint |
 | `CONNECTION_SECRET_KEY` | Required. 32 bytes, base64: seals the Guesty client secrets and tokens |
-| `MONGODB_URI`, `MONGODB_DB` | Required in production (`bizplug_guesty` by default). Without it, development keeps everything in memory |
+| `MONGODB_URI`, `MONGODB_DB` | Required unless `ADAPTER_BASE_URL` is on localhost and `NODE_ENV` is not `production`, where everything is kept in memory (`bizplug_guesty` by default) |
 | `LISTING_ID` | The listing's `id`, the offers' `node_id`. Default `guesty` |
 | `BIZPLUG_KEYS_URL` | BizPlug's key set. Default `https://www.bizplug.ai/.well-known/bizplug-keys.json` |
 | `REQUIRE_SIGNED_READS` | `on` also requires BizPlug's signature on the read calls (always required on connect and book) |
@@ -86,9 +86,29 @@ Any host that runs a Node server works (a container, Render, Fly.io, Railway, a 
 `node:http` wrapper around `createApp` in `app.ts`, a fetch-style `Request → Response` handler, if you prefer to
 mount it elsewhere.
 
+The adapter answers only under the path of `ADAPTER_BASE_URL` (`https://stays.adapters.bizplug.ai/guesty/...`); any
+other path answers 404. When MongoDB cannot be reached at start, calls that need it answer 503 and the adapter
+connects again after five seconds; it does not have to be restarted.
+
 Give each adapter a database of its own: the collections (`connections`, `jtis`, `offers`) have no prefix, so two
 adapters in one database would mix their records. It can be on a cluster that other things use, with a database
 user that can read and write this database only.
+
+**On Vercel.** `Dockerfile.vercel` runs the same server as a container image, on port 80 (`PORT` for another one).
+In this order:
+
+1. Create a project with this folder as its root directory, and set the variables above for Production before the
+   first deployment (Vercel makes a new project's first deployment its production one).
+2. Deploy to production from this folder (`vercel deploy --prod`), not from the repository's root. A variable
+   changed later takes effect at the next deployment.
+3. When this adapter has the host of `ADAPTER_BASE_URL` to itself, add that host as the project's domain. When
+   adapters share a host, one project owns the domain and forwards `/guesty/` to this project, with the path kept;
+   give this project a domain of its own to forward to, because Vercel's deployment protection can refuse calls to
+   its `vercel.app` addresses. `ADAPTER_BASE_URL` stays the shared address, which is the one BizPlug signs for.
+4. Check it: `<base_url>/.well-known/jwks.json` answers the key set, and `<base_url>/v1/status` with a made-up
+   bearer token of 16 characters or more answers 401 `unauthorized`, which it can only do after asking the database.
+
+The adapter has no rate limit of its own; put it behind a proxy that has one.
 
 ## Connect a business
 

@@ -446,13 +446,17 @@ export function createApp(deps: AppDeps) {
   return async function handle(req: Request): Promise<Response> {
     try {
       const incoming = new URL(req.url);
+      // Only a plain path: "//host/..." would be read as another host, and is nobody's stay/1 call.
+      if (incoming.pathname.includes("//") || incoming.pathname.includes("\\")) throw new AdapterError("not_found", "Not a stay/1 call.");
       // The URL BizPlug called: this adapter's public origin, with the path and query as received.
-      const url = new URL(incoming.pathname + incoming.search, cfg.baseUrl.origin);
-      const path = basePath && url.pathname.startsWith(basePath) ? url.pathname.slice(basePath.length) || "/" : url.pathname;
+      const url = new URL(cfg.baseUrl.origin + incoming.pathname + incoming.search);
+      // Only under base_url's path: other adapters may share the host.
+      if (basePath && url.pathname !== basePath && !url.pathname.startsWith(`${basePath}/`)) throw new AdapterError("not_found", "Not a stay/1 call.");
+      const path = url.pathname.slice(basePath.length) || "/";
       const m = req.method;
-      if (m === "GET" && path.endsWith("/.well-known/jwks.json")) return json(200, { keys: [cfg.publicKey] }, { "cache-control": "public, max-age=3600" });
+      if (m === "GET" && path === "/.well-known/jwks.json") return json(200, { keys: [cfg.publicKey] }, { "cache-control": "public, max-age=3600" });
       const go = /^\/go\/([0-9a-f-]{36})$/.exec(path);
-      if (m === "GET" && go) return goTo(go[1]);
+      if (m === "GET" && go) return await goTo(go[1]);
       if (!path.startsWith("/v1/")) throw new AdapterError("not_found", "Not a stay/1 call.");
 
       const raw = m === "GET" || m === "DELETE" ? Buffer.alloc(0) : Buffer.from(await req.arrayBuffer());
