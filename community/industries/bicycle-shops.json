@@ -1,0 +1,184 @@
+{
+  "slug": "bicycle-shops",
+  "name": "Bicycle Shops & Repair",
+  "group": "Retail & food",
+  "engine": "appt",
+  "title": "Repair bookings",
+  "tools": {
+    "lookup": "find_repair_slots",
+    "request": "book_repair",
+    "status": "get_repair_status"
+  },
+  "noun": "repair",
+  "ask": "Can you fix a flat tyre today, and what does it cost?",
+  "covers": "repairs and prices, bikes for sale, rentals and opening hours",
+  "rule": "Never give safety advice on a repair; the mechanic checks the bike.",
+  "example": {
+    "business": "Spoke & Chain",
+    "item": "Flat tyre repair",
+    "price": "15.00"
+  },
+  "who": "Independent bike shops with a repair workshop.",
+  "author": "Bart Cant",
+  "github": "bartrtl",
+  "icon": "Bike",
+  "accent": "lime",
+  "page": {
+    "headline": "Repair bookings without the phone ringing in the workshop",
+    "problem": "A mechanic with a bike on the stand cannot answer the phone. A plug-in shows your repairs with their prices and the times you take bookings, and sends the repair request to your shop to confirm.",
+    "valueProps": [
+      "Repairs with prices::Your published repairs, how long each takes and what it costs.",
+      "Times you take bookings::Open times within your published hours.",
+      "Requests to the workshop::Repair, day and time arrive ready to confirm."
+    ],
+    "moments": [
+      "The flat tyre::A repair requested for this afternoon.",
+      "The service before a trip::A full service requested for Saturday.",
+      "The rental question::Answered from your profile.",
+      "Did you get my booking?::A reference check instead of a call."
+    ],
+    "journeys": [
+      "See repairs and prices",
+      "Find a time",
+      "Book a repair",
+      "Check the booking"
+    ],
+    "faqs": [
+      "Does it say what is wrong with the bike?::No. It never gives safety advice on a repair; the mechanic checks the bike.",
+      "Is the repair confirmed in the chat?::No. Your shop confirms every booking."
+    ]
+  },
+  "chat": {
+    "business": "Spoke & Chain",
+    "answer": [
+      "🔧|Flat tyre repair|30 min|$15.00",
+      "@Today: 14:00, *15:30, 16:00"
+    ],
+    "confirm": "15:30, please.",
+    "sent": "Flat tyre repair · Today 15:30 · $15.00"
+  },
+  "collections": [
+    {
+      "key": "bikes",
+      "tool": "find_bikes",
+      "title": "Bikes for sale",
+      "noun": "bike",
+      "description": "The bikes the shop has in stock, with their type, size and price.",
+      "ask": "Do you have a hybrid bike in size M?",
+      "layout": "grid",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Bike",
+          "type": "text",
+          "search": true,
+          "example": "Trailmaster Hybrid 3"
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "type": "choice",
+          "filter": true,
+          "example": "Hybrid"
+        },
+        {
+          "key": "size",
+          "label": "Frame size",
+          "type": "choice",
+          "filter": true,
+          "example": "M"
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "type": "number",
+          "example": "649"
+        },
+        {
+          "key": "about",
+          "label": "About it",
+          "type": "longtext",
+          "search": true,
+          "example": "An upright hybrid for commuting, with mudguards and a rack."
+        },
+        {
+          "key": "photo",
+          "label": "Photo",
+          "type": "image",
+          "example": "https://www.example.com/bikes/trailmaster-3.jpg"
+        },
+        {
+          "key": "page",
+          "label": "Product page",
+          "type": "link",
+          "example": "https://www.example.com/bikes/trailmaster-3"
+        }
+      ],
+      "sample": [
+        {
+          "name": "Trailmaster Hybrid 3",
+          "type": "Hybrid",
+          "size": "M",
+          "price": "649",
+          "about": "An upright hybrid for commuting, with mudguards and a rack."
+        },
+        {
+          "name": "Swift Road 105",
+          "type": "Road",
+          "size": "L",
+          "price": "1199",
+          "about": "A light road bike with 22 gears."
+        },
+        {
+          "name": "Little Rider 20",
+          "type": "Kids",
+          "size": "S",
+          "price": "289",
+          "about": "A 20-inch bike for ages 6 to 9."
+        }
+      ]
+    }
+  ],
+  "menuTitles": {
+    "lookup": "Repair times",
+    "request": "Book a repair",
+    "status": "Repair status"
+  },
+  "rules": [
+    "Never promise a repair is finished by a time; the workshop confirms it.",
+    "Bikes for sale are as the shop lists them; the shop confirms stock and the price."
+  ],
+  "cardTheme": "forest",
+  "forms": [
+    {
+      "key": "send_warranty_claim",
+      "title": "Warranty claim",
+      "when": "When a bike or part bought from the shop broke within its warranty.",
+      "fields": [
+        {
+          "key": "bike",
+          "label": "Bike or part",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "bought",
+          "label": "When you bought it",
+          "type": "date"
+        },
+        {
+          "key": "problem",
+          "label": "What went wrong",
+          "type": "textarea",
+          "required": true
+        },
+        {
+          "key": "receipt",
+          "label": "Do you have the receipt?",
+          "type": "boolean"
+        }
+      ],
+      "done": "The workshop replies within two working days."
+    }
+  ]
+}
