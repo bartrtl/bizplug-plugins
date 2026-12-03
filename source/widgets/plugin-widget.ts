@@ -2983,6 +2983,14 @@ function openOption(i) {
   if (o.kind === "account") { openAccount(o.key, ""); return; }
   // 0.33.0: one of the business's own forms. Where the card cannot run tools, the chat fills it in.
   if (o.kind === "customform") { if (!inCard() || !cform(o.key)) { ask(o.example); return; } state.cf = o.key; state.view = "cform"; render(); return; }
+  // 0.90.0 (reservations.ts): Make a reservation opens the business's booking page, or its own form for it.
+  if (o.kind === "reserve") {
+    const t = o.reserve || {};
+    const link = t.link ? (p().actions || []).find((a) => a.key === t.link) : null;
+    if (link) { openLink(link.href); return; }
+    if (t.form && (p().forms || []).some((f) => f.id === t.form)) { state.data.forms = { items: p().forms }; state.formSel = t.form; state.view = "forms"; render(); return; }
+    ask(o.example); return;
+  }
   if (o.kind === "contact") { run(o.tool, {}, o.example); return; }
   // 0.74.0: the business's WA Survey opens its short form: the customer's own WhatsApp number and their agreement.
   if (o.kind === "survey") { if (!inCard()) { ask(o.example); return; } state.view = "survey"; render(); return; }

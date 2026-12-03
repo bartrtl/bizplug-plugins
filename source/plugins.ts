@@ -8,8 +8,9 @@ import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
 import { MENU_CARD_TOOL, menuCardWords } from "@/lib/menu-card";
+import { RESERVATION_FORM, RESERVE_OPTION } from "@/lib/reservations";
 
-export const PLUGIN_VERSION = "0.89.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.90.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -36,7 +37,7 @@ export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: bo
 
 /** One option of a plug-in's menu: what show_menu returns in ChatGPT and what the plug-in pages list. */
 /** `kind` tells the ChatGPT card (widgets/plugin-widget.ts) which inputs the option asks for. */
-export type MenuKind = "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
+export type MenuKind = "reserve" | "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
 /**
  * `only`: on a software plug-in (industry-functions.ts `software`), the option belongs to the menu from plug-in
  * 0.15.0 ("software") or to the menu before it ("legacy"); plugin-mcp.ts shows the one a business's version has.
@@ -44,7 +45,7 @@ export type MenuKind = "dishes" | "lookup" | "request" | "question" | "status" |
  * published its programme (from 0.18.0), and "venue" options the menu of a venue; plugin-mcp.ts shows one of the two.
  * `hidden`: the card needs the option (a demo request is sent from the open times) but draws no button for it.
  */
-export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string; /** 0.83.0 (`contactWords`): the Contact option's words for every industry, kept when the industry gives its own. */ contactBefore?: { title: string; example: string } };
+export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.90.0 (reservations.ts): what Make a reservation opens: one of the business's saved links, by key, or one of its linked forms, by id. Set per request. */ reserve?: { link?: string; form?: string }; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string; /** 0.83.0 (`contactWords`): the Contact option's words for every industry, kept when the industry gives its own. */ contactBefore?: { title: string; example: string } };
 
 export type IndustryPlugin = {
   slug: string;
@@ -298,6 +299,9 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
   // business that published it.
   const mw = menuCardWords(fn.slug);
   const dishes: MenuOption[] = mw ? [{ tool: MENU_CARD_TOOL, kind: "dishes", title: mw.title, description: mw.description, example: mw.example }] : [];
+  // 0.90.0 (reservations.ts): Make a reservation, shown only for a business with a booking page or a linked form
+  // for it (plugin-mcp.ts). BizPlug's own reservation form is a form like the others, not this option.
+  const reserve: MenuOption[] = fn.reservations ? [{ tool: "get_contact", kind: "reserve", ...RESERVE_OPTION }] : [];
   // 0.50.0, tour operators and DMCs: the itineraries and My trip first (itinerary.ts).
   const dmc = fn.itinerary === "dmc";
   const itinerary: MenuOption[] = fn.itinerary
@@ -316,7 +320,7 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
     : [];
   return [
     ...(fn.shortlist ? [...members, ...shortlist] : []),
-    ...(fn.infoFirst ? [question, ...showcase, step(1), step(0), ...visits] : [...itinerary, step(0), ...dishes, ...concierge, step(1), ...visits, question]),
+    ...(fn.infoFirst ? [question, ...showcase, step(1), step(0), ...visits] : [...itinerary, step(0), ...dishes, ...reserve, ...concierge, step(1), ...visits, question]),
     step(2),
     // 0.62.0: the industry's own collections, after the request, each only for a business that published rows (plugin-mcp.ts).
     ...(fn.collections ?? []).map((c) => ({ tool: c.tool, kind: "collection" as const, key: c.key, title: c.title, description: c.description, example: c.ask })),
@@ -610,7 +614,7 @@ export const displayTools = (p: IndustryPlugin) => {
  * The tool names a business's own Form Tool form may not take: the plug-in's tools and, from 0.64.0, its industry's
  * forms (industry-functions.ts `forms`). The portal, the data API and profile-check.ts check against this.
  */
-export const takenFormNames = (industry: string): string[] => [...(getPlugin(industry)?.tools.map((t) => t.name) ?? []), ...(getFunction(industry)?.forms?.map((f) => f.key) ?? []), ...(getFunction(industry)?.reviews ? [REVIEW_FORM.key] : [])];
+export const takenFormNames = (industry: string): string[] => [...(getPlugin(industry)?.tools.map((t) => t.name) ?? []), ...(getFunction(industry)?.forms?.map((f) => f.key) ?? []), ...(getFunction(industry)?.reservations ? [RESERVATION_FORM.key] : []), ...(getFunction(industry)?.reviews ? [REVIEW_FORM.key] : [])];
 
 export function getPlugin(slug: string) {
   return plugins.find((p) => p.slug === slug) ?? (isPreviewSlug(slug) ? previewPlugins.get(slug) : undefined);

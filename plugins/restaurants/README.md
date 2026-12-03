@@ -1,6 +1,6 @@
 # BizPlug Restaurants & Food Service
 
-Version 0.89.0. Order ahead and takeaway for restaurants & food service businesses.
+Version 0.90.0. Order ahead and takeaway for restaurants & food service businesses.
 
 - Main function: Order ahead and takeaway
 - MCP server URL: `https://mcp.bizplug.ai/plugin/restaurants` (streamable HTTP, no sign-in)
@@ -11,6 +11,7 @@ Version 0.89.0. Order ahead and takeaway for restaurants & food service business
 
 - **Menu and prices**: See the menu, with prices.
 - **Menu**: The dishes and drinks, as the business publishes them.
+- **Make a reservation**: Book a table: the restaurant's own booking page or form.
 - **Place an order**: Send your order. The restaurant confirms it and takes payment itself.
 - **Ask a question**: Answers from the business's own information: menu, allergens, hours and reservation requests.
 - **Order status**: Check an order with its reference.
@@ -35,6 +36,7 @@ Version 0.89.0. Order ahead and takeaway for restaurants & food service business
 
 ## Changes
 
+- **0.90.0** (3 December 2026): Restaurants: a Make a reservation button that opens your OpenTable or other booking page, your own form, or BizPlug's reservation form.
 - **0.89.0** (3 December 2026): Appointments in pictures: med spas, gyms, salons, clinics and every business that takes appointments can show each treatment, class or service with its own photo.
 - **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.
 - **0.87.0** (3 December 2026): The Grand Hotel layout now styles every screen of your card, not only the menu: your guide, rooms, calendar and forms.

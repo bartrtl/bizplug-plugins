@@ -1,6 +1,6 @@
 # BizPlug School Clubs
 
-Version 0.89.0. Find a club and see what is on for school clubs businesses.
+Version 0.90.0. Find a club and see what is on for school clubs businesses.
 
 - Main function: Find a club and see what is on
 - MCP server URL: `https://mcp.bizplug.ai/plugin/school-clubs` (streamable HTTP, no sign-in)
@@ -36,6 +36,7 @@ Version 0.89.0. Find a club and see what is on for school clubs businesses.
 
 ## Changes
 
+- **0.90.0** (3 December 2026): Restaurants: a Make a reservation button that opens your OpenTable or other booking page, your own form, or BizPlug's reservation form.
 - **0.89.0** (3 December 2026): Appointments in pictures: med spas, gyms, salons, clinics and every business that takes appointments can show each treatment, class or service with its own photo.
 - **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.
 - **0.87.0** (3 December 2026): The Grand Hotel layout now styles every screen of your card, not only the menu: your guide, rooms, calendar and forms.

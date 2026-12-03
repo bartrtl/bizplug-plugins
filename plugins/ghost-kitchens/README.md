@@ -1,6 +1,6 @@
 # BizPlug Ghost & Cloud Kitchens
 
-Version 0.89.0. Order from a cloud-kitchen brand for ghost & cloud kitchens businesses.
+Version 0.90.0. Order from a cloud-kitchen brand for ghost & cloud kitchens businesses.
 
 - Main function: Order from a cloud-kitchen brand
 - MCP server URL: `https://mcp.bizplug.ai/plugin/ghost-kitchens` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.89.0. Order from a cloud-kitchen brand for ghost & cloud kitchens busi
 
 ## Changes
 
+- **0.90.0** (3 December 2026): Restaurants: a Make a reservation button that opens your OpenTable or other booking page, your own form, or BizPlug's reservation form.
 - **0.89.0** (3 December 2026): Appointments in pictures: med spas, gyms, salons, clinics and every business that takes appointments can show each treatment, class or service with its own photo.
 - **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.
 - **0.87.0** (3 December 2026): The Grand Hotel layout now styles every screen of your card, not only the menu: your guide, rooms, calendar and forms.

@@ -1589,6 +1589,7 @@ const RULES: IndustryFileRules = {
     "area",
     "house",
     "dishes",
+    "reserve",
     "trips",
     "mytrip",
     "tour",
