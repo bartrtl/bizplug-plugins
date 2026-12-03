@@ -1,5 +1,5 @@
 {
-  "version": "0.83.0",
+  "version": "0.84.0",
   "note": "Inputs of the industry-wide plug-in (https://mcp.bizplug.ai/plugin/<industry>). A business's own plug-in (https://mcp.bizplug.ai/plugin/<industry>/<business>) takes the same inputs without \"business\". Generated from the BizPlug plug-in server; see TOOLS.md.",
   "industries": {
     "events": {
@@ -346,6 +346,208 @@
             },
             "required": [
               "business"
+            ]
+          }
+        },
+        {
+          "name": "who_to_meet",
+          "title": "Who should I meet",
+          "description": "Suggest who the person should meet at this show or conference: the exhibitors and sponsors (default 5) and the speakers (up to 3) whose published entries mention most of what the person looks for, each with the words that matched, its published contact details and, for a speaker, the sessions to catch them in. Fill looking_for from what the person told you about their company, their goals and who they hope to find, and offers from what they sell. This is keyword matching on what the event published, not a recommendation. Creates nothing and sends nothing: the person contacts a company directly, and you may draft a first message for them to send themselves.",
+          "rules": [
+            "Never invent facts about the person, and ask one or two short questions first if you know nothing."
+          ],
+          "readOnly": true,
+          "when": "Only for a show or conference that published its programme and has not ended, from version 0.84.0. Keyword matching on what the event published; it sends nothing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "looking_for": {
+                "type": "string",
+                "description": "What the person looks for at the event, in their own words: what their company does, their goals, and the kind of company or person they hope to find, e.g. \"LED screens and stage design for a product launch\"."
+              },
+              "offers": {
+                "type": "string",
+                "description": "Optional: what the person or their company offers, in their own words."
+              },
+              "limit": {
+                "type": "number",
+                "description": "How many companies to return (default 5, at most 15)."
+              }
+            },
+            "required": [
+              "business",
+              "looking_for"
+            ]
+          }
+        },
+        {
+          "name": "request_meeting",
+          "title": "Request a meeting",
+          "description": "Ask one exhibitor of this event for a meeting, on the person's behalf, through the event's own msg2ai account: the request is saved there, and the event's WhatsApp assistant messages the exhibitor and confirms to the person on WhatsApp. Only where the event connected msg2ai, and only for an exhibitor that published a phone number with its country code. Takes the exhibitor's name as listed, the person's own name and own WhatsApp number with its country code, a short subject, optionally one of the event's free meeting times, and consent: true, given only when the person agreed to be messaged on WhatsApp by the event. The exhibitor answers on WhatsApp; nothing is booked here.",
+          "rules": [
+            "Use only once the person chose the exhibitor and gave their own number."
+          ],
+          "readOnly": false,
+          "when": "Only where the event connected its msg2ai account under Integrations, from version 0.84.0, and only for an exhibitor listed with a phone number that carries its country code. The request is saved in the event's msg2ai account, which messages both sides on WhatsApp, after the customer agreed and confirmed; not in agent mode.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "company": {
+                "type": "string",
+                "description": "The exhibitor to ask, by its name exactly as the event lists it."
+              },
+              "name": {
+                "type": "string",
+                "description": "The person's own name."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The person's own WhatsApp number, with its country code, e.g. +97455551234."
+              },
+              "from_company": {
+                "type": "string",
+                "description": "Optional: the person's company."
+              },
+              "subject": {
+                "type": "string",
+                "description": "What the meeting is about, in a few words."
+              },
+              "message": {
+                "type": "string",
+                "description": "Optional: a short message to the exhibitor, in the person's words, such as when they are free."
+              },
+              "time": {
+                "type": "string",
+                "description": "Optional: the id of one of the event's free meeting times, from get_meeting_times, when the person chose one. msg2ai holds it for this request."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "True only when the person agreed that the event's WhatsApp assistant may message them and the exhibitor about this request."
+              },
+              "confirmed": {
+                "type": "boolean",
+                "description": "The person's own confirmation: true only once they have seen what will be sent and said yes. With false nothing is saved or sent: the result is that summary, to show them."
+              }
+            },
+            "required": [
+              "business",
+              "company",
+              "name",
+              "phone",
+              "subject",
+              "consent",
+              "confirmed"
+            ]
+          }
+        },
+        {
+          "name": "get_meeting_times",
+          "title": "Meeting times",
+          "description": "List the free meeting times this event set up in its msg2ai account, each with its day, start and end on the event's own clock and its table or room, and the id to pass to the meeting request as time. Returns none when the event set up no times: a request then carries no time, and the person says when they are free in the message. Creates nothing and holds nothing.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only where the event connected its msg2ai account under Integrations, from version 0.84.0. Lists the free meeting times the event set up in msg2ai; holds nothing. Not in agent mode.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "date": {
+                "type": "string",
+                "description": "Optional: one day, YYYY-MM-DD, to list only that day's free times."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "my_calendar",
+          "title": "My calendar",
+          "description": "Open the attendee's own calendar for this event from the event's msg2ai account, with their own agenda link from the event's WhatsApp chat: the sessions they saved and their accepted meetings, save or remove a session, and, for an attendee, the other attendees who agreed to meeting requests and a request to one of them. Called by the card only.",
+          "rules": [],
+          "readOnly": false,
+          "when": "Only where the event connected its msg2ai account under Integrations, from version 0.84.0. The card calls it; the assistant does not see it.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "list",
+                  "save",
+                  "remove",
+                  "attendees",
+                  "attendee",
+                  "request"
+                ],
+                "description": "open: with the attendee's agenda link; list: the calendar again; save or remove: one session; attendees: who takes meeting requests; attendee: one of them; request: a meeting request to one."
+              },
+              "link": {
+                "type": "string",
+                "description": "The attendee's own agenda link from the event's WhatsApp chat (open)."
+              },
+              "session": {
+                "type": "string",
+                "description": "The session the open step returned (every other action)."
+              },
+              "id": {
+                "type": "string",
+                "description": "The agenda session to save or remove, or the attendee (attendee, request)."
+              },
+              "query": {
+                "type": "string",
+                "description": "A name to look for (attendees)."
+              },
+              "name": {
+                "type": "string",
+                "description": "The person's own name (request)."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The person's own WhatsApp number with its country code (request)."
+              },
+              "from_company": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string",
+                "description": "One of the event's free meeting times (request)."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "The person ticked that the event's WhatsApp assistant may message them and the attendee (request)."
+              },
+              "sure": {
+                "type": "boolean",
+                "description": "The person pressed Send after Check before sending (request)."
+              }
+            },
+            "required": [
+              "business",
+              "action"
             ]
           }
         },
@@ -6039,7 +6241,7 @@
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
           "readOnly": false,
-          "when": null,
+          "when": "Only where the event connected its msg2ai account under Integrations, from version 0.84.0, and only for an exhibitor listed with a phone number that carries its country code. The request is saved in the event's msg2ai account, which messages both sides on WhatsApp, after the customer agreed and confirmed; not in agent mode.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6047,42 +6249,51 @@
                 "type": "string",
                 "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
               },
-              "service": {
+              "company": {
                 "type": "string",
-                "description": "The meeting id or name."
-              },
-              "date": {
-                "type": "string",
-                "description": "Requested day, as YYYY-MM-DD."
-              },
-              "time": {
-                "type": "string",
-                "description": "Requested start time as HH:MM (24h), from the slots result."
+                "description": "The exhibitor to ask, by its name exactly as the event lists it."
               },
               "name": {
                 "type": "string",
-                "description": "Customer's name."
-              },
-              "email": {
-                "type": "string",
-                "description": "Email the business can reply to."
+                "description": "The person's own name."
               },
               "phone": {
                 "type": "string",
-                "description": "Optional phone number."
+                "description": "The person's own WhatsApp number, with its country code, e.g. +97455551234."
               },
-              "notes": {
+              "from_company": {
                 "type": "string",
-                "description": "Anything else the business should know."
+                "description": "Optional: the person's company."
+              },
+              "subject": {
+                "type": "string",
+                "description": "What the meeting is about, in a few words."
+              },
+              "message": {
+                "type": "string",
+                "description": "Optional: a short message to the exhibitor, in the person's words, such as when they are free."
+              },
+              "time": {
+                "type": "string",
+                "description": "Optional: the id of one of the event's free meeting times, from get_meeting_times, when the person chose one. msg2ai holds it for this request."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "True only when the person agreed that the event's WhatsApp assistant may message them and the exhibitor about this request."
+              },
+              "confirmed": {
+                "type": "boolean",
+                "description": "The person's own confirmation: true only once they have seen what will be sent and said yes. With false nothing is saved or sent: the result is that summary, to show them."
               }
             },
             "required": [
               "business",
-              "service",
-              "date",
-              "time",
+              "company",
               "name",
-              "email"
+              "phone",
+              "subject",
+              "consent",
+              "confirmed"
             ]
           }
         },
@@ -19173,7 +19384,7 @@
             "Information and scheduling only: never give financial, investment, tax or legal advice, and never ask for account numbers or ID numbers."
           ],
           "readOnly": false,
-          "when": null,
+          "when": "Only where the event connected its msg2ai account under Integrations, from version 0.84.0, and only for an exhibitor listed with a phone number that carries its country code. The request is saved in the event's msg2ai account, which messages both sides on WhatsApp, after the customer agreed and confirmed; not in agent mode.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -19181,42 +19392,51 @@
                 "type": "string",
                 "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
               },
-              "service": {
+              "company": {
                 "type": "string",
-                "description": "The meeting id or name."
-              },
-              "date": {
-                "type": "string",
-                "description": "Requested day, as YYYY-MM-DD."
-              },
-              "time": {
-                "type": "string",
-                "description": "Requested start time as HH:MM (24h), from the slots result."
+                "description": "The exhibitor to ask, by its name exactly as the event lists it."
               },
               "name": {
                 "type": "string",
-                "description": "Customer's name."
-              },
-              "email": {
-                "type": "string",
-                "description": "Email the business can reply to."
+                "description": "The person's own name."
               },
               "phone": {
                 "type": "string",
-                "description": "Optional phone number."
+                "description": "The person's own WhatsApp number, with its country code, e.g. +97455551234."
               },
-              "notes": {
+              "from_company": {
                 "type": "string",
-                "description": "Anything else the business should know."
+                "description": "Optional: the person's company."
+              },
+              "subject": {
+                "type": "string",
+                "description": "What the meeting is about, in a few words."
+              },
+              "message": {
+                "type": "string",
+                "description": "Optional: a short message to the exhibitor, in the person's words, such as when they are free."
+              },
+              "time": {
+                "type": "string",
+                "description": "Optional: the id of one of the event's free meeting times, from get_meeting_times, when the person chose one. msg2ai holds it for this request."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "True only when the person agreed that the event's WhatsApp assistant may message them and the exhibitor about this request."
+              },
+              "confirmed": {
+                "type": "boolean",
+                "description": "The person's own confirmation: true only once they have seen what will be sent and said yes. With false nothing is saved or sent: the result is that summary, to show them."
               }
             },
             "required": [
               "business",
-              "service",
-              "date",
-              "time",
+              "company",
               "name",
-              "email"
+              "phone",
+              "subject",
+              "consent",
+              "confirmed"
             ]
           }
         },

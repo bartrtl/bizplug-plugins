@@ -1,6 +1,6 @@
 # BizPlug SaaS & Software
 
-Version 0.83.0. Book a product demo for saas & software businesses.
+Version 0.84.0. Book a product demo for saas & software businesses.
 
 - Main function: Book a product demo
 - MCP server URL: `https://mcp.bizplug.ai/plugin/saas` (streamable HTTP, no sign-in)
@@ -37,6 +37,7 @@ Version 0.83.0. Book a product demo for saas & software businesses.
 
 ## Changes
 
+- **0.84.0** (2 December 2026): Events: Who should I meet, Add to calendar on every session with your event's time zone, and, with your msg2ai account, meeting requests to exhibitors and attendees and My calendar.
 - **0.83.0** (2 December 2026): A hotel's plug-in names its contact option Contact the concierge.
 - **0.82.0** (2 December 2026): Turkish as a card language, next to the fourteen languages a card could already offer besides English.
 - **0.81.0** (2 December 2026): Pickup orders and stays by the night can be finished with your business on WhatsApp, set up by you: through your msg2ai assistant with your own API key, or as a message to your own number.

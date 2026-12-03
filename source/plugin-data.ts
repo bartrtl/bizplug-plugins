@@ -54,7 +54,7 @@ export type PluginDataSpec = {
 const col = (key: string, label: string, required: boolean, type: ColumnType, example: string, help: string): DataColumn => ({ key, label, required, type, example, help });
 
 // Shared by every plug-in. Examples come from plugin-examples.ts so each industry sees its own kind of business.
-const businessDataset = (name: string, ex?: IndustryExample, software = false, orders = false, trips = false, concierge = false): Dataset => ({
+const businessDataset = (name: string, ex?: IndustryExample, software = false, orders = false, trips = false, concierge = false, show = false): Dataset => ({
   id: "business",
   file: "business.csv",
   title: "Business details",
@@ -78,6 +78,8 @@ const businessDataset = (name: string, ex?: IndustryExample, software = false, o
     col("currency", "Currency", false, "text", "USD", "ISO code for the prices in the other files."),
     // Order plug-ins (0.37.0): the fee a delivery order carries.
     // Tour operators and DMCs (0.50.0): how the card lays trips out.
+    // Events (0.84.0): the time zone of the agenda's times, for Add to calendar.
+    ...(show ? [col("timezone", "Event time zone", false, "text", "Asia/Qatar", "For a show or conference with an agenda, from plug-in version 0.84.0: the time zone your session times are in, by its IANA name, such as Asia/Qatar, Europe/Lisbon or America/New_York. Add to calendar then puts each session at the right moment in every visitor's calendar. Left empty, or with a name that is not a time zone, the times are placed in the visitor's own calendar time zone.")] : []),
     ...(trips ? [col("trip_layout", "Trip layout", false, "text", "plan", "plan (the default: a photo and the days as a list that opens in place) or cards (the days as a grid of picture cards, each day on its own screen). Travellers can switch in the card.")] : []),
     // Vacation rentals (0.51.0): the host's own name for its local picks.
     ...(concierge ? [col("picks_title", "Name for your local picks", false, "text", "Harrison's Suggestions", "Optional, up to 40 characters. Replaces \"Explore the area\" on your card's menu and picks screen. Leave empty to keep Explore the area.")] : []),
@@ -869,7 +871,7 @@ export function dataSpec(industry: string): PluginDataSpec | null {
     engine: fn.engine,
     functionTitle: fn.title,
     datasets: [
-      businessDataset(ind.name, ex, Boolean(fn.software), fn.engine === "order", Boolean(fn.itinerary), Boolean(fn.concierge)),
+      businessDataset(ind.name, ex, Boolean(fn.software), fn.engine === "order", Boolean(fn.itinerary), Boolean(fn.concierge), Boolean(fn.show)),
       // 0.18.0: a show or conference publishes its programme instead of a venue's spaces.
       // A member list on a calendar industry needs no inventory.csv: its members' editors add the events (member-editors.ts).
       ...engineDatasets(fn.engine, fn.noun, ex).map((d) => ({ ...(fn.show && d.id === "inventory" ? { ...d, unless: SHOW_FILES } : fn.members && fn.engine === "stay" && fn.span === "single" && d.id === "inventory" ? { ...d, unless: ["members"] } : d), engine: true })),

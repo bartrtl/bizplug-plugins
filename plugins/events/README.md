@@ -1,6 +1,6 @@
 # BizPlug Events & Conferences
 
-Version 0.83.0. Venue availability, pricing and date holds for events & conferences businesses.
+Version 0.84.0. Venue availability, pricing and date holds for events & conferences businesses.
 
 - Main function: Venue availability, pricing and date holds
 - MCP server URL: `https://mcp.bizplug.ai/plugin/events` (streamable HTTP, no sign-in)
@@ -29,6 +29,10 @@ Version 0.83.0. Venue availability, pricing and date holds for events & conferen
 | `get_agenda` | List the sessions of this show or conference from the agenda it published, by day, with times, formats and speakers; optionally one day or sessions matching words (a topic, a speaker, a format). Says when the event is over. Creates nothing. |
 | `find_speakers` | Find the speakers the event published, by name, company or topic, each with their role, published bio and the sessions they speak in. Creates nothing. |
 | `find_exhibitors` | Find the exhibitors and sponsors the event published, by name, what they do or a category, each with its published website and company contact details. Creates nothing and sends nothing: the customer contacts a company directly, and nobody introduces or forwards. |
+| `who_to_meet` | Suggest who the person should meet at this show or conference: the exhibitors and sponsors (default 5) and the speakers (up to 3) whose published entries mention most of what the person looks for, each with the words that matched, its published contact details and, for a speaker, the sessions to catch them in. Fill looking_for from what the person told you about their company, their goals and who they hope to find, and offers from what they sell; never invent facts about the person, and ask one or two short questions first if you know nothing. This is keyword matching on what the event published, not a recommendation. Creates nothing and sends nothing: the person contacts a company directly, and you may draft a first message for them to send themselves. |
+| `request_meeting` | Ask one exhibitor of this event for a meeting, on the person's behalf, through the event's own msg2ai account: the request is saved there, and the event's WhatsApp assistant messages the exhibitor and confirms to the person on WhatsApp. Only where the event connected msg2ai, and only for an exhibitor that published a phone number with its country code. Takes the exhibitor's name as listed, the person's own name and own WhatsApp number with its country code, a short subject, optionally one of the event's free meeting times, and consent: true, given only when the person agreed to be messaged on WhatsApp by the event. Use only once the person chose the exhibitor and gave their own number. The exhibitor answers on WhatsApp; nothing is booked here. |
+| `get_meeting_times` | List the free meeting times this event set up in its msg2ai account, each with its day, start and end on the event's own clock and its table or room, and the id to pass to the meeting request as time. Returns none when the event set up no times: a request then carries no time, and the person says when they are free in the message. Creates nothing and holds nothing. |
+| `my_calendar` | Open the attendee's own calendar for this event from the event's msg2ai account, with their own agenda link from the event's WhatsApp chat: the sessions they saved and their accepted meetings, save or remove a session, and, for an attendee, the other attendees who agreed to meeting requests and a request to one of them. Called by the card only. |
 | `send_event_enquiry` | Send the customer's enquiry about exhibiting, sponsoring, visiting, speaking or anything else to the event's organisers, with a reference. Use only once the customer has given the details and agrees to send it. The organisers reply by email; nothing is booked or paid. |
 | `take_survey` | Send this business's short survey to the customer's own WhatsApp number, from the business's WA Surveys account. Takes the number with its country code and consent: true, given only when the customer agreed to receive it. Use only once the customer asked for the survey and gave their own number. |
 | `my_registration` | Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only. |
@@ -36,6 +40,7 @@ Version 0.83.0. Venue availability, pricing and date holds for events & conferen
 
 ## Changes
 
+- **0.84.0** (2 December 2026): Events: Who should I meet, Add to calendar on every session with your event's time zone, and, with your msg2ai account, meeting requests to exhibitors and attendees and My calendar.
 - **0.83.0** (2 December 2026): A hotel's plug-in names its contact option Contact the concierge.
 - **0.82.0** (2 December 2026): Turkish as a card language, next to the fourteen languages a card could already offer besides English.
 - **0.81.0** (2 December 2026): Pickup orders and stays by the night can be finished with your business on WhatsApp, set up by you: through your msg2ai assistant with your own API key, or as a message to your own number.

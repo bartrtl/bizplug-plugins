@@ -8,7 +8,7 @@ import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
 
-export const PLUGIN_VERSION = "0.83.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.84.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -35,7 +35,7 @@ export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: bo
 
 /** One option of a plug-in's menu: what show_menu returns in ChatGPT and what the plug-in pages list. */
 /** `kind` tells the ChatGPT card (widgets/plugin-widget.ts) which inputs the option asks for. */
-export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist";
+export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
 /**
  * `only`: on a software plug-in (industry-functions.ts `software`), the option belongs to the menu from plug-in
  * 0.15.0 ("software") or to the menu before it ("legacy"); plugin-mcp.ts shows the one a business's version has.
@@ -96,6 +96,21 @@ export const SELF_SERVICE_TOOL = "my_registration";
  * for a business that connected an account and picked a survey under Integrations.
  */
 export const SURVEY_TOOL = "take_survey";
+/**
+ * Events (`show`), from plug-in version 0.84.0 (`whoToMeet`, event-guide.ts): the exhibitors, sponsors and speakers
+ * that mention what the person looks for. plugin-mcp.ts lists it only for an event guide on a version with the flag.
+ */
+export const MEET_TOOL = "who_to_meet";
+/**
+ * Events, from 0.84.0 (`eventMeetings`, event-meetings.ts): a meeting request to an exhibitor, created in the event's
+ * own msg2ai account, which messages both sides on WhatsApp. plugin-mcp.ts lists it only for an event that connected
+ * msg2ai under Integrations.
+ */
+export const MEETING_TOOL = "request_meeting";
+/** Events, from 0.84.0 (`eventMeetings`): the free meeting times the event set up in msg2ai, for a meeting request. */
+export const MEETING_TIMES_TOOL = "get_meeting_times";
+/** Events, from 0.84.0 (`eventMeetings`): the attendee's own calendar from msg2ai, opened with their agenda link. The card's alone. */
+export const CALENDAR_TOOL = "my_calendar";
 /**
  * Industries whose businesses may publish their locations with tours and day passes (`visits` in industry-functions.ts;
  * coworking), from plug-in version 0.22.0 (visits.ts). The server (plugin-mcp.ts) lists the tools only on a version
@@ -236,6 +251,8 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
       { tool: SHOW_TOOLS.agenda, kind: "agenda", title: "Agenda", description: "The sessions by day: times, formats and speakers.", example: "What's on the first day?", only: "show" },
       { tool: SHOW_TOOLS.speakers, kind: "speakers", title: "Speakers", description: "Who speaks, their role and the sessions to catch them in.", example: "Who is speaking about sustainability?", only: "show" },
       { tool: SHOW_TOOLS.exhibitors, kind: "exhibitors", title: "Exhibitors & sponsors", description: "Find an exhibitor or sponsor by name or what it does, and contact it directly.", example: "Which exhibitors do stage lighting?", only: "show" },
+      // 0.84.0: who to meet, after the lists it ranks. plugin-mcp.ts shows it only on a version with the flag.
+      { tool: MEET_TOOL, kind: "meet", title: "Who should I meet?", description: "Say what you look for: the exhibitors, sponsors and speakers whose published entries mention it, with why.", example: "Who should I meet if I need LED screens for a product launch?", only: "show" },
       { tool: SHOW_TOOLS.enquiry, kind: "enquiry", title: "Send an enquiry", description: "Ask the organisers about exhibiting, sponsoring, visiting or speaking. The team replies by email.", example: "I'd like to exhibit next year", only: "show" },
       venue(step(0)),
       venue(step(1)),
@@ -476,6 +493,11 @@ export function buildPlugin(i: Industry): IndustryPlugin {
           { name: SHOW_TOOLS.agenda, title: "Agenda", description: "List the sessions of this show or conference from the agenda it published, by day, with times, formats and speakers; optionally one day or sessions matching words (a topic, a speaker, a format). Says when the event is over. Creates nothing.", readOnly: true },
           { name: SHOW_TOOLS.speakers, title: "Speakers", description: "Find the speakers the event published, by name, company or topic, each with their role, published bio and the sessions they speak in. Creates nothing.", readOnly: true },
           { name: SHOW_TOOLS.exhibitors, title: "Exhibitors & sponsors", description: "Find the exhibitors and sponsors the event published, by name, what they do or a category, each with its published website and company contact details. Creates nothing and sends nothing: the customer contacts a company directly, and nobody introduces or forwards.", readOnly: true },
+          // 0.84.0 (event-guide.ts whoToMeet; event-meetings.ts): who to meet, a meeting request to an exhibitor, My calendar.
+          { name: MEET_TOOL, title: "Who should I meet", description: "Suggest who the person should meet at this show or conference: the exhibitors and sponsors (default 5) and the speakers (up to 3) whose published entries mention most of what the person looks for, each with the words that matched, its published contact details and, for a speaker, the sessions to catch them in. Fill looking_for from what the person told you about their company, their goals and who they hope to find, and offers from what they sell; never invent facts about the person, and ask one or two short questions first if you know nothing. This is keyword matching on what the event published, not a recommendation. Creates nothing and sends nothing: the person contacts a company directly, and you may draft a first message for them to send themselves.", readOnly: true },
+          { name: MEETING_TOOL, title: "Request a meeting", description: "Ask one exhibitor of this event for a meeting, on the person's behalf, through the event's own msg2ai account: the request is saved there, and the event's WhatsApp assistant messages the exhibitor and confirms to the person on WhatsApp. Only where the event connected msg2ai, and only for an exhibitor that published a phone number with its country code. Takes the exhibitor's name as listed, the person's own name and own WhatsApp number with its country code, a short subject, optionally one of the event's free meeting times, and consent: true, given only when the person agreed to be messaged on WhatsApp by the event. Use only once the person chose the exhibitor and gave their own number. The exhibitor answers on WhatsApp; nothing is booked here.", readOnly: false },
+          { name: MEETING_TIMES_TOOL, title: "Meeting times", description: "List the free meeting times this event set up in its msg2ai account, each with its day, start and end on the event's own clock and its table or room, and the id to pass to the meeting request as time. Returns none when the event set up no times: a request then carries no time, and the person says when they are free in the message. Creates nothing and holds nothing.", readOnly: true },
+          { name: CALENDAR_TOOL, title: "My calendar", description: "Open the attendee's own calendar for this event from the event's msg2ai account, with their own agenda link from the event's WhatsApp chat: the sessions they saved and their accepted meetings, save or remove a session, and, for an attendee, the other attendees who agreed to meeting requests and a request to one of them. Called by the card only.", readOnly: false },
           { name: SHOW_TOOLS.enquiry, title: "Event enquiry", description: "Send the customer's enquiry about exhibiting, sponsoring, visiting, speaking or anything else to the event's organisers, with a reference. Use only once the customer has given the details and agrees to send it. The organisers reply by email; nothing is booked or paid.", readOnly: false },
         ]
       : []),
@@ -551,6 +573,9 @@ export const currentMenu = (p: IndustryPlugin) => p.menu.filter((o) => o.only !=
 
 /** 0.55.0 / 0.58.0: the Tickets and My registration options, added to an event guide's menu by plugin-mcp.ts when connected. */
 export const TICKETS_OPTION: MenuOption = { tool: TICKETS_TOOL, kind: "tickets", title: "Tickets", description: "Upcoming events, ticket types and prices, with the page to buy them.", example: "What tickets are available?" };
+/** 0.84.0: Request a meeting and My calendar, added to an event guide's menu by plugin-mcp.ts when the event connected msg2ai. */
+export const MEETING_OPTION: MenuOption = { tool: MEETING_TOOL, kind: "meeting", title: "Request a meeting", description: "Ask an exhibitor for a meeting. The request is sent to them on WhatsApp by the event, after you agree.", example: "I'd like to meet one of the exhibitors" };
+export const CALENDAR_OPTION: MenuOption = { tool: CALENDAR_TOOL, kind: "mycal", title: "My calendar", description: "Your saved sessions and accepted meetings, opened with your own agenda link from the event's WhatsApp.", example: "What is next on my calendar?" };
 export const SELF_SERVICE_OPTION: MenuOption = { tool: SELF_SERVICE_TOOL, kind: "myreg", title: "My registration", description: "See and correct your own registration, after a code sent to your email.", example: "I need to change the name on my ticket" };
 
 /**
@@ -570,7 +595,7 @@ export const displayTools = (p: IndustryPlugin) => {
   const fn = getFunction(p.slug);
   // Tickets and My registration need Ticket Tailor or Humanitix, which only events can connect (plugin-addons.ts).
   if (!fn?.show) return p.tools.filter((t) => t.name !== TICKETS_TOOL && t.name !== SELF_SERVICE_TOOL);
-  const guide = p.tools.filter((t) => isShowTool(t.name) || t.name === TICKETS_TOOL || t.name === SELF_SERVICE_TOOL);
+  const guide = p.tools.filter((t) => isShowTool(t.name) || t.name === MEET_TOOL || t.name === TICKETS_TOOL || t.name === SELF_SERVICE_TOOL);
   return [...guide, ...p.tools.filter((t) => !guide.includes(t) && !fn.tools.includes(t.name))];
 };
 

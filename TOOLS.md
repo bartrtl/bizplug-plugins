@@ -1,6 +1,6 @@
 # Tools
 
-Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.83.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
+Every tool a BizPlug plug-in can offer, with its inputs. It is generated from the plug-in server's own code with the rest of this repository (plug-in version 0.84.0), so it always matches what the server answers. Please do not edit it by hand. The same list for every industry, machine readable, is [tools.json](tools.json).
 
 ## How a plug-in is called
 
@@ -508,6 +508,64 @@ Read-only. Only for a show or conference that published its programme (sessions.
 | --- | --- | --- | --- |
 | `query` | string |  | Optional: a company's name or what the customer is looking for, e.g. stage lighting. |
 | `category` | string |  | Optional: one of the event's exhibitor categories, or "Sponsors". |
+
+### `who_to_meet` (Who should I meet)
+
+Read-only. Only for a show or conference that published its programme and has not ended, from version 0.84.0. Keyword matching on what the event published; it sends nothing. Industries: Events & Conferences.
+
+How the plug-in's instructions tell the assistant to use it: Never invent facts about the person, and ask one or two short questions first if you know nothing.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `looking_for` | string | yes | What the person looks for at the event, in their own words: what their company does, their goals, and the kind of company or person they hope to find, e.g. "LED screens and stage design for a product launch". |
+| `offers` | string |  | Optional: what the person or their company offers, in their own words. |
+| `limit` | number |  | How many companies to return (default 5, at most 15). |
+
+### `request_meeting` (Request a meeting)
+
+Sends something to the business: once sent, it cannot be taken back. Only where the event connected its msg2ai account under Integrations, from version 0.84.0, and only for an exhibitor listed with a phone number that carries its country code. The request is saved in the event's msg2ai account, which messages both sides on WhatsApp, after the customer agreed and confirmed; not in agent mode. Industries: Events & Conferences, Financial Services & Banking, Wealth & Investing.
+
+How the plug-in's instructions tell the assistant to use it: Use only once the person chose the exhibitor and gave their own number.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `company` | string | yes | The exhibitor to ask, by its name exactly as the event lists it. |
+| `name` | string | yes | The person's own name. |
+| `phone` | string | yes | The person's own WhatsApp number, with its country code, e.g. +97455551234. |
+| `from_company` | string |  | Optional: the person's company. |
+| `subject` | string | yes | What the meeting is about, in a few words. |
+| `message` | string |  | Optional: a short message to the exhibitor, in the person's words, such as when they are free. |
+| `time` | string |  | Optional: the id of one of the event's free meeting times, from get_meeting_times, when the person chose one. msg2ai holds it for this request. |
+| `consent` | boolean | yes | True only when the person agreed that the event's WhatsApp assistant may message them and the exhibitor about this request. |
+| `confirmed` | boolean | yes | The person's own confirmation: true only once they have seen what will be sent and said yes. With false nothing is saved or sent: the result is that summary, to show them. |
+
+### `get_meeting_times` (Meeting times)
+
+Read-only. Only where the event connected its msg2ai account under Integrations, from version 0.84.0. Lists the free meeting times the event set up in msg2ai; holds nothing. Not in agent mode. Industries: Events & Conferences.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `date` | string |  | Optional: one day, YYYY-MM-DD, to list only that day's free times. |
+
+### `my_calendar` (My calendar)
+
+Sends something to the business: once sent, it cannot be taken back. Only where the event connected its msg2ai account under Integrations, from version 0.84.0. The card calls it; the assistant does not see it. Industries: Events & Conferences.
+
+| Input | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `open` or `list` or `save` or `remove` or `attendees` or `attendee` or `request` | yes | open: with the attendee's agenda link; list: the calendar again; save or remove: one session; attendees: who takes meeting requests; attendee: one of them; request: a meeting request to one. |
+| `link` | string |  | The attendee's own agenda link from the event's WhatsApp chat (open). |
+| `session` | string |  | The session the open step returned (every other action). |
+| `id` | string |  | The agenda session to save or remove, or the attendee (attendee, request). |
+| `query` | string |  | A name to look for (attendees). |
+| `name` | string |  | The person's own name (request). |
+| `phone` | string |  | The person's own WhatsApp number with its country code (request). |
+| `from_company` | string |  |  |
+| `subject` | string |  |  |
+| `message` | string |  |  |
+| `time` | string |  | One of the event's free meeting times (request). |
+| `consent` | boolean |  | The person ticked that the event's WhatsApp assistant may message them and the attendee (request). |
+| `sure` | boolean |  | The person pressed Send after Check before sending (request). |
 
 ### `send_event_enquiry` (Event enquiry)
 

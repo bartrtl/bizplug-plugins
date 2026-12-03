@@ -27,6 +27,7 @@ Columns (first row of the file, exactly these names):
 - `region`: State or country, text.  Example: NC
 - `hours`: Opening hours, text. As shown to customers. Example: Mon-Fri 09:00-17:00; Sat 10:00-14:00
 - `currency`: Currency, text. ISO code for the prices in the other files. Example: USD
+- `timezone`: Event time zone, text. For a show or conference with an agenda, from plug-in version 0.84.0: the time zone your session times are in, by its IANA name, such as Asia/Qatar, Europe/Lisbon or America/New_York. Add to calendar then puts each session at the right moment in every visitor's calendar. Left empty, or with a name that is not a time zone, the times are placed in the visitor's own calendar time zone. Example: Asia/Qatar
 - `notify_email`: Requests go to, email. The team inbox that should receive requests from ChatGPT (not shown to customers). Example: orders@example.com
 
 How to collect it:

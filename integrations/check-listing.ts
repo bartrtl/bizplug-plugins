@@ -6,7 +6,7 @@ import { basename, join, resolve } from "node:path";
 import { INTEGRATION_CONTRACTS, integrationListingProblems } from "./integration-listing-check";
 
 /** BizPlug's own integration tiles: a listing may not take one of their ids. */
-const BUILT_IN = ["email","google-sheets","webhook","slack","teams","hubspot","twenty","notion","trello","airtable","supabase","convex","obsidian","twilio","vonage","whatsapp","whatsapp-concierge","wa-surveys","ticket-tailor","humanitix","my-registration","linkedin-apify","forms","link-calendly","link-calcom","link-squarebook","link-opentable","link-book","link-directions","link-googlereview","link-tripadvisor","link-trustpilot","link-yelp","link-review","link-instagram","link-facebook","link-tiktok","link-youtube","link-xtwitter","link-linkedin","password-sign-in","clerk-sign-in","vrp","partner-stays","google-calendar","msg2ai-assistant"];
+const BUILT_IN = ["email","google-sheets","webhook","slack","teams","hubspot","twenty","notion","trello","airtable","supabase","convex","obsidian","twilio","vonage","whatsapp","whatsapp-concierge","wa-surveys","event-meetings","ticket-tailor","humanitix","my-registration","linkedin-apify","forms","link-calendly","link-calcom","link-squarebook","link-opentable","link-book","link-directions","link-googlereview","link-tripadvisor","link-trustpilot","link-yelp","link-review","link-instagram","link-facebook","link-tiktok","link-youtube","link-xtwitter","link-linkedin","password-sign-in","clerk-sign-in","vrp","partner-stays","google-calendar","msg2ai-assistant"];
 const file = process.argv[2];
 if (!file) {
   console.error("usage: npx --yes tsx integrations/check-listing.ts community/integrations/<id>.json");

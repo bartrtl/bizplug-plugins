@@ -118,6 +118,14 @@
           "help": "ISO code for the prices in the other files."
         },
         {
+          "key": "timezone",
+          "label": "Event time zone",
+          "required": false,
+          "type": "text",
+          "example": "Asia/Qatar",
+          "help": "For a show or conference with an agenda, from plug-in version 0.84.0: the time zone your session times are in, by its IANA name, such as Asia/Qatar, Europe/Lisbon or America/New_York. Add to calendar then puts each session at the right moment in every visitor's calendar. Left empty, or with a name that is not a time zone, the times are placed in the visitor's own calendar time zone."
+        },
+        {
           "key": "notify_email",
           "label": "Requests go to",
           "required": false,

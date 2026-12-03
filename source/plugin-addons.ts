@@ -601,6 +601,26 @@ const WA_SURVEYS: Addon = {
   link: { label: "How WA Surveys works with your plug-in", href: "/how-to/plug-in/wa-surveys" },
 };
 
+// Meetings and My calendar on an event guide (0.84.0, event-meetings.ts): the event's own msg2ai account, used as it is.
+const EVENT_MEETINGS: Addon = {
+  id: "event-meetings", name: "Meetings and My calendar (msg2ai)", group: "chat", status: "included",
+  what: "Visitors ask an exhibitor for a meeting from your card, attendees ask each other, and each attendee opens their own calendar of saved sessions and accepted meetings. The requests and calendars live in your msg2ai account, and your msg2ai assistant sends the WhatsApp messages.",
+  needs: ["A msg2ai account with your event's WhatsApp assistant, and an API key made in it with the scopes assistants:read, meetings:write and audiences:read. For My calendar and for meetings between attendees, Enhanced Agenda switched on for that assistant in msg2ai. For meeting requests to exhibitors, exhibitors listed with a phone number that starts with + and the country code."],
+  value: "A visitor who found the right exhibitor in ChatGPT or Claude asks for a meeting in the same card, at one of your free meeting times, and an attendee sees what is next on their own calendar.",
+  steps: [
+    "In msg2ai, create an API key with the scopes assistants:read, meetings:write and audiences:read. msg2ai shows it once: copy it.",
+    "Paste it here and press Check and save. BizPlug asks msg2ai whether the key holds the three scopes and which of your assistants have a WhatsApp number, and saves the key, encrypted, only then. It is never shown again.",
+    "Pick your event's assistant. Meeting requests are saved with it, and My calendar opens its agenda.",
+    "Request a meeting, with an exhibitor: a visitor picks an exhibitor whose listed phone number starts with + and its country code, gives their own name and WhatsApp number, ticks that they agree, checks what will be sent and presses Send. Only then is the request saved in your msg2ai account. msg2ai then has your assistant message the exhibitor and confirm to the visitor on WhatsApp, with the meeting templates of that assistant, at your account's usual cost. The exhibitor answers on WhatsApp.",
+    "Meeting times: when you set up meeting times and tables in msg2ai, the card offers the free ones, and msg2ai holds the chosen one for the request. With none set up, the visitor writes when they are free.",
+    "My calendar: an attendee pastes their own agenda link from your event's WhatsApp chat. The card then shows the sessions they saved and the meetings both sides accepted, lets them save or remove a session, shows a reminder when one starts within the hour, and gives a calendar file that alerts 15 minutes before in their own calendar app. Everything is read from and saved in msg2ai; BizPlug stores none of it. It works while Enhanced Agenda is on for the assistant and the event has not ended.",
+    "Attendees: inside My calendar, an attendee sees the other attendees who switched on meeting requests in msg2ai, by name, with their role, company and bio, and can ask one for a meeting the same way. Their phone numbers are never shown: BizPlug's server reads the number from msg2ai only to hand the request back to msg2ai. Only someone who opened My calendar with their own agenda link sees attendees, and the assistant never does.",
+    "From one WhatsApp number, a person can send 5 requests a day and one a day to the same exhibitor or attendee; your plug-in sends at most 40 an hour. To disconnect, clear the field and save, then revoke the key in msg2ai. A msg2ai key expires: replace it here before it does.",
+    "It works from plug-in version 0.84.0. If your plug-in runs an older version, press Upgrade on its Overview tab.",
+  ],
+  link: { label: "How meetings and My calendar work with your plug-in", href: "/how-to/plug-in/event-meetings" },
+};
+
 const TICKET_TAILOR: Addon = {
   id: "ticket-tailor", name: "Ticket Tailor", group: "ticketing", status: "included",
   what: "Your plug-in shows your upcoming Ticket Tailor events and tickets with your page to buy them, and your Registrations page lists who registered, where you can correct details, check people in and void tickets.",
@@ -615,7 +635,7 @@ const TICKET_TAILOR: Addon = {
   link: { label: "How Ticket Tailor works with your plug-in", href: "/how-to/plug-in/ticket-tailor" },
 };
 
-export const GUIDED_ADDONS = { passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, dibsy: DIBSY, skipcash: SKIPCASH, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, convex: CONVEX, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, calendarLimit };
+export const GUIDED_ADDONS = { eventMeetings: EVENT_MEETINGS, passwordSignIn: PASSWORD_SIGN_IN, clerkSignIn: CLERK_SIGN_IN, stripeCheckout: STRIPE_CHECKOUT, checkoutCom: CHECKOUT_COM, dibsy: DIBSY, skipcash: SKIPCASH, slack: SLACK, whatsapp: WHATSAPP, whatsappReady: WHATSAPP_READY, msg2aiAssistant: MSG2AI_ASSISTANT, googleCalendar: CALENDARS[0], teams: TEAMS, hubspot: HUBSPOT, twenty: TWENTY, notion: NOTION, trello: TRELLO, airtable: AIRTABLE, convex: CONVEX, supabase: SUPABASE, obsidian: OBSIDIAN, twilio: TWILIO, vonage: VONAGE, calendarLimit };
 
 /** The add-ons offered for a plug-in, by what its engine does. */
 export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] {
@@ -628,7 +648,7 @@ export function addonsFor(engine: Engine, span?: Span, show?: boolean): Addon[] 
   const links = show ? LINK_ADDONS.filter((a) => a.group !== "payments") : LINK_ADDONS;
   const direct = engine === "stay" && span === "nights" ? [DIRECT_OFFERS, PARTNER_STAYS] : [];
   // Events (industry-functions.ts \`show\`): their own Ticket Tailor box office.
-  const ticketing = show ? [TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
+  const ticketing = show ? [EVENT_MEETINGS, TICKET_TAILOR, HUMANITIX, MY_REGISTRATION, LINKEDIN_APIFY] : [];
   const base = [...ALWAYS, SLACK, TEAMS, HUBSPOT, TWENTY, NOTION, TRELLO, AIRTABLE, SUPABASE, CONVEX, OBSIDIAN, TWILIO, VONAGE, WHATSAPP, concierge, WA_SURVEYS, ...direct, ...ticketing, FORMS, ...checkout, ...links, PASSWORD_SIGN_IN, CLERK_SIGN_IN];
   return engine === "appt" || engine === "stay" ? [...base, ...CALENDARS] : base;
 }

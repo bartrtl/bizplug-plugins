@@ -101,6 +101,10 @@ const ICONS: Record<string, string> = {
   form: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   tour: '<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   committees: '<circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 8.5v3M12 11.5l-5 3.5M12 11.5l5 3.5"/>',
+  meet: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14.5 19.5a4.5 4.5 0 0 1 7-3"/>',
+  meeting: '<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3l2 1.5"/>',
+  mycal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
   news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
   // 0.48.0, the rental concierge.
@@ -202,7 +206,7 @@ html,body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-sans-serif,syste
 .glow{position:absolute;inset:-40% -20% auto auto;width:360px;height:360px;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative}
 .notices{display:grid;gap:8px;margin:0 0 12px}.notice{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--a2,var(--line));background:var(--card);font-size:13.5px;line-height:1.35}
-.notice>svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--atext,var(--a1))}.notice>div{flex:1;min-width:0}.notice b{display:block;font-size:14px}.notice span{color:var(--fg)}
+.notice>svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--atext,var(--a1));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.notice>div{flex:1;min-width:0}.notice b{display:block;font-size:14px}.notice span{color:var(--fg)}
 .nx{all:unset;cursor:pointer;flex:none;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;color:var(--muted);font-size:13px}.nx:hover,.nx:focus-visible{background:var(--card2);color:var(--fg)}
 .cfoot{margin-top:14px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--card)}.cfimg{display:block;width:100%;max-height:150px;object-fit:cover}
 .cftext{padding:12px 14px 0;font-size:13px;color:var(--fg);white-space:pre-line}.cflinks{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 14px 12px}.cftext:last-child{padding-bottom:12px}.cfimg+.cflinks{padding-top:12px}
@@ -627,6 +631,9 @@ function receive(sc) {
     if (sc.view === "speakers" && sc.speakers) { (sc.speakers.items || []).forEach((x) => { state.spk[x.id] = x; }); state.f.pq = sc.speakers.query || ""; }
     if (sc.view === "exhibitors" && sc.exhibitors) { (sc.exhibitors.items || []).forEach((x) => { state.exh[x.id] = x; }); state.f.xq = sc.exhibitors.query || ""; }
     if (sc.view === "agenda" && sc.agenda) { state.ses = ""; state.f.aq = sc.agenda.query || ""; }
+    // 0.84.0: who to meet: its companies and speakers open like the lists' own. A sent meeting request clears the number.
+    if (sc.view === "meet" && sc.meet) { (sc.meet.companies || []).forEach((x) => { state.exh[x.id] = x; }); (sc.meet.speakers || []).forEach((x) => { state.spk[x.id] = x; }); state.fly = ""; }
+    if (sc.view === "meetingSent") { state.f.mtphone = ""; state.f.mtok = false; state.f.mtmsg = ""; state.f.mtsub = ""; state.f.mtslot = ""; state.mtg = ""; save(); }
     // 0.50.0: a trip asked for one day opens on that day.
     if (sc.view === "itinerary" && sc.itinerary) state.texp = sc.itinerary.day || 0;
     if (sc.view === "collection" && sc.collection) { state.f.cq = sc.collection.query || ""; if (sc.collection.open) { state.sel = sc.collection.open; sc.view = "collitem"; } }
@@ -1057,7 +1064,7 @@ function contactBar() {
     (c.email ? '<button class="btn" data-href="' + esc(c.email) + '">' + icon("mail") + "Email</button>" : "") + "</div>";
 }
 // ---- 0.31.0: the business's menu layout (card-layouts.ts, layouts/<id>/) ----
-const LAYOUT_SHORT = { question: "Ask", status: "Status", members: "Members", contact: "Contact", committees: "Committees", news: "News", social: "Social", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", tour: "Tour", daypass: "Day pass", account: "Account" };
+const LAYOUT_SHORT = { question: "Ask", status: "Status", members: "Members", contact: "Contact", committees: "Committees", news: "News", social: "Social", agenda: "Agenda", speakers: "Speakers", exhibitors: "Exhibitors", features: "Features", pricing: "Pricing", guides: "Help", support: "Support", enquiry: "Enquire", tickets: "Tickets", myreg: "My ticket", survey: "Survey", meet: "Who to meet", meeting: "Meetings", mycal: "My calendar", tour: "Tour", daypass: "Day pass", account: "Account" };
 // A short label for tabs, round buttons and chapters.
 function shortOf(o) {
   if (o.short) return o.short;
@@ -1514,6 +1521,8 @@ function memberFly(m, profile) {
 }
 // The More about panel for a member (0.26.0), an exhibitor or a sponsor (0.28.0): what the business lists for the
 // company; anything more comes from the chat, and says so.
+// 0.84.0: an exhibitor the event's msg2ai assistant can message gets Request a meeting, where the event takes them.
+const mtgButton = (x) => (x && x.meet && opt("meeting") && inCard() ? '<button class="btn" data-mtg="' + esc(x.name) + '">' + icon("meeting") + "Request a meeting</button>" : "");
 function companyFly(m, biz, sub, badge, listName, profile, kind) {
   // 0.43.0: opened straight from a list on a computer, the panel also leads to the company's own screen; "off" drops Ask for more.
   const ask = listMode() !== "off";
@@ -1526,7 +1535,7 @@ function companyFly(m, biz, sub, badge, listName, profile, kind) {
     ((m.highlights || []).length ? '<div class="qlabel" style="margin-top:12px">Highlights</div><ul class="hl">' + m.highlights.map((h) => "<li>" + esc(h) + "</li>").join("") + "</ul>" : "") +
     (m.address ? '<div class="qlabel" style="margin-top:12px">Address</div><div class="bl" style="margin-top:3px">' + esc(m.address) + "</div>" : "") +
     (sites.length ? '<div class="note">From ' + sites.map(esc).join(", ") + ", listed by " + esc(biz) + ".</div>" : "") +
-    '<div class="actions" style="margin-top:14px">' + (ask ? '<button class="primary" data-own="1" data-ask="' + esc(prompt) + '">Ask ' + esc(AI()) + ' for more</button>' : "") + (/^https:\/\//.test(m.website || "") ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") + (/^https:\/\//.test(m.linkedin || "") ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") + (/^https:\/\/www\.instagram\.com\//.test(m.instagram || "") ? '<button class="btn" data-href="' + esc(m.instagram) + '">Instagram</button>' : "") +
+    '<div class="actions" style="margin-top:14px">' + mtgButton(m) + (ask ? '<button class="primary" data-own="1" data-ask="' + esc(prompt) + '">Ask ' + esc(AI()) + ' for more</button>' : "") + (/^https:\/\//.test(m.website || "") ? '<button class="btn go" data-href="' + esc(m.website) + '">Website</button>' : "") + (/^https:\/\//.test(m.linkedin || "") ? '<button class="btn" data-href="' + esc(m.linkedin) + '">LinkedIn</button>' : "") + (/^https:\/\/www\.instagram\.com\//.test(m.instagram || "") ? '<button class="btn" data-href="' + esc(m.instagram) + '">Instagram</button>' : "") +
       (profile ? '<button class="btn" data-profile="' + profile + '">Contact details</button>' : "") + "</div>" +
     (ask ? '<div class="note"><b>The answer appears in the chat below this card: scroll down to read it.</b> Ask ' + esc(AI()) + ' for more continues in the chat, where ' + esc(AI()) + ' may add what it knows or finds on the web. That part does not come from ' + esc(biz) + "&rsquo;s list; check anything important with the " + esc(kind || "company") + ".</div>"
       : '<div class="note">As listed by ' + esc(biz) + ". Check anything important with the " + esc(kind || "company") + ".</div>") + "</div></div>";
@@ -2301,6 +2310,13 @@ const runShow = (kind, args) => { const o = opt(kind); run(o && o.tool, clean(ar
 // 0.57.0: on a computer a speaker or a session opens in the panel beside its list (the .fly sheet), like a member or an
 // exhibitor. A session's panel can ask the chat about it; a speaker's cannot, since speakers are people.
 const evPanel = () => Boolean(p().eventPanels) && listPanel();
+const calLink = (x) => /^https:\/\/calendar\.google\.com\//.test((x && x.calendar) || "");
+// 0.84.0: Add to calendar, two ways: Google Calendar's own page, or a calendar file from this site, which alerts 15 minutes before.
+const calFile = (href) => /^https:\/\/[a-z0-9.-]+\/calendar\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9]+\.ics(\?s=[A-Za-z0-9._%-]+)?$/.test(href || "");
+const calButtons = (x, style) => (calLink(x)
+  ? '<div class="qlabel" style="' + style + '">Add to calendar</div><div class="actions" style="margin-top:6px"><button class="btn" data-href="' + esc(x.calendar) + '">' + icon("calendar") + "Google Calendar</button>" +
+    (calFile(x.file) ? '<button class="btn" data-href="' + esc(x.file) + '">' + icon("bell") + "Calendar file</button>" : "") + "</div>"
+  : "");
 const evPaneSheet = (kind, label, inner) => '<div class="fly" data-act="mflyx"><div class="sheet" role="dialog" aria-label="' + esc(label) + '">' +
   '<div class="bar-top"><span class="kd">' + kind + '</span><button class="link" data-act="mflyx">Close ✕</button></div>' + inner + "</div></div>";
 function sessionFly(x, biz) {
@@ -2312,6 +2328,7 @@ function sessionFly(x, biz) {
     (x.stage ? '<div class="qlabel" style="margin-top:12px">Where</div><div class="bl" style="margin-top:3px">' + esc(x.stage) + "</div>" : "") +
     (x.speakers ? '<div class="qlabel" style="margin-top:12px">Speakers</div><div class="bl" style="margin-top:3px">' + esc(x.speakers) + "</div>" : "") +
     (x.description ? '<p class="about">' + esc(x.description) + "</p>" : "") +
+    calButtons(x, "margin-top:12px") + (calFile(x.file) ? '<div class="note">' + "The calendar file reminds you 15 minutes before." + "</div>" : "") +
     (ask ? '<div class="actions" style="margin-top:14px"><button class="primary" data-own="1" data-ask="' + esc(prompt) + '">Ask about this session</button></div><div class="note"><b>The answer appears in the chat below this card.</b></div>' : '<div class="note">As published in ' + esc(biz) + "&rsquo;s agenda.</div>"));
 }
 function speakerFly(x, biz) {
@@ -2338,7 +2355,9 @@ function agendaView() {
     day = x.day;
     const open = state.ses === x.id;
     return sub + '<div class="it"><button class="rowb" data-ses="' + esc(x.id) + '"><div class="nm"><b>' + esc(x.title) + '</b><span class="qlabel">' + esc([x.start, x.end].filter(Boolean).join("–")) + "</span></div>" +
-      '<div class="bl' + (open ? "" : " clamp") + '">' + esc([x.format, x.stage, x.speakers].filter(Boolean).join(" · ")) + "</div>" + (open && x.description ? '<div class="bl">' + esc(x.description) + "</div>" : "") + "</button></div>";
+      '<div class="bl' + (open ? "" : " clamp") + '">' + esc([x.format, x.stage, x.speakers].filter(Boolean).join(" · ")) + "</div>" + (open && x.description ? '<div class="bl">' + esc(x.description) + "</div>" : "") + "</button>" +
+      // 0.84.0: an open session can be added to the customer's own calendar.
+      (open ? calButtons(x, "margin-top:8px") : "") + "</div>";
   }).join("");
   const flyS = evPanel() && String(state.fly || "").indexOf("ses:") === 0 ? items.filter((x) => "ses:" + x.id === state.fly)[0] : null;
   return head + '<div class="list">' + rows + "</div>" + (d.more ? '<div class="note">' + d.more + " more: choose a day or search.</div>" : "") + errLine() + links("agenda") +
@@ -2369,6 +2388,7 @@ function exhibitorsView() {
   const o = opt("exhibitors");
   const cats = d.categories || [];
   const head = top(o ? o.title : "Exhibitors & sponsors") +
+    (state.pickMtg && opt("meeting") ? '<div class="note" style="margin-top:0">' + "Open an exhibitor to ask for a meeting. One without the button can be contacted with its listed details." + "</div>" : "") +
     '<div class="find"><input type="search" data-f="xq" data-enter="xfind" value="' + esc(state.f.xq || "") + '" placeholder="A company, or what you are looking for"><button class="btn" data-act="xfind">Search</button></div>' +
     (cats.length > 1 ? '<div class="qs" style="margin:8px 0 12px">' + chip("All", "data-xcat", "", !d.category) + cats.map((c) => chip(esc(c.name) + " <small>" + c.count + "</small>", "data-xcat", c.name, c.name === d.category)).join("") + "</div>" : '<div style="height:8px"></div>');
   const items = d.items || [];
@@ -2392,7 +2412,7 @@ function exhibitorView() {
   const row = (label, value) => (value ? "<tr><td>" + label + "</td><td>" + esc(value) + "</td></tr>" : "");
   const web = /^https:\/\//.test(x.website), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email);
   const facts = row("Role", x.role) + row("Stand", x.stand) + row("City", x.city) + row("Phone", x.phone) + (mail ? row("Email", x.email) : "");
-  const biz = (state.data.exhibitors || {}).business || "the event";
+  const biz = (state.data.exhibitors || {}).business || (state.data.meet || {}).business || "the event";
   const label = x.kind === "sponsor" ? "Sponsor" : "Exhibitor";
   // 0.28.0: the company's logo, its LinkedIn, and More about with Ask ChatGPT for more.
   const more = "about" in x, li = /^https:\/\//.test(x.linkedin || "");
@@ -2401,6 +2421,7 @@ function exhibitorView() {
     : '<div class="sum"><div><b>' + esc(label) + "</b><span>" + esc(x.category) + "</span></div></div>";
   return top(x.name) + hero +
     (x.description ? '<p class="about" style="margin:0 0 4px">' + esc(x.description) + "</p>" : "") + (facts ? '<table class="tbl">' + facts + "</table>" : "") +
+    (mtgButton(x) ? '<div class="actions" style="margin-top:14px">' + mtgButton(x) + "</div>" : "") +
     (web || mail || li ? '<div class="actions" style="margin-top:14px">' + (web ? '<button class="btn go" data-href="' + esc(x.website) + '">Website</button>' : "") + (mail ? '<button class="btn" data-href="mailto:' + esc(x.email) + '">' + icon("mail") + "Email</button>" : "") + (li ? '<button class="btn" data-href="' + esc(x.linkedin) + '">LinkedIn</button>' : "") + "</div>" : "") +
     (more ? '<button class="tile wide morebtn" ' + (listMode() === "chat" ? 'data-own="1" data-ask="' + esc("Tell me more about " + x.name + (web ? " (" + x.website + ")" : "") + ": what they do, recent news, and how I could work with them. You may use what you know and search the web; tell me which parts are not from " + biz + "'s exhibitor and sponsor list.") + '"' : 'data-act="mfly"') + '><span class="ic">' + icon("lookup") + '</span><div><div class="tt">More about ' + esc(x.name) + '</div><div class="dd">' + (x.about || (x.highlights || []).length ? "What they do, their products and where it comes from" : "Ask " + AI() + " what it knows or finds about them") + "</div></div></button>" : "") +
     '<div class="note">These are the details ' + esc(biz) + " lists. You contact " + esc(x.name) + " yourself.</div>" +
@@ -2478,6 +2499,163 @@ function ticketsView() {
   // 0.56.0: the provider the business connected (Ticket Tailor or Humanitix); each sentence is in the card's languages.
   const where = d.provider === "Humanitix" ? "Tickets are bought and paid for on Humanitix, not here." : "Tickets are bought and paid for on Ticket Tailor, not here.";
   return head + '<div class="list">' + rows + "</div>" + '<div class="note">' + where + "</div>" + errLine() + links("tickets");
+}
+// ---- Who should I meet, meeting requests and My calendar (version 0.84.0) ----
+// Who should I meet ranks what the event published against the customer's own words. A meeting request goes to one
+// exhibitor through the event's own msg2ai account, after "Check before sending". My calendar is the attendee's own
+// agenda in msg2ai, opened with their own agenda link: its session lives in this card only, never in the widget state
+// (which the assistant can read), like My registration's.
+function meetFormView() {
+  const o = opt("meet");
+  return '<div class="form">' + top(o ? o.title : "Who should I meet?") + '<div class="hint">' + esc((o && o.description) || "") + "</div>" +
+    field("wlook", "What are you looking for?", { type: "textarea", placeholder: "What your company does, and who or what you hope to find here" }) +
+    field("woffer", "What do you offer?", { optional: true }) + errLine() +
+    '<div class="actions">' + primary("Find who to meet", "meetgo") + '<button class="btn" data-view="menu">← Menu</button></div>' +
+    '<div class="note">' + "Matched by the words in what the event published. It is not a recommendation." + "</div></div>";
+}
+function meetView() {
+  const d = state.data.meet || {};
+  const o = opt("meet");
+  const cs = d.companies || [], ss = d.speakers || [], biz = d.business || "the event";
+  const head = top(o ? o.title : "Who should I meet?") + (d.lookingFor ? '<div class="sum"><div><span>' + esc([d.lookingFor, d.offers].filter(Boolean).join(" · ")) + "</span></div></div>" : "");
+  const again = '<div class="actions" style="margin-top:12px"><button class="btn" data-act="meetagain">Change what I look for</button></div>';
+  if (!cs.length && !ss.length) return head + '<div class="empty">' + "Nothing published here mentions that. Try other words." + "</div>" + errLine() + again;
+  const why = (x) => ((x.reasons || []).length ? '<div class="bl">' + esc(x.reasons.join(" · ")) + "</div>" : "");
+  const text = (x) => '<div class="nm"><b>' + esc(x.name) + (x.stand ? '<span class="lvl">Stand ' + esc(x.stand) + "</span>" : "") + '</b><span class="qlabel">' + esc((x.kind === "sponsor" ? x.role || x.category : x.category) || "") + "</span></div>" +
+    (x.description ? '<div class="bl clamp">' + esc(x.description) + "</div>" : "") + why(x);
+  const companies = cs.length ? '<div class="cat">Companies</div><div class="list">' + cs.map((x) => "logo" in x
+    ? '<div class="it mb"><button class="rowb" data-exh="' + esc(x.id) + '">' + mlogo(x) + "<div>" + text(x) + "</div></button></div>"
+    : '<div class="it"><button class="rowb" data-exh="' + esc(x.id) + '">' + text(x) + "</button></div>").join("") + "</div>" : "";
+  const speakers = ss.length ? '<div class="cat">Speakers</div><div class="list">' + ss.map((x) => '<div class="it"><button class="rowb" data-spk="' + esc(x.id) + '"><div class="nm"><b>' + esc(x.name) + "</b></div>" +
+    '<div class="bl clamp">' + esc([x.title, x.company].filter(Boolean).join(", ")) + "</div>" + why(x) + "</button></div>").join("") + "</div>" : "";
+  const flyX = state.fly && state.exh[state.fly] && listPanel() ? state.exh[state.fly] : null;
+  const flyS = evPanel() && String(state.fly || "").indexOf("spk:") === 0 ? state.spk[state.fly.slice(4)] : null;
+  return head + companies + speakers + errLine() + again +
+    '<div class="note">' + "Matched by the words in what the event published. It is not a recommendation." + '</div><div class="note" style="margin-top:4px">' + "You contact a company directly; nobody introduces you or passes a message on." + "</div>" +
+    (flyX ? companyFly(flyX, biz, [flyX.kind === "sponsor" ? "Sponsor" : "Exhibitor", flyX.category].filter(Boolean).join(" · "), flyX.stand ? "Stand " + flyX.stand : "", "exhibitor and sponsor list", "exh") : "") +
+    (flyS ? speakerFly(flyS, biz) : "");
+}
+// The free meeting times the event set up in msg2ai, read when the form opens. None: the request carries no time.
+async function mtTimesLoad() {
+  state.mtTimes = null; state.f.mtslot = ""; state.mtDay = "";
+  if (!inCard()) return;
+  try {
+    const sc = pickStructured(await oa().callTool("get_meeting_times", Object.assign({}, biz())));
+    state.mtTimes = (sc && sc.meetingTimes && sc.meetingTimes.items) || [];
+  } catch (e) { state.mtTimes = []; }
+  if (state.view === "mtgform") render();
+}
+const mtSlot = () => (state.mtTimes || []).filter((t) => t.id === state.f.mtslot)[0] || null;
+const mtSlotLabel = (t) => [t.day, [t.start, t.end].filter(Boolean).join("–"), t.where].filter(Boolean).join(", ");
+function mtTimesBlock() {
+  const all = state.mtTimes;
+  if (all === null) return '<div class="note">Loading…</div>';
+  if (!all || !all.length) return "";
+  const days = all.map((t) => t.date).filter((d, i, a) => a.indexOf(d) === i).slice(0, 10);
+  const day = days.indexOf(state.mtDay) >= 0 ? state.mtDay : days[0];
+  const label = (d) => (all.filter((t) => t.date === d)[0] || {}).day || d;
+  return '<div class="qlabel" style="margin-top:10px">Choose a time</div>' +
+    (days.length > 1 ? '<div class="qs" style="margin:6px 0">' + days.map((d) => chip(esc(label(d)), "data-mtday", d, d === day)).join("") + "</div>" : '<div class="bl" style="margin:4px 0">' + esc(label(day)) + "</div>") +
+    '<div class="qs" style="margin:6px 0 4px">' + chip("No fixed time", "data-mtslot", "", !state.f.mtslot) +
+    all.filter((t) => t.date === day).slice(0, 40).map((t) => chip(esc([t.start, t.end].filter(Boolean).join("–")) + (t.where ? " <small>" + esc(t.where) + "</small>" : ""), "data-mtslot", t.id, t.id === state.f.mtslot)).join("") + "</div>";
+}
+function mtgFormView() {
+  const o = opt("meeting"), att = Boolean(state.mtgAtt);
+  return '<div class="form">' + top(o ? o.title : "Request a meeting") + '<div class="sum"><div><b>' + esc(state.mtg || "") + "</b><span>Meeting request</span></div></div>" +
+    field("mtname", "Your name") + field("mtphone", "Your WhatsApp number", { type: "tel", placeholder: "+97455551234" }) + field("mtco", "Company", { optional: true }) +
+    field("mtsub", "What is the meeting about?") + mtTimesBlock() + field("mtmsg", "Message", { type: "textarea", optional: true, placeholder: "For example when you are free" }) +
+    '<label class="check"><input type="checkbox" id="mt-consent"' + (state.f.mtok ? " checked" : "") + "> <span>" + (att ? "I agree that this event's WhatsApp assistant messages me and this attendee about my request." : "I agree that this event's WhatsApp assistant messages me and this exhibitor about my request.") + "</span></label>" + errLine() +
+    '<div class="actions">' + primary("Continue", "mtgo") + (att ? '<button class="btn" data-act="mcatt">Back</button>' : '<button class="btn" data-view="menu">← Menu</button>') + "</div>" +
+    '<div class="note">' + (att ? "Nothing is sent until you check it and press Send. The attendee answers on WhatsApp." : "Nothing is sent until you check it and press Send. The exhibitor answers on WhatsApp.") + "</div></div>";
+}
+function meetingSentView() {
+  const d = state.data.meetingSent || { lines: [] };
+  return '<div class="sent"><b>' + "Meeting request saved" + "</b>" + (d.lines || []).map((l) => "<p>" + esc(l) + "</p>").join("") + "</div>" +
+    '<div class="actions" style="margin-top:12px"><button class="btn" data-view="menu">← Menu</button>' + (opt("mycal") ? '<button class="btn" data-view="mycal">' + icon("mycal") + "My calendar</button>" : "") + "</div>";
+}
+const mc = () => state.mc || (state.mc = { step: "link" });
+async function mcCall(args, view) {
+  const o = opt("mycal");
+  if (!o || !inCard()) { state.mc = { step: "link", message: "Open this in the card to use it: it cannot be done in the chat." }; state.view = "mycal"; render(); return; }
+  state.busy = true; state.error = ""; render();
+  let land = view || "mycal";
+  try {
+    const sc = pickStructured(await oa().callTool(o.tool, Object.assign({}, biz(), args)));
+    state.busy = false;
+    if (sc && sc.mycal) { state.mc = sc.mycal; if (sc.mycal.step !== "open") { land = "mycal"; state.mcAtt = null; state.mcOne = null; } }
+    if (sc && sc.attendees) state.mcAtt = sc.attendees;
+    if (sc && sc.attendee) state.mcOne = sc.attendee;
+    if (sc && sc.problem) state.error = String(sc.problem);
+    // A sent request: the typed number and message are cleared, as after a request to an exhibitor.
+    if (sc && sc.meetingSent) { state.data.meetingSent = sc.meetingSent; state.f.mtphone = ""; state.f.mtok = false; state.f.mtmsg = ""; state.f.mtsub = ""; state.f.mtslot = ""; state.mtg = ""; state.mtgAtt = null; save(); land = "meetingSent"; }
+  } catch (e) {
+    state.busy = false;
+    state.error = (e && e.message) || "That did not work. Try again in a moment.";
+  }
+  // The reminders are worked out from the clock: an open calendar is drawn again every minute, on screens with nothing being typed.
+  if (!state.mcTick) state.mcTick = setInterval(() => { if (state.mc && state.mc.step === "open" && !state.busy && (state.view === "menu" || (state.view === "mycal" && !state.mcAdd))) render(); }, 60000);
+  state.view = land;
+  render();
+}
+// What starts within the hour, or is on now, on the attendee's open calendar.
+function mcSoon() {
+  const now = Date.now();
+  return state.mc && state.mc.step === "open" ? (state.mc.items || []).filter((x) => x.endsAt > now && x.startsAt - now <= 3600000) : [];
+}
+function reminderBar() {
+  const list = mcSoon().slice(0, 3);
+  if (!list.length || !(state.view === "menu" || state.view === "mycal" || splitOn())) return "";
+  const now = Date.now();
+  return '<div class="notices" role="status">' + list.map((x) => '<div class="notice">' + icon("bell") + "<div><b>" + (x.startsAt <= now ? "Happening now" : "Starting soon") + "</b><span>" + esc([x.time, x.title, x.where].filter(Boolean).join(" · ")) + "</span></div></div>").join("") + "</div>";
+}
+function mycalView() {
+  const o = opt("mycal"), m = mc();
+  const head = top(o ? o.title : "My calendar") + (m.message ? '<div class="note" style="margin-top:0">' + esc(m.message) + "</div>" : "");
+  if (m.step !== "open")
+    return head + '<div class="form"><div class="hint">' + "Paste your own agenda link from this event's WhatsApp chat. It opens your saved sessions and your accepted meetings." + "</div>" +
+      "<label><span>Your agenda link</span>" + '<input id="mc-link" type="url" autocomplete="off" placeholder="https://…/agenda/…"></label>' + errLine() +
+      '<div class="actions">' + primary("Open my calendar", "mcgo") + '<button class="btn" data-view="menu">← Menu</button></div>' +
+      '<div class="note">' + "Only you see this, in this card. Your calendar is not shown in the chat." + "</div></div>";
+  const dis = state.busy ? " disabled" : "";
+  const byDay = (list, row) => { let day = ""; return list.map((x) => { const sub = x.day !== day ? '<div class="cat">' + esc(x.day) + "</div>" : ""; day = x.day; return sub + row(x); }).join(""); };
+  const line = (x) => '<div class="nm"><b>' + esc(x.title) + (x.kind === "meeting" ? '<span class="lvl">Meeting</span>' : "") + '</b><span class="qlabel">' + esc(x.time) + "</span></div>" +
+    ([x.where, x.who].filter(Boolean).length ? '<div class="bl">' + esc([x.where, x.who].filter(Boolean).join(" · ")) + "</div>" : "");
+  if (state.mcAdd) {
+    const more = m.more || [];
+    return head + '<div class="qlabel">Add sessions</div>' +
+      (more.length ? '<div class="list">' + byDay(more, (x) => '<div class="it">' + line(x) + '<div class="actions" style="margin-top:8px"><button class="btn" data-mcsave="' + esc(x.id) + '"' + dis + ">Save</button></div></div>") + "</div>" : '<div class="empty">' + "Every session is on your calendar already." + "</div>") +
+      errLine() + '<div class="actions" style="margin-top:12px"><button class="btn" data-act="mcadd">Back</button></div>';
+  }
+  const items = m.items || [];
+  const rows = byDay(items, (x) => '<div class="it">' + line(x) + '<div class="actions" style="margin-top:8px">' +
+    (x.kind === "session" ? '<button class="btn" data-mcrm="' + esc(x.id) + '"' + dis + ">Remove</button>" : /^https:\/\//.test(x.manage || "") ? '<button class="btn" data-href="' + esc(x.manage) + '">Open the meeting</button>' : "") + "</div></div>");
+  return head + (items.length ? '<div class="list">' + rows + "</div>" : '<div class="empty">' + "Nothing on your calendar yet. Add sessions, or ask an exhibitor for a meeting." + "</div>") + errLine() +
+    '<div class="actions" style="margin-top:12px"><button class="btn" data-act="mcadd">Add sessions</button><button class="btn" data-act="mcatt">' + icon("meet") + "Attendees</button>" +
+    (calFile(m.file) && items.length ? '<button class="btn" data-href="' + esc(m.file) + '">' + icon("bell") + "Calendar file</button>" : "") +
+    '<button class="btn" data-act="mclist"' + dis + '>Refresh</button><button class="link" data-act="mcreset">Close my calendar</button></div>' +
+    '<div class="note">' + "Times are the event's local time. A reminder shows here when something starts within the hour." + '</div><div class="note" style="margin-top:4px">' + "The calendar file reminds you 15 minutes before." + '</div><div class="note" style="margin-top:4px">' + "Only you see this, in this card. Your calendar is not shown in the chat." + "</div>";
+}
+// The other attendees who agreed to meeting requests, for an attendee who opened their own calendar. Names, and on
+// one attendee's screen their role, company and bio: never a phone number, which the card is not given.
+function mcAttView() {
+  const d = state.mcAtt || { items: [], query: "" };
+  const items = d.items || [];
+  return top("Attendees") +
+    '<div class="find"><input type="search" id="mc-q" data-enter="mcfind" value="' + esc(d.query || "") + '" placeholder="A name"><button class="btn" data-act="mcfind"' + (state.busy ? " disabled" : "") + '>Search</button></div><div style="height:8px"></div>' +
+    (state.busy && !items.length ? '<div class="note">Loading…</div>'
+      : items.length ? '<div class="list">' + items.map((x) => '<div class="it"><button class="rowb" data-att="' + esc(x.id) + '"><div class="nm"><b>' + esc(x.name) + "</b></div></button></div>").join("") + "</div>"
+      : '<div class="empty">' + (d.query ? "No attendee matches that name." : "No attendee here takes meeting requests yet.") + "</div>") +
+    (d.more ? '<div class="note">' + "There are more: search by name." + "</div>" : "") + errLine() +
+    '<div class="actions" style="margin-top:12px"><button class="btn" data-view="mycal">Back</button></div>' +
+    '<div class="note">' + "Only attendees who agreed to meeting requests are listed. Their phone numbers are not shown." + "</div>";
+}
+function mcOneView() {
+  const x = state.mcOne;
+  if (!x || x.gone) return top("Attendees") + '<div class="empty">' + "This attendee no longer takes meeting requests." + '</div><div class="actions" style="margin-top:12px"><button class="btn" data-act="mcatt">Back</button></div>';
+  return top(x.name) + (x.role || x.company ? '<div class="sum"><div><b>' + esc(x.role || x.company) + "</b><span>" + esc(x.role ? x.company : "") + "</span></div></div>" : "") +
+    (x.bio ? '<p class="about" style="margin:0 0 4px">' + esc(x.bio) + "</p>" : "") + errLine() +
+    '<div class="actions" style="margin-top:14px"><button class="btn" data-attmtg="1">' + icon("meeting") + 'Request a meeting</button><button class="btn" data-act="mcatt">Back</button></div>' +
+    '<div class="note">' + "Only attendees who agreed to meeting requests are listed. Their phone numbers are not shown." + "</div>";
 }
 function enquiryView() {
   const o = opt("enquiry");
@@ -2760,6 +2938,11 @@ function openOption(i) {
   if (o.kind === "contact") { run(o.tool, {}, o.example); return; }
   // 0.74.0: the business's WA Survey opens its short form: the customer's own WhatsApp number and their agreement.
   if (o.kind === "survey") { if (!inCard()) { ask(o.example); return; } state.view = "survey"; render(); return; }
+  // 0.84.0: Who should I meet opens its short form; Request a meeting opens the exhibitors to choose one; My
+  // calendar opens on its own screen and never goes to the chat.
+  if (o.kind === "meet") { if (!inCard()) { ask(o.example); return; } state.view = "meetform"; render(); return; }
+  if (o.kind === "meeting") { const x = opt("exhibitors"); if (!inCard() || !x) { ask(o.example); return; } state.pickMtg = true; state.f.xq = ""; run(x.tool, {}, o.example); return; }
+  if (o.kind === "mycal") { state.mcAdd = false; state.view = "mycal"; render(); return; }
   // 0.58.0: My registration opens on its own screen; it never goes to the chat.
   if (o.kind === "myreg") { if (!state.mr || state.mr.step === "done") state.mr = { step: "email" }; state.view = "myreg"; render(); return; }
   // 0.42.0: a list of events opens on this month's events.
@@ -2771,7 +2954,7 @@ function openOption(i) {
   if (o.kind === "pricing") { run(o.tool, {}, o.example); return; }
   if (o.kind === "support") { if (!inCard()) { state.open = i; state.view = "form"; render(); return; } state.view = "support"; render(); return; }
   // 0.18.0, event guide: Agenda, Speakers and Exhibitors open with their lists; an enquiry opens its form.
-  if (o.kind === "agenda" || o.kind === "speakers" || o.kind === "exhibitors") { state.f.aq = ""; state.f.pq = ""; state.f.xq = ""; run(o.tool, {}, o.example); return; }
+  if (o.kind === "agenda" || o.kind === "speakers" || o.kind === "exhibitors") { state.pickMtg = false; state.f.aq = ""; state.f.pq = ""; state.f.xq = ""; run(o.tool, {}, o.example); return; }
   // 0.55.0: Tickets opens with the business's upcoming events.
   if (o.kind === "tickets") { run(o.tool, {}, o.example); return; }
   if (o.kind === "enquiry") { if (!inCard()) { state.open = i; state.view = "form"; render(); return; } if (!v("etopic")) state.f.etopic = "Exhibiting"; state.view = "enquiry"; render(); return; }
@@ -2893,7 +3076,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView };
+  const views = { meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView };
   const body = state.view === "loading" || !state.plugin ? '<div class="empty">Loading…</div>' : (views[state.view] || menuView)();
   const ownHead = state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
   // A tool run from the menu (Availability and price on a hotel, Members, Agenda…) stays on the menu while it works and
@@ -2903,7 +3086,7 @@ function render() {
   if (splitOn() && state.view !== "loading") {
     // 0.49.0, full screen on a computer: the menu stays on the left, and what the customer opened shows on the right.
     const menuHead = p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
-    const left = (menuHead ? "" : header() + decorMid()) + noticeBar() + fullBar() + langBar() + (nav() && state.busy && state.view === "menu" ? '<div class="note">Working…</div>' : "") + (state.view === "menu" ? errLine() : "") + menuView() + cardFooter() + contactBar();
+    const left = (menuHead ? "" : header() + decorMid()) + reminderBar() + noticeBar() + fullBar() + langBar() + (nav() && state.busy && state.view === "menu" ? '<div class="note">Working…</div>' : "") + (state.view === "menu" ? errLine() : "") + menuView() + cardFooter() + contactBar();
     const right = state.view === "menu"
       ? '<div class="splithint"><b>Choose something on the left</b><span>It opens here, with its details. Questions you send to ' + esc(AI()) + " are answered in the chat beside the card.</span></div>"
       : body;
@@ -2911,7 +3094,7 @@ function render() {
     app.classList.add("is-split");
   } else {
     app.classList.remove("is-split");
-    app.innerHTML = decorTop() + (ownHead ? "" : header() + decorMid()) + noticeBar() + fullBar() + langBar() + menuStatus + body + (state.view === "menu" ? cardFooter() + contactBar() : "") + decorBottom();
+    app.innerHTML = decorTop() + (ownHead ? "" : header() + decorMid()) + reminderBar() + noticeBar() + fullBar() + langBar() + menuStatus + body + (state.view === "menu" ? cardFooter() + contactBar() : "") + decorBottom();
   }
   // A side panel opens level with what was tapped when the card is taller than the screen (inline in ChatGPT the
   // card's frame is as tall as the card, so a panel pinned to its top could open far above what the customer sees).
@@ -2974,8 +3157,48 @@ function render() {
     if (!state.f.svok) { state.error = "Tick the box to agree to receive the survey on WhatsApp."; render(); return; }
     run(o ? o.tool : "take_survey", { phone, consent: true }, (o && o.example) || "");
   });
+  // 0.84.0: who to meet, a meeting request, My calendar.
+  on('[data-act="meetgo"]', () => {
+    const o = opt("meet");
+    if (!v("wlook")) { state.error = "Say what you are looking for."; render(); return; }
+    run(o ? o.tool : "who_to_meet", clean({ looking_for: v("wlook"), offers: v("woffer") }), (o && o.example) || "");
+  });
+  on('[data-act="meetagain"]', () => { state.fly = ""; state.error = ""; state.view = "meetform"; render(); });
+  on("[data-mtg]", (b) => { state.mtg = b.dataset.mtg; state.mtgAtt = null; state.fly = ""; state.error = ""; state.view = "mtgform"; render(); mtTimesLoad(); });
+  on("[data-mtday]", (b) => { state.mtDay = b.dataset.mtday; render(); });
+  on("[data-mtslot]", (b) => { state.f.mtslot = b.dataset.mtslot; render(); });
+  on('[data-act="mcatt"]', () => { state.error = ""; state.mcOne = null; if (state.mcAtt) { state.view = "mcatt"; render(); } else mcCall({ action: "attendees", session: mc().session || "", query: "" }, "mcatt"); });
+  on('[data-act="mcfind"]', () => { const el = document.getElementById("mc-q"); mcCall({ action: "attendees", session: mc().session || "", query: el ? String(el.value || "").trim() : "" }, "mcatt"); });
+  on("[data-att]", (b) => { state.mcOne = null; mcCall({ action: "attendee", session: mc().session || "", id: b.dataset.att }, "mcone"); });
+  on("[data-attmtg]", () => { const x = state.mcOne; if (!x || x.gone) return; state.mtg = x.name; state.mtgAtt = { id: x.id, name: x.name }; state.error = ""; state.view = "mtgform"; render(); mtTimesLoad(); });
+  on('[data-act="mtgo"]', () => {
+    const o = opt("meeting"), box = document.getElementById("mt-consent");
+    const phone = v("mtphone").replace(/[\s().-]/g, "").replace(/^00/, "+");
+    state.f.mtok = Boolean(box && box.checked);
+    if (!state.mtg) { state.error = "Choose an exhibitor first."; render(); return; }
+    if (!v("mtname")) { state.error = "Enter your name."; render(); return; }
+    if (!/^\+[1-9][0-9]{7,14}$/.test(phone)) { state.error = "Enter your WhatsApp number with its country code, starting with +."; render(); return; }
+    if (!v("mtsub")) { state.error = "Say what the meeting is about."; render(); return; }
+    if (!state.f.mtok) { state.error = "Tick the box to agree to be messaged on WhatsApp."; render(); return; }
+    const slot = mtSlot();
+    // To an attendee: the card shows Check before sending itself, and Send goes through My calendar (the card's alone).
+    if (state.mtgAtt) {
+      state.data.confirm = { attendee: true, title: "Meeting request", business: state.mtgAtt.name,
+        lines: ["About: " + v("mtsub")].concat(slot ? ["When: " + mtSlotLabel(slot)] : [], v("mtmsg") ? ["Message: " + v("mtmsg")] : [], ["From: " + v("mtname") + (v("mtco") ? ", " + v("mtco") : ""), "Your WhatsApp: " + phone]),
+        args: clean({ id: state.mtgAtt.id, name: v("mtname"), phone: phone, from_company: v("mtco"), subject: v("mtsub"), message: v("mtmsg"), time: slot ? slot.id : "", consent: true }) };
+      state.error = ""; state.view = "confirm"; render(); return;
+    }
+    run(o ? o.tool : "request_meeting", clean({ company: state.mtg, name: v("mtname"), phone: phone, from_company: v("mtco"), subject: v("mtsub"), message: v("mtmsg"), time: slot ? slot.id : "", consent: true }), (o && o.example) || "");
+  });
+  on('[data-act="mcgo"]', () => { const el = document.getElementById("mc-link"); const link = el ? String(el.value || "").trim() : ""; if (!link) { state.error = "Paste your agenda link."; render(); return; } mcCall({ action: "open", link: link }); });
+  on('[data-act="mclist"]', () => mcCall({ action: "list", session: mc().session || "" }));
+  on('[data-act="mcadd"]', () => { state.mcAdd = !state.mcAdd; state.error = ""; render(); });
+  on('[data-act="mcreset"]', () => { state.mc = { step: "link" }; state.mcAdd = false; state.mcAtt = null; state.mcOne = null; state.error = ""; render(); });
+  on("[data-mcsave]", (b) => mcCall({ action: "save", session: mc().session || "", id: b.dataset.mcsave }));
+  on("[data-mcrm]", (b) => mcCall({ action: "remove", session: mc().session || "", id: b.dataset.mcrm }));
   on('[data-act="confirmsend"]', () => {
     const c = state.data.confirm;
+    if (c && c.attendee) { mcCall(Object.assign({ action: "request", session: mc().session || "", sure: true }, c.args || {}), "mtgform"); return; }
     if (!c || !c.tool) return;
     run(c.tool, Object.assign({}, c.args || {}, { confirmed: true }), "Yes, please send it.").then(() => {
       // A form of the business's own, once sent, is cleared like after its own Send (below).

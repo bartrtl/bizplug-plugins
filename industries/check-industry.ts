@@ -1394,6 +1394,7 @@ const RULES: IndustryFileRules = {
     "get_job_status",
     "get_landscaping_estimate",
     "get_meeting_status",
+    "get_meeting_times",
     "get_menu",
     "get_move_status",
     "get_moving_estimate",
@@ -1436,6 +1437,7 @@ const RULES: IndustryFileRules = {
     "lookup_service_status",
     "lookup_signup_status",
     "match_home",
+    "my_calendar",
     "my_registration",
     "open_form",
     "open_my_trip",
@@ -1519,6 +1521,7 @@ const RULES: IndustryFileRules = {
     "submit_volunteer_signup",
     "take_survey",
     "track_shipment",
+    "who_to_meet",
     "write_to_member"
   ],
   "reservedFiles": [
