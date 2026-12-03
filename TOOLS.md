@@ -14,22 +14,22 @@ You can call one yourself. The **sample businesses** below answer like a real bu
 
 | Engine | Sample businesses |
 | --- | --- |
-| `order` | `coffee-shops/demo-cafe`, `florists/demo-florist`, `restaurants/demo-bistro`, `restaurants/taverna-del-lume-storto`, `retail/demo-shop` |
+| `order` | `beauty-ecommerce/demo-beauty-shop`, `coffee-shops/demo-cafe`, `coffee-shops/demo-coffee-house`, `convenience-stores/demo-corner-store`, `electronics/demo-electronics`, `fashion/demo-fashion`, `florists/demo-florist`, `florists/demo-flower-studio`, `food-delivery/demo-food-delivery`, `furniture/demo-furniture`, `ghost-kitchens/demo-cloud-kitchen`, `grocery/demo-grocery`, `meal-kits/demo-meal-kits`, `restaurants/demo-bistro`, `restaurants/taverna-del-lume-storto`, `retail/demo-general-store`, `retail/demo-shop`, `subscriptions/demo-box-club` |
 | `stay` | `activity-calendar/demo-sample`, `events/demo-venue`, `hospitality/demo-hotel`, `hospitality/vrp-test-villaakerlyckan`, `marinas/demo-sample`, `school-clubs/demo-sample`, `tour-operators/demo-nile-river-cruises`, `tour-operators/demo-riverbend-journeys`, `tourism-bureaus/demo-sample` |
 | `appt` | `accounting/demo-accounting`, `agencies/demo-agency`, `automotive/demo-auto-service`, `beauty/demo-beauty-salon`, `beauty/demo-salon`, `bicycle-shops/demo-sample`, `childcare/demo-daycare`, `chiropractic/demo-chiropractic`, `consulting/demo-consulting`, `cybersecurity/demo-security`, `dental/demo-dental`, `dermatology/demo-dermatology`, `dev-tools/demo-dev-tools`, `education/demo-school`, `estate-planning/demo-sample`, `financial-services/demo-financial`, `fitness/demo-gym`, `healthcare/demo-clinic`, `home-health/demo-home-health`, `hr-comms/demo-hr`, `legal/demo-law-office`, `lending/demo-mortgage`, `med-spa/demo-med-spa`, `mental-health/demo-therapy`, `optometry/demo-optometry`, `photography/demo-photography`, `real-estate/demo-realty`, `recruiting/demo-recruiting`, `religious-orgs/demo-congregation`, `restaurant-reservations/demo-sample`, `saas/demo-software`, `senior-care/demo-senior-living`, `tutoring/demo-tutoring`, `universities/demo-university`, `veterinary/demo-vet`, `wealth/demo-wealth` |
-| `quote` | `dmc/demo-andes-path`, `hvac/demo-hvac` |
-| `track` | `property-management/demo-pm`, `startup-ecosystem-hubs/demo-sample` |
+| `quote` | `catering/demo-catering`, `cleaning/demo-cleaning`, `crypto/demo-crypto`, `dmc/demo-andes-path`, `dmc/demo-dmc`, `electricians/demo-electric`, `home-services/demo-handyman`, `hvac/demo-climate-care`, `hvac/demo-hvac`, `insurance/demo-insurance`, `landscaping/demo-landscaping`, `logistics/demo-freight`, `moving-storage/demo-movers`, `pest-control/demo-pest-control`, `plumbing/demo-plumbing`, `solar/demo-solar`, `telecom/demo-telecom` |
+| `track` | `airlines/demo-air`, `associations/demo-association`, `chambers/demo-chamber`, `government/demo-town-hall`, `nonprofits/demo-charity`, `pharmacy/demo-pharmacy`, `political-campaigns/demo-campaign`, `property-management/demo-pm`, `property-management/demo-property-managers`, `public-transit/demo-transit`, `startup-directories/demo-startup-directory`, `startup-ecosystem-hubs/demo-sample`, `utilities/demo-utility` |
 
 List the tools, then call one:
 
 ```bash
-curl -s https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe \
+curl -s https://mcp.bizplug.ai/plugin/beauty-ecommerce/demo-beauty-shop \
   -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 
-curl -s https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe \
+curl -s https://mcp.bizplug.ai/plugin/beauty-ecommerce/demo-beauty-shop \
   -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_menu","arguments":{}}}'
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_beauty_products","arguments":{}}}'
 ```
 
 Each result has `content` (text written for the assistant) and, for most tools, `structuredContent` (the same answer as data, which the card in ChatGPT draws). A tool that fails answers with `isError: true` and says why.
@@ -112,7 +112,7 @@ Every industry runs on one of 5 engines ([INDUSTRIES.md](INDUSTRIES.md)). The en
 
 ### `order`: Browse a catalog with prices, send a pickup or delivery order, check its status.
 
-The inputs below are Restaurants & Food Service's. Every order industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe`, `https://mcp.bizplug.ai/plugin/florists/demo-florist`, `https://mcp.bizplug.ai/plugin/restaurants/demo-bistro`, `https://mcp.bizplug.ai/plugin/restaurants/taverna-del-lume-storto`, `https://mcp.bizplug.ai/plugin/retail/demo-shop`.
+The inputs below are Restaurants & Food Service's. Every order industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/beauty-ecommerce/demo-beauty-shop`, `https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe`, `https://mcp.bizplug.ai/plugin/coffee-shops/demo-coffee-house`, `https://mcp.bizplug.ai/plugin/convenience-stores/demo-corner-store`, `https://mcp.bizplug.ai/plugin/electronics/demo-electronics`, `https://mcp.bizplug.ai/plugin/fashion/demo-fashion`, `https://mcp.bizplug.ai/plugin/florists/demo-florist`, `https://mcp.bizplug.ai/plugin/florists/demo-flower-studio`, `https://mcp.bizplug.ai/plugin/food-delivery/demo-food-delivery`, `https://mcp.bizplug.ai/plugin/furniture/demo-furniture`, `https://mcp.bizplug.ai/plugin/ghost-kitchens/demo-cloud-kitchen`, `https://mcp.bizplug.ai/plugin/grocery/demo-grocery`, `https://mcp.bizplug.ai/plugin/meal-kits/demo-meal-kits`, `https://mcp.bizplug.ai/plugin/restaurants/demo-bistro`, `https://mcp.bizplug.ai/plugin/restaurants/taverna-del-lume-storto`, `https://mcp.bizplug.ai/plugin/retail/demo-general-store`, `https://mcp.bizplug.ai/plugin/retail/demo-shop`, `https://mcp.bizplug.ai/plugin/subscriptions/demo-box-club`.
 
 #### `browse_menu` (look-up: Menu and prices)
 
@@ -326,7 +326,7 @@ Read-only.
 
 ### `quote`: Work out an estimate from published price rules, request a quote or a visit, check its status.
 
-The inputs below are HVAC & Heating/Cooling's. Every quote industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/dmc/demo-andes-path`, `https://mcp.bizplug.ai/plugin/hvac/demo-hvac`.
+The inputs below are HVAC & Heating/Cooling's. Every quote industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/catering/demo-catering`, `https://mcp.bizplug.ai/plugin/cleaning/demo-cleaning`, `https://mcp.bizplug.ai/plugin/crypto/demo-crypto`, `https://mcp.bizplug.ai/plugin/dmc/demo-andes-path`, `https://mcp.bizplug.ai/plugin/dmc/demo-dmc`, `https://mcp.bizplug.ai/plugin/electricians/demo-electric`, `https://mcp.bizplug.ai/plugin/home-services/demo-handyman`, `https://mcp.bizplug.ai/plugin/hvac/demo-climate-care`, `https://mcp.bizplug.ai/plugin/hvac/demo-hvac`, `https://mcp.bizplug.ai/plugin/insurance/demo-insurance`, `https://mcp.bizplug.ai/plugin/landscaping/demo-landscaping`, `https://mcp.bizplug.ai/plugin/logistics/demo-freight`, `https://mcp.bizplug.ai/plugin/moving-storage/demo-movers`, `https://mcp.bizplug.ai/plugin/pest-control/demo-pest-control`, `https://mcp.bizplug.ai/plugin/plumbing/demo-plumbing`, `https://mcp.bizplug.ai/plugin/solar/demo-solar`, `https://mcp.bizplug.ai/plugin/telecom/demo-telecom`.
 
 #### `get_service_estimate` (look-up: Service estimate)
 
@@ -385,7 +385,7 @@ Read-only.
 
 ### `track`: Look up a reference the customer already has, send a new request, check its status.
 
-The inputs below are Government & Public Sector's. Every track industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/property-management/demo-pm`, `https://mcp.bizplug.ai/plugin/startup-ecosystem-hubs/demo-sample`.
+The inputs below are Government & Public Sector's. Every track industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/airlines/demo-air`, `https://mcp.bizplug.ai/plugin/associations/demo-association`, `https://mcp.bizplug.ai/plugin/chambers/demo-chamber`, `https://mcp.bizplug.ai/plugin/government/demo-town-hall`, `https://mcp.bizplug.ai/plugin/nonprofits/demo-charity`, `https://mcp.bizplug.ai/plugin/pharmacy/demo-pharmacy`, `https://mcp.bizplug.ai/plugin/political-campaigns/demo-campaign`, `https://mcp.bizplug.ai/plugin/property-management/demo-pm`, `https://mcp.bizplug.ai/plugin/property-management/demo-property-managers`, `https://mcp.bizplug.ai/plugin/public-transit/demo-transit`, `https://mcp.bizplug.ai/plugin/startup-directories/demo-startup-directory`, `https://mcp.bizplug.ai/plugin/startup-ecosystem-hubs/demo-sample`, `https://mcp.bizplug.ai/plugin/utilities/demo-utility`.
 
 #### `lookup_case_status` (look-up: Case status)
 
