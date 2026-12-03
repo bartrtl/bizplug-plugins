@@ -1,6 +1,6 @@
 # BizPlug Hospitality & Hotels
 
-Version 0.87.0. Room availability, rates and booking requests for hospitality & hotels businesses.
+Version 0.88.0. Room availability, rates and booking requests for hospitality & hotels businesses.
 
 - Main function: Room availability, rates and booking requests
 - MCP server URL: `https://mcp.bizplug.ai/plugin/hospitality` (streamable HTTP, no sign-in)
@@ -10,6 +10,7 @@ Version 0.87.0. Room availability, rates and booking requests for hospitality & 
 ## What a customer can do
 
 - **Rooms and rates**: See which rooms are free for your dates, with the nightly rate and total.
+- **Room service**: The room service menu, as the hotel publishes it: dishes and drinks brought to your room.
 - **Hotel guide**: What to know during your stay: check-in, the pool, spa and gym, restaurants and bars, parking and the hotel's rules.
 - **Explore the area**: The hotel's own picks nearby, with why and how far.
 - **Area guide & what's on**: Getting here and around, the seasons, local rules, and what's on during your dates.
@@ -32,6 +33,7 @@ Version 0.87.0. Room availability, rates and booking requests for hospitality & 
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this hospitality & hotels business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
 | `check_direct_offer` | Ask this hospitality & hotels business's own website for its signed offer for one stay (Vacation Rental Protocol): whether it is free, the exact total, the price of each night, check-in and check-out times, house rules, the cancellation refund terms and the host's own booking link. BizPlug checks the offer before it is returned: signed with the keys the website publishes, for exactly these dates and guests, and not expired; an offer that cannot be checked is returned as unknown and nothing from it may be quoted. Only the dates and the number of guests are sent to the website. Creates nothing: the customer books on the returned link. Use it when the customer gives dates and a guest count and asks whether the home is free, what it costs or how to book. |
+| `get_food_menu` | The hotel's room service menu as the hotel publishes it: its sections, dishes and drinks, each with its description and its price where the hotel gives one. Optional section and query. Read-only: nothing is ordered here, and the guest orders from the hotel itself. |
 | `get_house_guide` | What a guest needs to know during a stay at the hotel, as the hotel publishes it: arrival and check-in, the pool, spa and gym and their hours, restaurants and bars, parking, the hotel's rules and checkout. Optional home (a room type) and query ("pool", "parking"). Read-only. Never guess hours or rules the hotel has not published. |
 | `explore_area` | The hotel's own picks near it: where to eat, things to do, shopping and day trips, each with why the hotel recommends it and how far it is. Optional category, good_for and query. Read-only. |
 | `get_area_guide` | The hotel's area guide (the area, getting there and around, seasons, local rules, essentials, safety) and the events it lists, matched to the guest's dates when start and end are given. Optional topic. Read-only. |
@@ -40,6 +42,7 @@ Version 0.87.0. Room availability, rates and booking requests for hospitality & 
 
 ## Changes
 
+- **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.
 - **0.87.0** (3 December 2026): The Grand Hotel layout now styles every screen of your card, not only the menu: your guide, rooms, calendar and forms.
 - **0.86.0** (3 December 2026): Your guide in pictures: a photo on an entry is shown as a picture card, and each section can open with its own photo.
 - **0.85.0** (3 December 2026): A picture for each button of your menu, set on the Look tab, and the Pictures layout that shows every button as its photo.

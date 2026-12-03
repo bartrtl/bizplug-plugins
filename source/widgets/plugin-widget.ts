@@ -410,6 +410,7 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .cq{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}.cq:hover{border-color:var(--a1)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px}.ggrid .chouse{grid-column:1/-1;margin-top:0}
 .gcard{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}.gcard img{width:100%;height:150px;object-fit:cover;display:block;background:var(--line)}.gcard .gbody{padding:10px 12px 12px}.gcard b{display:block;font-size:15px}.gcard small{display:block;color:var(--muted);margin-top:2px}.gcard p{margin:6px 0 0;line-height:1.45;color:var(--muted)}
+.drow{display:flex;gap:14px;align-items:center}.drow img{flex:none;width:96px;height:96px;object-fit:cover;border-radius:12px}.drow .dtx{flex:1;min-width:0}.drow .pr{color:var(--a2)}
 .gsec{position:relative;margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line)}.gsec img{width:100%;height:110px;object-fit:cover;display:block}.gsec span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}
 .chouse{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.chouse summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px}.chouse summary small{color:var(--muted)}.chouse p{margin:8px 0 0;line-height:1.45}
 .tdot svg,.tki svg,.tcodebar svg,.tcov .tph svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tdot{color:var(--a1)}.tki{color:var(--muted)}.tpc .nm{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px}.tcard .nm{display:flex;justify-content:space-between;align-items:center;gap:10px}.tsum+.qlabel{margin-top:12px}
@@ -628,6 +629,7 @@ function receive(sc) {
     if (sc.view === "catalog") { if (!nav()) state.cart = {}; ((sc.catalog || {}).items || []).forEach((x) => { state.items[x.id] = x; }); }
     if (nav() && (sc.view === "sent" || sc.view === "whatsapp")) state.cart = {};
     if (sc.view === "info") state.faq = -1;
+    if (sc.view === "dishes" && sc.dishes) state.f.dq = sc.dishes.query || "";
     // 0.74.0: the customer's number is not kept in the card's saved state once the survey was sent.
     if (sc.view === "surveySent") { state.f.svphone = ""; state.f.svok = false; save(); }
     if (sc.view === "events") { state.ev = ""; state.efly = ""; if (sc.events && !sc.events.open) { state.f.ecat = sc.events.category || ""; state.f.eq = sc.events.query || ""; } }
@@ -1949,6 +1951,18 @@ function areaView() {
     '<div class="list" style="margin-top:10px">' + (ev || '<div class="empty">No events listed for these dates.</div>') + "</div>" +
     '<div class="note">As written by ' + esc(hostName(d)) + ".</div>" + (open && wideNow() ? areaSheet(open, d) : "");
 }
+// 0.88.0 (menu-card.ts): the menu of dishes to read: a hotel's room service menu, a restaurant's menu. By section; a
+// dish is a row with its photo beside it, where it has one, and the price at the end. Nothing is ordered here.
+function dishesView() {
+  const d = state.data.dishes || { items: [], sections: [] }, o = opt("dishes");
+  const secs = (d.sections || []).length > 1 ? '<div class="qs">' + chip("All", "data-dsec", "", !d.section) + d.sections.map((x) => chip(esc(x), "data-dsec", x, d.section === x)).join("") + "</div>" : "";
+  const find = '<div class="find"><input type="search" data-f="dq" data-enter="dfind" value="' + esc(state.f.dq || "") + '" placeholder="Search the list"><button class="btn" data-act="dfind">Search</button></div>';
+  const groups = [];
+  (d.items || []).forEach((x) => { let g = groups.find((y) => y.label === x.section); if (!g) groups.push(g = { label: x.section, items: [] }); g.items.push(x); });
+  const row = (x) => '<div class="it drow">' + (x.image ? '<img src="' + esc(x.image) + '" alt="" loading="lazy">' : "") + '<div class="dtx"><div class="nm"><b>' + esc(x.name) + "</b>" + (x.price ? '<span class="pr">' + esc(x.price) + "</span>" : "") + "</div>" + (x.description ? '<div class="bl">' + esc(x.description) + "</div>" : "") + "</div></div>";
+  const body = groups.map((g) => (g.label ? '<div class="qlabel" style="margin-top:14px">' + esc(g.label) + "</div>" : "") + '<div class="list">' + g.items.map(row).join("") + "</div>").join("");
+  return top(o ? o.title : d.title || "Menu") + find + secs + (body || '<div class="empty">Nothing matches</div>') + (d.note ? '<div class="note">' + esc(d.note) + "</div>" : "") + links("");
+}
 function houseView() {
   const d = state.data.house || { items: [], homes: [] }, o = opt("house");
   const homes = (d.homes || []).length > 1 ? '<div class="qlabel">Your ' + esc(cw().home) + '</div><div class="qs" style="margin-top:0">' + chip("All " + esc(cw().homes), "data-chome", "", !d.home) + d.homes.map((h) => chip(esc(h.name), "data-chome", h.id, d.home === h.id)).join("") + "</div>" : "";
@@ -2031,6 +2045,8 @@ function conciergeHandlers(on, app, guard) {
   on("[data-ccat]", (b) => { const d = state.data.places || {}; state.cpick = ""; run(tool("explore"), clean({ category: b.dataset.ccat, good_for: d.goodFor }), ""); });
   on("[data-cgf]", (b) => { const d = state.data.places || {}; state.cpick = ""; run(tool("explore"), clean({ category: d.category, good_for: d.goodFor === b.dataset.cgf ? "" : b.dataset.cgf }), ""); });
   on("[data-chome]", (b) => run(tool("house"), clean({ home: b.dataset.chome, query: v("hq") }), ""));
+  on("[data-dsec]", (b) => run(tool("dishes"), clean({ section: b.dataset.dsec, query: v("dq") }), ""));
+  on('[data-act="dfind"]', () => run(tool("dishes"), clean({ section: (state.data.dishes || {}).section, query: v("dq") }), ""));
   on('[data-act="hfind"]', () => run(tool("house"), clean({ home: (state.data.house || {}).home, query: v("hq") }), ""));
   on('[data-act="cevents"]', () => run(tool("area"), clean({ start: v("cstart"), end: v("cend") }), ""));
   on("[data-cint]", (b) => { const s = (state.f.cints || "").split(",").filter(Boolean), i = s.indexOf(b.dataset.cint); if (i >= 0) s.splice(i, 1); else s.push(b.dataset.cint); state.f.cints = s.join(","); render(); });
@@ -2991,6 +3007,7 @@ function openOption(i) {
     if (o.kind === "explore") { state.cpick = ""; run(o.tool, {}, o.example); return; }
     if (o.kind === "area") { state.ctopic = ""; run(o.tool, {}, o.example); return; }
     if (o.kind === "house") { state.f.hq = ""; run(o.tool, {}, o.example); return; }
+    if (o.kind === "dishes") { state.f.dq = ""; run(o.tool, {}, o.example); return; }
     if (o.kind === "plan") { state.view = "planform"; render(); return; }
     if (o.kind === "match") { state.view = "matchform"; render(); return; }
   }
@@ -3104,7 +3121,7 @@ function render() {
   // 0.35.0: a video that is playing is left alone when the card is drawn again for something else (a new theme).
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
-  const views = { meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView };
+  const views = { meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, dishes: dishesView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView };
   const body0 = state.view === "loading" || !state.plugin ? '<div class="empty">Loading…</div>' : (views[state.view] || menuView)();
   const ownHead = state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
   // 0.87.0 (layoutInner): a layout that styles the screens behind the menu gets each of them inside its own class.

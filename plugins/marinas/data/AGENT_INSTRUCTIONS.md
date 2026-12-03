@@ -120,7 +120,7 @@ Columns (first row of the file, exactly these names):
 - `website`: Website, url. Optional, https. Example: https://www.harristeeter.com
 - `maps_url`: Directions, url. Optional: a Google Maps or Apple Maps link (https). Example: 
 - `book_url`: Book or reserve, url. Optional: the place's own booking page (https). Example: 
-- `image`: Photo, url. Optional: a photo the card may show (https, on storage.googleapis.com). Example: 
+- `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com. Example: 
 - `good_for`: Good for, text. Optional, separated by semicolons: kids, dogs, rainy, couples, groups, sunset, free. Example: kids;rainy
 - `offer`: Partner offer, text. Optional: an offer the place gives your guests, as agreed with it, such as 10% off a kayak tour. Example: 
 - `offer_url`: Offer link, url. Optional: where the guest claims the offer (https). Example: 
@@ -139,7 +139,7 @@ Columns (first row of the file, exactly these names):
 - `title` (required): Title, text.  Example: Getting here
 - `text` (required): Text, text. A short paragraph in your own words. Example: Charleston International Airport (CHS) is about 32 miles away; Island Transportation does transfers.
 - `map_url`: Map link, url. Optional: a map page (https), such as Google Maps or the area's own map. Example: 
-- `image`: Picture, url. Optional (https, on storage.googleapis.com). Example: 
+- `image`: Picture, url. Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com. Example: 
 - `questions`: Questions to ask ChatGPT, text. Optional, separated by semicolons: questions the guest can send to the chat from this topic, where ChatGPT answers from what it knows and the web, not from you. Example: 
 
 How to collect it:

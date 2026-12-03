@@ -265,6 +265,59 @@
       ]
     },
     {
+      "id": "menu",
+      "file": "menu.csv",
+      "title": "Menu (to read)",
+      "why": "Your menu to read, when you take no orders here: the dishes and drinks, by section, with a photo and a price where you give one. Customers read it in the card under Menu.",
+      "required": false,
+      "maxRows": 200,
+      "columns": [
+        {
+          "key": "section",
+          "label": "Section",
+          "required": false,
+          "type": "text",
+          "example": "Main courses",
+          "help": "The part of the menu it is under, in your own words: Breakfast, Starters, Main courses, Desserts, Drinks."
+        },
+        {
+          "key": "name",
+          "label": "Dish or drink",
+          "required": true,
+          "type": "text",
+          "example": "Grilled sea bass",
+          "help": "Its name, as on your menu."
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "required": false,
+          "type": "text",
+          "example": "With lemon, olive oil and a green salad.",
+          "help": "One sentence, in your own words."
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "required": false,
+          "type": "number",
+          "example": "680",
+          "help": "Optional: a number in your currency, without a symbol. Leave it empty when you publish no price."
+        },
+        {
+          "key": "image",
+          "label": "Photo",
+          "required": false,
+          "type": "url",
+          "example": "",
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture of the dish. An item with a photo is shown as a picture card."
+        }
+      ],
+      "collect": [
+        "Take the dishes, their descriptions and their prices from the business's own menu, in its words. Never invent a dish or a price; leave the price empty when the business publishes none."
+      ]
+    },
+    {
       "id": "social",
       "file": "social.csv",
       "title": "Social media",

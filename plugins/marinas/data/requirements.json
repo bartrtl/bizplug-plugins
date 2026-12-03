@@ -536,7 +536,7 @@
           "required": false,
           "type": "url",
           "example": "",
-          "help": "Optional: a photo the card may show (https, on storage.googleapis.com)."
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com."
         },
         {
           "key": "good_for",
@@ -623,7 +623,7 @@
           "required": false,
           "type": "url",
           "example": "",
-          "help": "Optional (https, on storage.googleapis.com)."
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com."
         },
         {
           "key": "questions",

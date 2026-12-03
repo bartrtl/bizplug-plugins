@@ -1,5 +1,5 @@
 {
-  "version": "0.87.0",
+  "version": "0.88.0",
   "note": "Inputs of the industry-wide plug-in (https://mcp.bizplug.ai/plugin/<industry>). A business's own plug-in (https://mcp.bizplug.ai/plugin/<industry>/<business>) takes the same inputs without \"business\". Generated from the BizPlug plug-in server; see TOOLS.md.",
   "industries": {
     "events": {
@@ -1055,6 +1055,34 @@
               "check_in",
               "check_out",
               "guests"
+            ]
+          }
+        },
+        {
+          "name": "get_food_menu",
+          "title": "Room service menu",
+          "description": "The hotel's room service menu as the hotel publishes it: its sections, dishes and drinks, each with its description and its price where the hotel gives one. Optional section and query. Read-only: nothing is ordered here, and the guest orders from the hotel itself.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only when the business published its menu to read (menu.csv), from version 0.88.0.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's slug."
+              },
+              "section": {
+                "type": "string",
+                "description": "Optional: one section of the menu, by its name."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional: words to look for, such as a dish or an ingredient."
+              }
+            },
+            "required": [
+              "business"
             ]
           }
         },
@@ -3354,6 +3382,34 @@
             },
             "required": [
               "form"
+            ]
+          }
+        },
+        {
+          "name": "get_food_menu",
+          "title": "Menu",
+          "description": "The business's menu as it publishes it: its sections, dishes and drinks, each with its description and its price where the business gives one. Optional section and query. Read-only: nothing is ordered here.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only when the business published its menu to read (menu.csv), from version 0.88.0.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's slug."
+              },
+              "section": {
+                "type": "string",
+                "description": "Optional: one section of the menu, by its name."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional: words to look for, such as a dish or an ingredient."
+              }
+            },
+            "required": [
+              "business"
             ]
           }
         },

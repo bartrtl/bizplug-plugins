@@ -119,7 +119,7 @@ Columns (first row of the file, exactly these names):
 - `website`: Website, url. Optional, https. Example: https://www.harristeeter.com
 - `maps_url`: Directions, url. Optional: a Google Maps or Apple Maps link (https). Example: 
 - `book_url`: Book or reserve, url. Optional: the place's own booking page (https). Example: 
-- `image`: Photo, url. Optional: a photo the card may show (https, on storage.googleapis.com). Example: 
+- `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com. Example: 
 - `good_for`: Good for, text. Optional, separated by semicolons: kids, dogs, rainy, couples, groups, sunset, free. Example: kids;rainy
 - `offer`: Partner offer, text. Optional: an offer the place gives your guests, as agreed with it, such as 10% off a kayak tour. Example: 
 - `offer_url`: Offer link, url. Optional: where the guest claims the offer (https). Example: 
@@ -138,7 +138,7 @@ Columns (first row of the file, exactly these names):
 - `title` (required): Title, text.  Example: Getting here
 - `text` (required): Text, text. A short paragraph in your own words. Example: Charleston International Airport (CHS) is about 32 miles away; Island Transportation does transfers.
 - `map_url`: Map link, url. Optional: a map page (https), such as Google Maps or the area's own map. Example: 
-- `image`: Picture, url. Optional (https, on storage.googleapis.com). Example: 
+- `image`: Picture, url. Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com. Example: 
 - `questions`: Questions to ask ChatGPT, text. Optional, separated by semicolons: questions the guest can send to the chat from this topic, where ChatGPT answers from what it knows and the web, not from you. Example: 
 
 How to collect it:
@@ -171,6 +171,19 @@ Columns (first row of the file, exactly these names):
 
 How to collect it:
 1. Never put door codes, Wi-Fi passwords or alarm codes here: they are sent to the guest privately before arrival.
+
+### menu.csv (optional, up to 200 rows)
+Your room service menu: the dishes and drinks, by section, with a photo and a price where you give one. Guests read it in the card under Room service; they order from you, not in the card.
+
+Columns (first row of the file, exactly these names):
+- `section`: Section, text. The part of the menu it is under, in your own words: Breakfast, Starters, Main courses, Desserts, Drinks. Example: Main courses
+- `name` (required): Dish or drink, text. Its name, as on your menu. Example: Grilled sea bass
+- `description`: Description, text. One sentence, in your own words. Example: With lemon, olive oil and a green salad.
+- `price`: Price, number. Optional: a number in your currency, without a symbol. Leave it empty when you publish no price. Example: 680
+- `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture of the dish. An item with a photo is shown as a picture card. Example: 
+
+How to collect it:
+1. Take the dishes, their descriptions and their prices from the business's own menu, in its words. Never invent a dish or a price; leave the price empty when the business publishes none.
 
 ### social.csv (optional, up to 60 rows)
 Where to follow you, and your latest posts with their pictures, shown under Social media in the plug-in. Feeds (YouTube, podcast, blog, Substack, Medium, Bluesky, Mastodon) are read automatically; for LinkedIn, Instagram, X, Facebook and TikTok you pin the posts you want shown. From plug-in version 0.35.0 a YouTube video plays inside the card.

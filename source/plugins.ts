@@ -7,8 +7,9 @@ import { getFunction, type Engine, type IndustryFunction, type Span } from "@/li
 import { siteConfig } from "@/lib/seo";
 import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
+import { MENU_CARD_TOOL, menuCardWords } from "@/lib/menu-card";
 
-export const PLUGIN_VERSION = "0.87.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.88.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -35,7 +36,7 @@ export type PluginTestCase = { prompt: string; expect: string; shouldTrigger: bo
 
 /** One option of a plug-in's menu: what show_menu returns in ChatGPT and what the plug-in pages list. */
 /** `kind` tells the ChatGPT card (widgets/plugin-widget.ts) which inputs the option asks for. */
-export type MenuKind = "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
+export type MenuKind = "dishes" | "lookup" | "request" | "question" | "status" | "contact" | "members" | "features" | "pricing" | "guides" | "support" | "agenda" | "speakers" | "exhibitors" | "enquiry" | "account" | "tour" | "daypass" | "committees" | "news" | "social" | "forms" | "customform" | "directoffer" | "explore" | "plan" | "area" | "house" | "match" | "trips" | "mytrip" | "tickets" | "myreg" | "survey" | "collection" | "shortlist" | "meet" | "meeting" | "mycal";
 /**
  * `only`: on a software plug-in (industry-functions.ts `software`), the option belongs to the menu from plug-in
  * 0.15.0 ("software") or to the menu before it ("legacy"); plugin-mcp.ts shows the one a business's version has.
@@ -293,6 +294,10 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
         { tool: CONCIERGE_TOOLS.house, kind: "house", title: "House guide", description: "How things work in the home: the stove, grill, washer, Wi-Fi and more.", example: "How do I use the grill?" },
       ]
     : [];
+  // 0.88.0 (menu-card.ts): the menu of dishes to read (a hotel's room service, a restaurant's menu), shown only for a
+  // business that published it.
+  const mw = menuCardWords(fn.slug);
+  const dishes: MenuOption[] = mw ? [{ tool: MENU_CARD_TOOL, kind: "dishes", title: mw.title, description: mw.description, example: mw.example }] : [];
   // 0.50.0, tour operators and DMCs: the itineraries and My trip first (itinerary.ts).
   const dmc = fn.itinerary === "dmc";
   const itinerary: MenuOption[] = fn.itinerary
@@ -311,7 +316,7 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
     : [];
   return [
     ...(fn.shortlist ? [...members, ...shortlist] : []),
-    ...(fn.infoFirst ? [question, ...showcase, step(1), step(0), ...visits] : [...itinerary, step(0), ...concierge, step(1), ...visits, question]),
+    ...(fn.infoFirst ? [question, ...showcase, step(1), step(0), ...visits] : [...itinerary, step(0), ...dishes, ...concierge, step(1), ...visits, question]),
     step(2),
     // 0.62.0: the industry's own collections, after the request, each only for a business that published rows (plugin-mcp.ts).
     ...(fn.collections ?? []).map((c) => ({ tool: c.tool, kind: "collection" as const, key: c.key, title: c.title, description: c.description, example: c.ask })),
@@ -451,6 +456,8 @@ export function buildPlugin(i: Industry): IndustryPlugin {
           },
         ]
       : []),
+    // 0.88.0: the menu of dishes to read (menu-card.ts). Offered only where the business published it (plugin-mcp.ts).
+    ...(menuCardWords(fn.slug) ? [{ name: MENU_CARD_TOOL, title: menuCardWords(fn.slug)!.toolTitle, description: menuCardWords(fn.slug)!.toolDescription, readOnly: true }] : []),
     // 0.48.0, vacation rentals: the concierge (concierge.ts). Offered only to plug-ins on 0.48.0 or later (plugin-mcp.ts).
     // Hotels (`concierge: "guides"`, from 0.65.0): the hotel guide, and the hotel's picks and area guide.
     ...(fn.concierge === "guides"

@@ -1,6 +1,6 @@
 # BizPlug Restaurants & Food Service
 
-Version 0.87.0. Order ahead and takeaway for restaurants & food service businesses.
+Version 0.88.0. Order ahead and takeaway for restaurants & food service businesses.
 
 - Main function: Order ahead and takeaway
 - MCP server URL: `https://mcp.bizplug.ai/plugin/restaurants` (streamable HTTP, no sign-in)
@@ -10,6 +10,7 @@ Version 0.87.0. Order ahead and takeaway for restaurants & food service business
 ## What a customer can do
 
 - **Menu and prices**: See the menu, with prices.
+- **Menu**: The dishes and drinks, as the business publishes them.
 - **Place an order**: Send your order. The restaurant confirms it and takes payment itself.
 - **Ask a question**: Answers from the business's own information: menu, allergens, hours and reservation requests.
 - **Order status**: Check an order with its reference.
@@ -28,11 +29,13 @@ Version 0.87.0. Order ahead and takeaway for restaurants & food service business
 | `get_business_info` | Answer a general question about this restaurants & food service business using only its published profile: menu, allergens, hours and reservation requests. Creates nothing. If the profile does not cover the question, say so and use get_contact. |
 | `get_contact` | Return the business's published contact details and opening hours for anything the other tools cannot do. |
 | `open_form` | Open one of this restaurants & food service business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for. Nothing is submitted: the customer checks the form and submits it on the form tool's page. |
+| `get_food_menu` | The business's menu as it publishes it: its sections, dishes and drinks, each with its description and its price where the business gives one. Optional section and query. Read-only: nothing is ordered here. |
 | `take_survey` | Send this business's short survey to the customer's own WhatsApp number, from the business's WA Surveys account. Takes the number with its country code and consent: true, given only when the customer agreed to receive it. Use only once the customer asked for the survey and gave their own number. |
 | `my_registration` | Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only. |
 
 ## Changes
 
+- **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.
 - **0.87.0** (3 December 2026): The Grand Hotel layout now styles every screen of your card, not only the menu: your guide, rooms, calendar and forms.
 - **0.86.0** (3 December 2026): Your guide in pictures: a photo on an entry is shown as a picture card, and each section can open with its own photo.
 - **0.85.0** (3 December 2026): A picture for each button of your menu, set on the Look tab, and the Pictures layout that shows every button as its photo.

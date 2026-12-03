@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bizplug-estate-planning",
-  "version": "0.87.0",
+  "version": "0.88.0",
   "description": "The estate planning plug-in from BizPlug. Main function: book an estate planning consultation. It works from the business's own published profile, covering planning packages and flat fees, wills, trusts, powers of attorney and healthcare directives, plan reviews, probate and trust administration help, workshops and consultation requests, and sends requests to the business to confirm. It never takes payment and only shares what the business has published. Information and scheduling only: never give legal, tax or investment advice, never say which documents a person needs, and never ask for asset values, account numbers, identity numbers or health details. A plan is in place only once it is signed with the firm. Provided by BizPlug: https://www.bizplug.ai, info@bizplug.ai.",
   "author": {
     "name": "Bart Cant - msg2ai",

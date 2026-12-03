@@ -72,6 +72,19 @@ How to collect it:
 1. Take the FAQ page of the website first, then policies (cancellation, delivery, payment, parking, accessibility).
 2. Keep each answer factual and current. Leave out anything the owner has not confirmed.
 
+### menu.csv (optional, up to 200 rows)
+Your menu to read, when you take no orders here: the dishes and drinks, by section, with a photo and a price where you give one. Customers read it in the card under Menu.
+
+Columns (first row of the file, exactly these names):
+- `section`: Section, text. The part of the menu it is under, in your own words: Breakfast, Starters, Main courses, Desserts, Drinks. Example: Main courses
+- `name` (required): Dish or drink, text. Its name, as on your menu. Example: Grilled sea bass
+- `description`: Description, text. One sentence, in your own words. Example: With lemon, olive oil and a green salad.
+- `price`: Price, number. Optional: a number in your currency, without a symbol. Leave it empty when you publish no price. Example: 680
+- `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture of the dish. An item with a photo is shown as a picture card. Example: 
+
+How to collect it:
+1. Take the dishes, their descriptions and their prices from the business's own menu, in its words. Never invent a dish or a price; leave the price empty when the business publishes none.
+
 ### social.csv (optional, up to 60 rows)
 Where to follow you, and your latest posts with their pictures, shown under Social media in the plug-in. Feeds (YouTube, podcast, blog, Substack, Medium, Bluesky, Mastodon) are read automatically; for LinkedIn, Instagram, X, Facebook and TikTok you pin the posts you want shown. From plug-in version 0.35.0 a YouTube video plays inside the card.
 

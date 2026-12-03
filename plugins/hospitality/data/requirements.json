@@ -536,7 +536,7 @@
           "required": false,
           "type": "url",
           "example": "",
-          "help": "Optional: a photo the card may show (https, on storage.googleapis.com)."
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com."
         },
         {
           "key": "good_for",
@@ -623,7 +623,7 @@
           "required": false,
           "type": "url",
           "example": "",
-          "help": "Optional (https, on storage.googleapis.com)."
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com."
         },
         {
           "key": "questions",
@@ -758,6 +758,59 @@
       ],
       "collect": [
         "Never put door codes, Wi-Fi passwords or alarm codes here: they are sent to the guest privately before arrival."
+      ]
+    },
+    {
+      "id": "menu",
+      "file": "menu.csv",
+      "title": "Room service menu",
+      "why": "Your room service menu: the dishes and drinks, by section, with a photo and a price where you give one. Guests read it in the card under Room service; they order from you, not in the card.",
+      "required": false,
+      "maxRows": 200,
+      "columns": [
+        {
+          "key": "section",
+          "label": "Section",
+          "required": false,
+          "type": "text",
+          "example": "Main courses",
+          "help": "The part of the menu it is under, in your own words: Breakfast, Starters, Main courses, Desserts, Drinks."
+        },
+        {
+          "key": "name",
+          "label": "Dish or drink",
+          "required": true,
+          "type": "text",
+          "example": "Grilled sea bass",
+          "help": "Its name, as on your menu."
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "required": false,
+          "type": "text",
+          "example": "With lemon, olive oil and a green salad.",
+          "help": "One sentence, in your own words."
+        },
+        {
+          "key": "price",
+          "label": "Price",
+          "required": false,
+          "type": "number",
+          "example": "680",
+          "help": "Optional: a number in your currency, without a symbol. Leave it empty when you publish no price."
+        },
+        {
+          "key": "image",
+          "label": "Photo",
+          "required": false,
+          "type": "url",
+          "example": "",
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture of the dish. An item with a photo is shown as a picture card."
+        }
+      ],
+      "collect": [
+        "Take the dishes, their descriptions and their prices from the business's own menu, in its words. Never invent a dish or a price; leave the price empty when the business publishes none."
       ]
     },
     {

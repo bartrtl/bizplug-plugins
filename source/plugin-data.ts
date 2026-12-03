@@ -466,7 +466,7 @@ const placesDataset: Dataset = {
     col("website", "Website", false, "url", "https://www.harristeeter.com", "Optional, https."),
     col("maps_url", "Directions", false, "url", "", "Optional: a Google Maps or Apple Maps link (https)."),
     col("book_url", "Book or reserve", false, "url", "", "Optional: the place's own booking page (https)."),
-    col("image", "Photo", false, "url", "", "Optional: a photo the card may show (https, on storage.googleapis.com)."),
+    col("image", "Photo", false, "url", "", "Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com."),
     col("good_for", "Good for", false, "text", "kids;rainy", "Optional, separated by semicolons: kids, dogs, rainy, couples, groups, sunset, free."),
     col("offer", "Partner offer", false, "text", "", "Optional: an offer the place gives your guests, as agreed with it, such as 10% off a kayak tour."),
     col("offer_url", "Offer link", false, "url", "", "Optional: where the guest claims the offer (https)."),
@@ -490,7 +490,7 @@ const areaDataset: Dataset = {
     col("title", "Title", true, "text", "Getting here", ""),
     col("text", "Text", true, "text", "Charleston International Airport (CHS) is about 32 miles away; Island Transportation does transfers.", "A short paragraph in your own words."),
     col("map_url", "Map link", false, "url", "", "Optional: a map page (https), such as Google Maps or the area's own map."),
-    col("image", "Picture", false, "url", "", "Optional (https, on storage.googleapis.com)."),
+    col("image", "Picture", false, "url", "", "Optional: the https address of a PNG, JPEG or WebP picture. Shown from plug-in version 0.88.0; before it, only a picture on storage.googleapis.com."),
     col("questions", "Questions to ask ChatGPT", false, "text", "", "Optional, separated by semicolons: questions the guest can send to the chat from this topic, where ChatGPT answers from what it knows and the web, not from you."),
   ],
   collect: ["Write what a guest needs before and during the stay, in the host's words. Rules (gate passes, beach rules) as the area publishes them."],
@@ -529,6 +529,26 @@ const houseDataset: Dataset = {
   ],
   collect: ["Never put door codes, Wi-Fi passwords or alarm codes here: they are sent to the guest privately before arrival."],
 };
+
+// 0.88.0 (menu-card.ts): the dishes and drinks to read: a hotel's room service menu, a restaurant's menu without ordering.
+const menuCardDataset = (kind: "roomService" | "menu"): Dataset => ({
+  id: "menu",
+  file: "menu.csv",
+  title: kind === "roomService" ? "Room service menu" : "Menu (to read)",
+  why: kind === "roomService"
+    ? "Your room service menu: the dishes and drinks, by section, with a photo and a price where you give one. Guests read it in the card under Room service; they order from you, not in the card."
+    : "Your menu to read, when you take no orders here: the dishes and drinks, by section, with a photo and a price where you give one. Customers read it in the card under Menu.",
+  required: false,
+  maxRows: 200,
+  columns: [
+    col("section", "Section", false, "text", "Main courses", "The part of the menu it is under, in your own words: Breakfast, Starters, Main courses, Desserts, Drinks."),
+    col("name", "Dish or drink", true, "text", "Grilled sea bass", "Its name, as on your menu."),
+    col("description", "Description", false, "text", "With lemon, olive oil and a green salad.", "One sentence, in your own words."),
+    col("price", "Price", false, "number", "680", "Optional: a number in your currency, without a symbol. Leave it empty when you publish no price."),
+    col("image", "Photo", false, "url", "", "Optional: the https address of a PNG, JPEG or WebP picture of the dish. An item with a photo is shown as a picture card."),
+  ],
+  collect: ["Take the dishes, their descriptions and their prices from the business's own menu, in its words. Never invent a dish or a price; leave the price empty when the business publishes none."],
+});
 
 // Tour operators and DMCs (`itinerary` in industry-functions.ts), from plug-in version 0.50.0 (itinerary.ts): trips
 // day by day. All optional; Itineraries shows once a trip without a code is there, My trip once one with a code is.
@@ -882,6 +902,7 @@ export function dataSpec(industry: string): PluginDataSpec | null {
       ...(fn.members ? [fn.memberWords ? wordedMembersDataset(fn.memberWords) : industry === "coworking" ? membersDataset : chamberMembersDataset] : []),
       ...(fn.visits ? [locationsDataset] : []),
       ...(fn.concierge ? [placesDataset, areaDataset, eventsDataset, houseDataset] : []),
+      ...(fn.menuCard ? [menuCardDataset(fn.menuCard)] : []),
       ...(fn.itinerary ? [tripsDataset(fn.itinerary === "dmc"), tripDaysDataset, tripItemsDataset, ...(fn.itinerary === "dmc" ? [tripPricesDataset] : [])] : []),
       ...(fn.infoFirst ? [committeesDataset, newsDataset, newsletterDataset] : []),
       ...(fn.software ? [featuresDataset, plansDataset, guidesDataset] : []),
