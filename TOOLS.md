@@ -14,7 +14,7 @@ You can call one yourself. The **sample businesses** below answer like a real bu
 
 | Engine | Sample businesses |
 | --- | --- |
-| `order` | `coffee-shops/demo-cafe`, `florists/demo-florist`, `restaurants/demo-bistro`, `retail/demo-shop` |
+| `order` | `coffee-shops/demo-cafe`, `florists/demo-florist`, `restaurants/demo-bistro`, `restaurants/taverna-del-lume-storto`, `retail/demo-shop` |
 | `stay` | `activity-calendar/demo-sample`, `events/demo-venue`, `hospitality/demo-hotel`, `hospitality/vrp-test-villaakerlyckan`, `marinas/demo-sample`, `school-clubs/demo-sample`, `tour-operators/demo-nile-river-cruises`, `tour-operators/demo-riverbend-journeys`, `tourism-bureaus/demo-sample` |
 | `appt` | `automotive/demo-auto-service`, `beauty/demo-beauty-salon`, `beauty/demo-salon`, `bicycle-shops/demo-sample`, `chiropractic/demo-chiropractic`, `dental/demo-dental`, `dermatology/demo-dermatology`, `estate-planning/demo-sample`, `fitness/demo-gym`, `med-spa/demo-med-spa`, `optometry/demo-optometry`, `photography/demo-photography`, `restaurant-reservations/demo-sample`, `veterinary/demo-vet` |
 | `quote` | `dmc/demo-andes-path`, `hvac/demo-hvac` |
@@ -112,7 +112,7 @@ Every industry runs on one of 5 engines ([INDUSTRIES.md](INDUSTRIES.md)). The en
 
 ### `order`: Browse a catalog with prices, send a pickup or delivery order, check its status.
 
-The inputs below are Restaurants & Food Service's. Every order industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe`, `https://mcp.bizplug.ai/plugin/florists/demo-florist`, `https://mcp.bizplug.ai/plugin/restaurants/demo-bistro`, `https://mcp.bizplug.ai/plugin/retail/demo-shop`.
+The inputs below are Restaurants & Food Service's. Every order industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/coffee-shops/demo-cafe`, `https://mcp.bizplug.ai/plugin/florists/demo-florist`, `https://mcp.bizplug.ai/plugin/restaurants/demo-bistro`, `https://mcp.bizplug.ai/plugin/restaurants/taverna-del-lume-storto`, `https://mcp.bizplug.ai/plugin/retail/demo-shop`.
 
 #### `browse_menu` (look-up: Menu and prices)
 
