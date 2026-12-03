@@ -1,0 +1,8 @@
+{
+  "id": "gallery",
+  "name": "Pictures",
+  "author": { "name": "BizPlug", "url": "https://www.bizplug.ai" },
+  "summary": "Every button of your menu as a photo tile: your own picture with the button's name on it and its description under it, the Start here button across the full width. You add the pictures on the Look tab; a button without one shows its icon on your colours.",
+  "suits": "Businesses whose pictures sell: hotels and resorts, vacation rentals, restaurants and cafés, venues, tours, spas, shops and galleries.",
+  "ownHeader": true
+}

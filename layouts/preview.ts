@@ -16,7 +16,7 @@ const read = (f: string) => (existsSync(join(folder, f)) ? readFileSync(join(fol
 const meta = JSON.parse(read("layout.json") || "{}");
 const id = meta.id || basename(folder);
 // The same wrapper the card puts around every layout package.
-const code = `LAYOUTS[${JSON.stringify(id)}] = (function () {\n"use strict";\n${read("layout.js")}\nreturn { render: render, own: ${meta.ownHeader ? "true" : "false"} };\n})();`;
+const code = `LAYOUTS[${JSON.stringify(id)}] = (function () {\n"use strict";\n${read("layout.js")}\nreturn { render: render, own: ${meta.ownHeader ? "true" : "false"}, foot: ${meta.ownFooter ? "true" : "false"} };\n})();`;
 const card = readFileSync(join(here, "card.html"), "utf8")
   .replace("const LAYOUTS = {};", () => "const LAYOUTS = {};\n" + code)
   .replace("</style>", () => read("layout.css") + "</style>");

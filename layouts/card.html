@@ -571,6 +571,79 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .lay-event .lay-event-contact svg{color:var(--atext)}
 @media (max-width:380px){.lay-event .lay-event-g2{grid-template-columns:1fr}.lay-event .lay-event-fact{grid-template-columns:72px 1fr}}
 @media (prefers-reduced-motion:reduce){.lay-event .lay-event-btn{transition:none}}
+.lay-gallery{display:block}
+.lay-gallery svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lay-gallery button{all:unset;box-sizing:border-box;cursor:pointer}
+.lay-gallery button:focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:18px}
+.lay-gallery .lay-gallery-bn{display:block;width:100%;aspect-ratio:1.91/1;max-height:240px;object-fit:cover;border-radius:18px}
+.lay-gallery .lay-gallery-id{display:flex;align-items:center;gap:12px;padding:14px 2px 2px}
+.lay-gallery .lay-gallery-logo{flex:none;width:52px;height:52px;border-radius:15px;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
+.lay-gallery .lay-gallery-logo img{width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
+.lay-gallery .lay-gallery-mono{font-weight:800;font-size:16px;color:var(--ink);background:linear-gradient(135deg,var(--a1),var(--a2))}
+.lay-gallery .lay-gallery-nm{flex:1;min-width:0}
+.lay-gallery .lay-gallery-nm b{display:block;font-size:18px;line-height:1.2;letter-spacing:-.015em}
+.lay-gallery .lay-gallery-nm span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.lay-gallery .lay-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:16px}
+.lay-gallery .lay-gallery-t{display:flex;flex-direction:column;gap:7px;min-width:0}
+.lay-gallery .lay-gallery-first{grid-column:1/-1}
+.lay-gallery .lay-gallery-ph{position:relative;display:block;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--card2);box-shadow:0 0 0 1px var(--line);transition:transform .18s ease,box-shadow .18s ease}
+.lay-gallery .lay-gallery-first .lay-gallery-ph{aspect-ratio:2.2/1}
+.lay-gallery .lay-gallery-t:hover .lay-gallery-ph{transform:translateY(-2px);box-shadow:0 0 0 1px var(--a1),0 10px 26px rgba(0,0,0,.22)}
+.lay-gallery .lay-gallery-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.lay-gallery .lay-gallery-art{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);background:radial-gradient(130% 150% at 0% 0%,var(--a1),transparent 62%),radial-gradient(130% 150% at 100% 100%,var(--a2),transparent 62%),var(--card2)}
+.lay-gallery .lay-gallery-art svg{width:42px;height:42px;opacity:.85;margin-bottom:22px}
+.lay-gallery .lay-gallery-first .lay-gallery-art svg{width:54px;height:54px}
+.lay-gallery .lay-gallery-cap{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:34px 13px 11px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.46) 55%,rgba(0,0,0,0))}
+.lay-gallery .lay-gallery-cap b{font-size:15px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.lay-gallery .lay-gallery-first .lay-gallery-cap b{font-size:19px}
+.lay-gallery .lay-gallery-cap em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--ink);background:var(--a1)}
+.lay-gallery .lay-gallery-t small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:0 3px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+@media (min-width:560px){.lay-gallery .lay-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lay-gallery .lay-gallery-first .lay-gallery-ph{aspect-ratio:3/1}}
+@media (prefers-reduced-motion:reduce){.lay-gallery .lay-gallery-ph{transition:none}.lay-gallery .lay-gallery-t:hover .lay-gallery-ph{transform:none}}
+.lay-hotel{display:block;text-align:center}
+.lay-hotel svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lay-hotel button{all:unset;box-sizing:border-box;cursor:pointer}
+.lay-hotel button:focus-visible{outline:1px solid var(--a1);outline-offset:4px}
+.lay-hotel h1,.lay-hotel p{margin:0}
+.lay-hotel img{display:block;width:100%;height:100%;object-fit:cover}
+.lay-hotel .lay-hotel-open{margin:-18px -18px 0;aspect-ratio:16/9;max-height:400px;overflow:hidden;background:var(--card2)}
+.lay-hotel .lay-hotel-plain{aspect-ratio:3/1;display:grid;place-items:center;background:radial-gradient(120% 160% at 50% 0%,color-mix(in srgb,var(--a1) 55%,transparent),transparent 65%),var(--card2)}
+.lay-hotel .lay-hotel-plain span{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:56px;letter-spacing:.18em;color:var(--fg);opacity:.35}
+.lay-hotel .lay-hotel-name{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px 4px}
+.lay-hotel .lay-hotel-crest{width:64px;height:64px;margin-top:-32px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--a1),0 0 0 5px var(--bg)}
+.lay-hotel .lay-hotel-crest img{object-fit:contain;padding:9px;box-sizing:border-box}
+.lay-hotel .lay-hotel-mono{font-family:ui-serif,Georgia,serif;font-size:17px;letter-spacing:.08em;color:var(--ink);background:linear-gradient(135deg,var(--a1),var(--a2))}
+.lay-hotel h1{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,"Times New Roman",serif;font-weight:500;font-size:27px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.lay-hotel .lay-hotel-name p{font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:14.5px;color:var(--muted)}
+.lay-hotel .lay-hotel-rule{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:8px 0 2px}
+.lay-hotel .lay-hotel-rule i{width:64px;height:1px;background:var(--a1);opacity:.7}
+.lay-hotel .lay-hotel-rule u{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--a1)}
+.lay-hotel .lay-hotel-ph{position:relative;display:block;overflow:hidden;background:var(--card2)}
+.lay-hotel .lay-hotel-ph img{transition:transform .5s ease}
+.lay-hotel button:hover .lay-hotel-ph img{transform:scale(1.04)}
+.lay-hotel .lay-hotel-art{position:absolute;inset:0;display:grid;place-items:center;color:var(--atext);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--a1) 30%,transparent),transparent 70%),var(--card2)}
+.lay-hotel .lay-hotel-art svg{width:34px;height:34px}
+.lay-hotel .lay-hotel-lead{display:block;width:100%;margin-top:16px}
+.lay-hotel .lay-hotel-lead .lay-hotel-ph{aspect-ratio:2.1/1;box-shadow:0 0 0 1px var(--a1)}
+.lay-hotel .lay-hotel-lead .lay-hotel-art svg{margin-bottom:64px}
+.lay-hotel .lay-hotel-over{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:46px 18px 16px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.5) 55%,rgba(0,0,0,0))}
+.lay-hotel .lay-hotel-over em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.6)}
+.lay-hotel .lay-hotel-over b{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-weight:500;font-size:23px;line-height:1.2;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.lay-hotel .lay-hotel-over small{max-width:46ch;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.86)}
+.lay-hotel .lay-hotel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:22px}
+.lay-hotel .lay-hotel-f{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.lay-hotel .lay-hotel-f .lay-hotel-ph{width:100%;aspect-ratio:4/5;padding:5px;box-sizing:border-box;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a1) 60%,transparent)}
+.lay-hotel .lay-hotel-f .lay-hotel-ph img,.lay-hotel .lay-hotel-f .lay-hotel-art{position:absolute;inset:5px;width:auto;height:auto}
+.lay-hotel .lay-hotel-f .lay-hotel-ph img{width:calc(100% - 10px);height:calc(100% - 10px)}
+.lay-hotel .lay-hotel-f b{font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;line-height:1.4;margin-top:2px}
+.lay-hotel .lay-hotel-f small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-size:13px;line-height:1.45;color:var(--muted);padding:0 4px}
+.lay-hotel .lay-hotel-close{margin:26px -18px 0;padding-bottom:6px}
+.lay-hotel .lay-hotel-close img{height:auto;aspect-ratio:3/1;max-height:240px}
+.lay-hotel .lay-hotel-close p{font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--fg);padding:14px 24px 0}
+.lay-hotel .lay-hotel-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:12px 18px 0}
+.lay-hotel .lay-hotel-links button{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--atext);padding-bottom:3px;border-bottom:1px solid color-mix(in srgb,var(--a1) 60%,transparent)}
+@media (min-width:560px){.lay-hotel .lay-hotel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}.lay-hotel h1{font-size:32px}.lay-hotel .lay-hotel-lead .lay-hotel-ph{aspect-ratio:2.6/1}.lay-hotel .lay-hotel-over b{font-size:27px}}
+@media (prefers-reduced-motion:reduce){.lay-hotel .lay-hotel-ph img{transition:none}.lay-hotel button:hover .lay-hotel-ph img{transform:none}}
 .lay-sidebar{display:block}
 .lay-sidebar svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lay-sidebar button{all:unset;box-sizing:border-box;cursor:pointer}
@@ -1004,7 +1077,7 @@ function render(ctx) {
     "</div>";
   return head + page + more + bar;
 }
-return { render: render, own: true };
+return { render: render, own: true, foot: false };
 })();
 LAYOUTS["ask"] = (function () {
 "use strict";
@@ -1049,7 +1122,7 @@ function render(ctx) {
     '<div class="lay-ask-list">' + askRow + rows + "</div>"
   );
 }
-return { render: render, own: true };
+return { render: render, own: true, foot: false };
 })();
 LAYOUTS["christmas"] = (function () {
 "use strict";
@@ -1097,7 +1170,7 @@ function render(ctx) {
     '<div class="lay-christmas-ground" aria-hidden="true"></div></div>'
   );
 }
-return { render: render, own: true };
+return { render: render, own: true, foot: false };
 })();
 LAYOUTS["event"] = (function () {
 "use strict";
@@ -1156,7 +1229,83 @@ function render(ctx) {
 
   return hero + '<div class="lay-event-pad">' + facts + first + grid + askBtn + waBtn + contactBtn + "</div>";
 }
-return { render: render, own: true };
+return { render: render, own: true, foot: false };
+})();
+LAYOUTS["gallery"] = (function () {
+"use strict";
+// Pictures: every menu option is a photo tile. The picture is the one the business gave that option on the Look tab
+// (option.image, plug-in 0.85.0); an option without one shows its icon on the card's colours. The Start here option
+// runs across the full width. The banner, when there is one, is shown whole above the name: it may carry its own text.
+function render(ctx) {
+  const h = ctx.h;
+  const b = ctx.business;
+  const opts = ctx.options;
+  if (!opts.length) return "";
+
+  const logo = b.logo
+    ? '<span class="lay-gallery-logo"><img src="' + h(b.logo) + '" alt=""></span>'
+    : '<span class="lay-gallery-logo lay-gallery-mono">' + h(b.initials) + "</span>";
+  const banner = b.banner ? '<img class="lay-gallery-bn" src="' + h(b.banner) + '" alt="">' : "";
+  const head =
+    banner + '<div class="lay-gallery-id">' + logo + '<div class="lay-gallery-nm"><b>' + h(b.name) + "</b>" + (b.subtitle ? "<span>" + h(b.subtitle) + "</span>" : "") + "</div></div>";
+
+  const tile = (o) =>
+    '<button class="lay-gallery-t' + (o.start ? " lay-gallery-first" : "") + '" data-open="' + o.index + '">' +
+    '<span class="lay-gallery-ph">' +
+    (o.image ? '<img src="' + h(o.image) + '" alt="" loading="lazy">' : '<span class="lay-gallery-art" aria-hidden="true">' + o.icon + "</span>") +
+    '<span class="lay-gallery-cap">' + (o.start ? "<em>Start here</em>" : "") + "<b>" + h(o.title) + "</b></span>" +
+    "</span>" +
+    (o.description ? "<small>" + h(o.description) + "</small>" : "") +
+    "</button>";
+
+  return head + '<div class="lay-gallery-grid">' + opts.map(tile).join("") + "</div>";
+}
+return { render: render, own: true, foot: false };
+})();
+LAYOUTS["hotel"] = (function () {
+"use strict";
+// Grand Hotel: a hotel's front page. The banner as a tall opening picture, the name in a serif under a fine rule,
+// the Start here option as a wide photo, every other option as a framed picture (option.image, plug-in 0.85.0; its
+// icon on the card's colours when there is none), and the business's footer (ctx.footer: picture, line, links)
+// closing the page, drawn here in place of the card's own (ownFooter).
+function render(ctx) {
+  const h = ctx.h;
+  const b = ctx.business;
+  const opts = ctx.options;
+  if (!opts.length) return "";
+  const first = opts.filter((o) => o.start)[0] || opts[0];
+  const rest = opts.filter((o) => o !== first);
+
+  const pic = (o) => (o.image ? '<img src="' + h(o.image) + '" alt="" loading="lazy">' : '<span class="lay-hotel-art" aria-hidden="true">' + o.icon + "</span>");
+  const rule = '<span class="lay-hotel-rule" aria-hidden="true"><i></i><u></u><i></i></span>';
+
+  const opening = b.banner
+    ? '<div class="lay-hotel-open"><img src="' + h(b.banner) + '" alt=""></div>'
+    : '<div class="lay-hotel-open lay-hotel-plain" aria-hidden="true"><span>' + h(b.initials) + "</span></div>";
+  const crest = b.logo
+    ? '<span class="lay-hotel-crest"><img src="' + h(b.logo) + '" alt=""></span>'
+    : '<span class="lay-hotel-crest lay-hotel-mono">' + h(b.initials) + "</span>";
+  const name =
+    '<div class="lay-hotel-name">' + crest + "<h1>" + h(b.name) + "</h1>" + (b.subtitle ? "<p>" + h(b.subtitle) + "</p>" : "") + rule + "</div>";
+
+  const lead =
+    '<button class="lay-hotel-lead" data-open="' + first.index + '"><span class="lay-hotel-ph">' + pic(first) +
+    '<span class="lay-hotel-over"><em>Start here</em><b>' + h(first.title) + "</b>" + (first.description ? "<small>" + h(first.description) + "</small>" : "") + "</span></span></button>";
+
+  const frame = (o) =>
+    '<button class="lay-hotel-f" data-open="' + o.index + '"><span class="lay-hotel-ph">' + pic(o) + "</span>" +
+    "<b>" + h(o.title) + "</b>" + (o.description ? "<small>" + h(o.description) + "</small>" : "") + "</button>";
+
+  const f = ctx.footer;
+  const close = f
+    ? '<div class="lay-hotel-close">' + (f.image ? '<img src="' + h(f.image) + '" alt="">' : rule) +
+      (f.text ? "<p>" + h(f.text) + "</p>" : "") +
+      (f.links.length ? '<div class="lay-hotel-links">' + f.links.map((l) => '<button data-href="' + h(l.url) + '">' + h(l.label) + "</button>").join("") + "</div>" : "") + "</div>"
+    : "";
+
+  return opening + name + lead + (rest.length ? '<div class="lay-hotel-grid">' + rest.map(frame).join("") + "</div>" : "") + close;
+}
+return { render: render, own: true, foot: true };
 })();
 LAYOUTS["sidebar"] = (function () {
 "use strict";
@@ -1246,7 +1395,7 @@ function render(ctx) {
   const shell = "lay-sidebar-shell" + (navOpen ? " lay-sidebar-menuon" : "") + (rail ? " lay-sidebar-rail" : "") + (fx ? " lay-sidebar-fx-" + fx : "");
   return bar + '<div class="' + shell + '"><aside class="lay-sidebar-side">' + sideBrand + nav + "</aside>" + main + "</div>";
 }
-return { render: render, own: true };
+return { render: render, own: true, foot: false };
 })();
 LAYOUTS["story"] = (function () {
 "use strict";
@@ -1290,7 +1439,7 @@ function render(ctx) {
 
   return cover + toc + '<div class="lay-story-chs">' + chapters + '</div><div class="lay-story-end">&mdash; End of ' + h(b.name) + " &mdash;</div>";
 }
-return { render: render, own: true };
+return { render: render, own: true, foot: false };
 })();
 function openLink(href) {
   if (!href) return;
@@ -1644,6 +1793,8 @@ function noticeBar() {
 }
 // 0.75.0: the business's own footer under the menu: its picture (from BizPlug's site, removed if it fails to load), a line and links.
 function cardFooter() {
+  // A layout that draws the footer itself (layout.json ownFooter, ctx.footer) leaves the card's out of its menu.
+  if (state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].foot && !picker()) return "";
   const f = p().footer;
   if (!f || !(f.text || f.image || (f.links || []).length)) return "";
   const links = (f.links || []).filter((l) => l && l.label && /^https:\/\//.test(l.url)).slice(0, 4);
@@ -1677,10 +1828,12 @@ function layoutCtx() {
   const c = d.contact || {};
   return {
     business: { name: name, subtitle: d.subtitle || "", logo: d.logo || null, logoWide: Boolean(d.logoWide), banner: d.banner || null, initials: name.split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).slice(0, 3).map((w) => w[0]).join("") || name.slice(0, 2).toUpperCase(), engine: d.engine || "", span: d.span || "" },
-    options: opts.map((o, i) => ({ index: state.options.indexOf(o), kind: o.kind, title: o.title, short: shortOf(o), description: o.description || "", example: o.example || "", icon: layoutIcon(o), start: i === 0 })),
+    options: opts.map((o, i) => ({ index: state.options.indexOf(o), kind: o.kind, title: o.title, short: shortOf(o), description: o.description || "", example: o.example || "", icon: layoutIcon(o), image: (d.pictures || {})[o.key ? o.kind + ":" + o.key : o.kind] || null, start: i === 0 })),
     contact: c.whatsapp || c.email ? { title: c.title || "", description: c.description || "", whatsapp: c.whatsapp || null, email: c.email || null } : null,
     // The business's own buttons (WhatsApp, booking pages and the like) and, for an event guide, its facts and days.
     actions: (d.actions || []).filter((a) => /^https:/.test(a.href || "")).map((a) => ({ key: a.key, label: a.label, href: a.href })),
+    // 0.75.0: the business's footer (its picture at BizPlug's route, a line, links), for a layout that draws it itself (ownFooter).
+    footer: d.footer && (d.footer.text || d.footer.image || (d.footer.links || []).length) ? { text: d.footer.text || "", image: d.footer.image || null, links: (d.footer.links || []).filter((l) => l && l.label && /^https:\/\//.test(l.url)).slice(0, 4).map((l) => ({ label: l.label, url: l.url })) } : null,
     event: d.event ? { when: d.event.when || "", past: Boolean(d.event.past), hours: d.event.hours || "", venue: d.event.venue || "", days: (d.event.days || []).map((x) => ({ date: x.date, label: x.label })) } : null,
     ui: Object.assign({}, state.lay || {}),
     mode: document.documentElement.dataset.theme === "light" ? "light" : "dark",

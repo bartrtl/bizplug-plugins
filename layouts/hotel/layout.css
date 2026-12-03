@@ -1,0 +1,44 @@
+.lay-hotel{display:block;text-align:center}
+.lay-hotel svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lay-hotel button{all:unset;box-sizing:border-box;cursor:pointer}
+.lay-hotel button:focus-visible{outline:1px solid var(--a1);outline-offset:4px}
+.lay-hotel h1,.lay-hotel p{margin:0}
+.lay-hotel img{display:block;width:100%;height:100%;object-fit:cover}
+.lay-hotel .lay-hotel-open{margin:-18px -18px 0;aspect-ratio:16/9;max-height:400px;overflow:hidden;background:var(--card2)}
+.lay-hotel .lay-hotel-plain{aspect-ratio:3/1;display:grid;place-items:center;background:radial-gradient(120% 160% at 50% 0%,color-mix(in srgb,var(--a1) 55%,transparent),transparent 65%),var(--card2)}
+.lay-hotel .lay-hotel-plain span{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:56px;letter-spacing:.18em;color:var(--fg);opacity:.35}
+.lay-hotel .lay-hotel-name{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px 4px}
+.lay-hotel .lay-hotel-crest{width:64px;height:64px;margin-top:-32px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--a1),0 0 0 5px var(--bg)}
+.lay-hotel .lay-hotel-crest img{object-fit:contain;padding:9px;box-sizing:border-box}
+.lay-hotel .lay-hotel-mono{font-family:ui-serif,Georgia,serif;font-size:17px;letter-spacing:.08em;color:var(--ink);background:linear-gradient(135deg,var(--a1),var(--a2))}
+.lay-hotel h1{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,"Times New Roman",serif;font-weight:500;font-size:27px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.lay-hotel .lay-hotel-name p{font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:14.5px;color:var(--muted)}
+.lay-hotel .lay-hotel-rule{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:8px 0 2px}
+.lay-hotel .lay-hotel-rule i{width:64px;height:1px;background:var(--a1);opacity:.7}
+.lay-hotel .lay-hotel-rule u{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--a1)}
+.lay-hotel .lay-hotel-ph{position:relative;display:block;overflow:hidden;background:var(--card2)}
+.lay-hotel .lay-hotel-ph img{transition:transform .5s ease}
+.lay-hotel button:hover .lay-hotel-ph img{transform:scale(1.04)}
+.lay-hotel .lay-hotel-art{position:absolute;inset:0;display:grid;place-items:center;color:var(--atext);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--a1) 30%,transparent),transparent 70%),var(--card2)}
+.lay-hotel .lay-hotel-art svg{width:34px;height:34px}
+.lay-hotel .lay-hotel-lead{display:block;width:100%;margin-top:16px}
+.lay-hotel .lay-hotel-lead .lay-hotel-ph{aspect-ratio:2.1/1;box-shadow:0 0 0 1px var(--a1)}
+.lay-hotel .lay-hotel-lead .lay-hotel-art svg{margin-bottom:64px}
+.lay-hotel .lay-hotel-over{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:46px 18px 16px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.5) 55%,rgba(0,0,0,0))}
+.lay-hotel .lay-hotel-over em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.6)}
+.lay-hotel .lay-hotel-over b{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-weight:500;font-size:23px;line-height:1.2;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.lay-hotel .lay-hotel-over small{max-width:46ch;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.86)}
+.lay-hotel .lay-hotel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:22px}
+.lay-hotel .lay-hotel-f{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.lay-hotel .lay-hotel-f .lay-hotel-ph{width:100%;aspect-ratio:4/5;padding:5px;box-sizing:border-box;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a1) 60%,transparent)}
+.lay-hotel .lay-hotel-f .lay-hotel-ph img,.lay-hotel .lay-hotel-f .lay-hotel-art{position:absolute;inset:5px;width:auto;height:auto}
+.lay-hotel .lay-hotel-f .lay-hotel-ph img{width:calc(100% - 10px);height:calc(100% - 10px)}
+.lay-hotel .lay-hotel-f b{font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;line-height:1.4;margin-top:2px}
+.lay-hotel .lay-hotel-f small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-size:13px;line-height:1.45;color:var(--muted);padding:0 4px}
+.lay-hotel .lay-hotel-close{margin:26px -18px 0;padding-bottom:6px}
+.lay-hotel .lay-hotel-close img{height:auto;aspect-ratio:3/1;max-height:240px}
+.lay-hotel .lay-hotel-close p{font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--fg);padding:14px 24px 0}
+.lay-hotel .lay-hotel-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:12px 18px 0}
+.lay-hotel .lay-hotel-links button{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--atext);padding-bottom:3px;border-bottom:1px solid color-mix(in srgb,var(--a1) 60%,transparent)}
+@media (min-width:560px){.lay-hotel .lay-hotel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}.lay-hotel h1{font-size:32px}.lay-hotel .lay-hotel-lead .lay-hotel-ph{aspect-ratio:2.6/1}.lay-hotel .lay-hotel-over b{font-size:27px}}
+@media (prefers-reduced-motion:reduce){.lay-hotel .lay-hotel-ph img{transition:none}.lay-hotel button:hover .lay-hotel-ph img{transform:none}}

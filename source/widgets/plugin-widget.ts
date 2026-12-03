@@ -1050,6 +1050,8 @@ function noticeBar() {
 }
 // 0.75.0: the business's own footer under the menu: its picture (from BizPlug's site, removed if it fails to load), a line and links.
 function cardFooter() {
+  // A layout that draws the footer itself (layout.json ownFooter, ctx.footer) leaves the card's out of its menu.
+  if (state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].foot && !picker()) return "";
   const f = p().footer;
   if (!f || !(f.text || f.image || (f.links || []).length)) return "";
   const links = (f.links || []).filter((l) => l && l.label && /^https:\/\//.test(l.url)).slice(0, 4);
@@ -1083,10 +1085,12 @@ function layoutCtx() {
   const c = d.contact || {};
   return {
     business: { name: name, subtitle: d.subtitle || "", logo: d.logo || null, logoWide: Boolean(d.logoWide), banner: d.banner || null, initials: name.split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).slice(0, 3).map((w) => w[0]).join("") || name.slice(0, 2).toUpperCase(), engine: d.engine || "", span: d.span || "" },
-    options: opts.map((o, i) => ({ index: state.options.indexOf(o), kind: o.kind, title: o.title, short: shortOf(o), description: o.description || "", example: o.example || "", icon: layoutIcon(o), start: i === 0 })),
+    options: opts.map((o, i) => ({ index: state.options.indexOf(o), kind: o.kind, title: o.title, short: shortOf(o), description: o.description || "", example: o.example || "", icon: layoutIcon(o), image: (d.pictures || {})[o.key ? o.kind + ":" + o.key : o.kind] || null, start: i === 0 })),
     contact: c.whatsapp || c.email ? { title: c.title || "", description: c.description || "", whatsapp: c.whatsapp || null, email: c.email || null } : null,
     // The business's own buttons (WhatsApp, booking pages and the like) and, for an event guide, its facts and days.
     actions: (d.actions || []).filter((a) => /^https:/.test(a.href || "")).map((a) => ({ key: a.key, label: a.label, href: a.href })),
+    // 0.75.0: the business's footer (its picture at BizPlug's route, a line, links), for a layout that draws it itself (ownFooter).
+    footer: d.footer && (d.footer.text || d.footer.image || (d.footer.links || []).length) ? { text: d.footer.text || "", image: d.footer.image || null, links: (d.footer.links || []).filter((l) => l && l.label && /^https:\/\//.test(l.url)).slice(0, 4).map((l) => ({ label: l.label, url: l.url })) } : null,
     event: d.event ? { when: d.event.when || "", past: Boolean(d.event.past), hours: d.event.hours || "", venue: d.event.venue || "", days: (d.event.days || []).map((x) => ({ date: x.date, label: x.label })) } : null,
     ui: Object.assign({}, state.lay || {}),
     mode: document.documentElement.dataset.theme === "light" ? "light" : "dark",
@@ -3545,7 +3549,7 @@ if (!window.openai && window.parent !== window) {
  * its own function scope; layout-check.ts kept page access, events and timers out of it.
  */
 function buildCard(packages: LayoutPackage[]): string {
-  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"} };\n})();`).join("\n");
+  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"} };\n})();`).join("\n");
   const script = SCRIPT_SRC.replace("__LAYOUTS__", () => code).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(CARD_UI));
   // 0.31.0: the layouts' own styles, each scoped under .lay-<id> (layout-check.ts), after the card's. A style
   // closing tag in a layout's CSS would end the style element, so it is taken out.

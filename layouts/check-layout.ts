@@ -4,7 +4,8 @@
  * run on their own layout before proposing it. No imports, so the same file runs in both places.
  *
  * A layout package is a folder `layouts/<id>/` with:
- * - layout.json: { id, name, author: { name, url?, github? }, summary, suits, ownHeader?, sample? }
+ * - layout.json: { id, name, author: { name, url?, github? }, summary, suits, ownHeader?, ownFooter?, sample? }
+ *   `ownFooter`: the layout draws the business's footer (ctx.footer: its picture, line and links) itself, so the card leaves its own out.
  *   `sample` names the BizPlug sample business the layout is shown with first, as "<industry>/<slug>"
  *   (hospitality/demo-hotel, coffee-shops/demo-cafe or retail/demo-shop), so a shop layout is not shown on a hotel.
  * - layout.css: styles, every selector scoped under `.lay-<id>`, and every @keyframes named `lay-<id>-<name>`
@@ -14,7 +15,7 @@
  * the attributes the card handles (data-open, data-ask, data-href, data-aday, data-lay, data-lay-filter and friends), and the
  * card removes scripts and inline event handlers from what it returns.
  */
-export type LayoutMeta = { id: string; name: string; author: { name: string; url?: string; github?: string }; summary: string; suits: string; ownHeader?: boolean; sample?: string };
+export type LayoutMeta = { id: string; name: string; author: { name: string; url?: string; github?: string }; summary: string; suits: string; ownHeader?: boolean; ownFooter?: boolean; sample?: string };
 /** The sample businesses a layout can be shown with (card-layouts.ts PREVIEW_SAMPLES; no imports here). */
 const SAMPLES = ["hospitality/demo-hotel", "coffee-shops/demo-cafe", "retail/demo-shop"];
 

@@ -1,6 +1,6 @@
 # BizPlug Meal Kits & Subscriptions
 
-Version 0.84.0. Pick a plan and order a weekly box for meal kits & subscriptions businesses.
+Version 0.85.0. Pick a plan and order a weekly box for meal kits & subscriptions businesses.
 
 - Main function: Pick a plan and order a weekly box
 - MCP server URL: `https://mcp.bizplug.ai/plugin/meal-kits` (streamable HTTP, no sign-in)
@@ -33,6 +33,7 @@ Version 0.84.0. Pick a plan and order a weekly box for meal kits & subscriptions
 
 ## Changes
 
+- **0.85.0** (3 December 2026): A picture for each button of your menu, set on the Look tab, and the Pictures layout that shows every button as its photo.
 - **0.84.0** (2 December 2026): Events: Who should I meet, Add to calendar on every session with your event's time zone, and, with your msg2ai account, meeting requests to exhibitors and attendees and My calendar.
 - **0.83.0** (2 December 2026): A hotel's plug-in names its contact option Contact the concierge.
 - **0.82.0** (2 December 2026): Turkish as a card language, next to the fourteen languages a card could already offer besides English.
