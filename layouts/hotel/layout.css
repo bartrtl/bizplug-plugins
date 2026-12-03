@@ -42,3 +42,30 @@
 .lay-hotel .lay-hotel-links button{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--atext);padding-bottom:3px;border-bottom:1px solid color-mix(in srgb,var(--a1) 60%,transparent)}
 @media (min-width:560px){.lay-hotel .lay-hotel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}.lay-hotel h1{font-size:32px}.lay-hotel .lay-hotel-lead .lay-hotel-ph{aspect-ratio:2.6/1}.lay-hotel .lay-hotel-over b{font-size:27px}}
 @media (prefers-reduced-motion:reduce){.lay-hotel .lay-hotel-ph img{transition:none}.lay-hotel button:hover .lay-hotel-ph img{transform:none}}
+
+/* The screens behind the menu (layout.json "inner"): the card wraps each in .lay-hotel-inner. */
+.lay-hotel-inner{font-size:15px;line-height:1.55}
+.lay-hotel-inner .bar-top{display:block;text-align:center;padding:4px 0 16px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.lay-hotel-inner .bar-top h3{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:27px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+.lay-hotel-inner .bar-top .navs{justify-content:center;margin-top:8px}
+.lay-hotel-inner .link{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+.lay-hotel-inner .bar-top>.link{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:8px}
+.lay-hotel-inner .qlabel,.lay-hotel-inner .stay h4{display:flex;align-items:center;gap:14px;margin:26px 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--a2)}
+.lay-hotel-inner .qlabel::before,.lay-hotel-inner .qlabel::after,.lay-hotel-inner .stay h4::before,.lay-hotel-inner .stay h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.lay-hotel-inner .chouse{margin-top:10px;padding:16px 18px;border-radius:2px;background:transparent;border:1px solid var(--line);border-left:2px solid var(--a2)}
+.lay-hotel-inner .chouse summary b,.lay-hotel-inner .gcard b,.lay-hotel-inner .it .nm b,.lay-hotel-inner .sent>b,.lay-hotel-inner .sum b{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:19px;font-weight:600;letter-spacing:.01em}
+.lay-hotel-inner .chouse p{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg);opacity:.86}
+.lay-hotel-inner .gcard,.lay-hotel-inner .gsec,.lay-hotel-inner .it,.lay-hotel-inner .form,.lay-hotel-inner .sent,.lay-hotel-inner .sum,.lay-hotel-inner .cd,.lay-hotel-inner .pay{border-radius:2px}
+.lay-hotel-inner .gcard .gbody{padding:14px 16px 16px}
+.lay-hotel-inner .gcard p{font-size:14.5px;line-height:1.6}
+.lay-hotel-inner .gsec{margin-top:26px}
+.lay-hotel-inner .gsec img{height:130px}
+.lay-hotel-inner .gsec span{text-align:center;font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:17px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+.lay-hotel-inner .find input,.lay-hotel-inner .form input,.lay-hotel-inner .form textarea,.lay-hotel-inner .form select{border-radius:2px}
+.lay-hotel-inner .btn,.lay-hotel-inner .primary,.lay-hotel-inner .q,.lay-hotel-inner .calnav,.lay-hotel-inner .step{border-radius:2px}
+.lay-hotel-inner .btn,.lay-hotel-inner .primary{font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.lay-hotel-inner .primary{padding:13px 22px}
+.lay-hotel-inner .form label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lay-hotel-inner .form label small{letter-spacing:0;text-transform:none}
+.lay-hotel-inner .note{margin-top:16px;text-align:center;font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:13.5px}
+.lay-hotel-inner .sent p,.lay-hotel-inner .sum span{font-size:14px}

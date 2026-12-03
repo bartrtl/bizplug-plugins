@@ -410,7 +410,6 @@ label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6p
 .cq{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;font-size:13.5px;cursor:pointer}.cq:hover{border-color:var(--a1)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px}.ggrid .chouse{grid-column:1/-1;margin-top:0}
 .gcard{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}.gcard img{width:100%;height:150px;object-fit:cover;display:block;background:var(--line)}.gcard .gbody{padding:10px 12px 12px}.gcard b{display:block;font-size:15px}.gcard small{display:block;color:var(--muted);margin-top:2px}.gcard p{margin:6px 0 0;line-height:1.45;color:var(--muted)}
-.gserif .gcard b{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:18px;font-weight:600;letter-spacing:.01em}
 .gsec{position:relative;margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line)}.gsec img{width:100%;height:110px;object-fit:cover;display:block}.gsec span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}
 .chouse{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.chouse summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px}.chouse summary small{color:var(--muted)}.chouse p{margin:8px 0 0;line-height:1.45}
 .tdot svg,.tki svg,.tcodebar svg,.tcov .tph svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tdot{color:var(--a1)}.tki{color:var(--muted)}.tpc .nm{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px}.tcard .nm{display:flex;justify-content:space-between;align-items:center;gap:10px}.tsum+.qlabel{margin-top:12px}
@@ -1956,13 +1955,15 @@ function houseView() {
   const find = '<div class="find"><input type="search" data-f="hq" data-enter="hfind" value="' + esc(state.f.hq || "") + '" placeholder="' + esc(d.placeholder || "Grill, washer, oven, Wi-Fi…") + '"><button class="btn" data-act="hfind">Search</button></div>';
   const groups = [];
   (d.items || []).forEach((x) => { let g = groups.find((y) => y.label === x.topicLabel); if (!g) groups.push(g = { label: x.topicLabel, items: [] }); g.items.push(x); });
-  const plain = (x) => '<details class="chouse"><summary><b>' + esc(x.title) + "</b>" + (x.homes.length ? "<small>" + esc(x.homes.join(", ")) + "</small>" : "") + "</summary>" + (x.image ? '<img class="cimg" src="' + esc(x.image) + '" alt="">' : "") + "<p>" + esc(x.text) + "</p></details>";
+  // 0.86.0: a short guide is shown open, so it reads as a page; a long one stays folded.
+  const open = d.cards && (d.items || []).length <= 12 ? " open" : "";
+  const plain = (x) => '<details class="chouse"' + open + '><summary><b>' + esc(x.title) + "</b>" + (x.homes.length ? "<small>" + esc(x.homes.join(", ")) + "</small>" : "") + "</summary>" + (x.image ? '<img class="cimg" src="' + esc(x.image) + '" alt="">' : "") + "<p>" + esc(x.text) + "</p></details>";
   // 0.86.0 (d.cards): an entry with a photo is a picture card, and a section opens with its own photo when it has one.
   const pic = (x) => '<div class="gcard"><img src="' + esc(x.image) + '" alt="" loading="lazy"><div class="gbody"><b>' + esc(x.title) + "</b>" + (x.homes.length ? "<small>" + esc(x.homes.join(", ")) + "</small>" : "") + "<p>" + esc(x.text) + "</p></div></div>";
   const secImg = (g) => { const t = (d.topics || []).find((y) => y.label === g.label); return d.cards && t && t.image ? t.image : ""; };
   const head = (g) => secImg(g) ? '<div class="gsec"><img src="' + esc(secImg(g)) + '" alt="" loading="lazy"><span>' + esc(g.label) + "</span></div>" : '<div class="qlabel" style="margin-top:14px">' + esc(g.label) + "</div>";
   const body = groups.map((g) => head(g) + (d.cards && g.items.some((x) => x.image)
-    ? '<div class="ggrid' + (activeLayout() === "hotel" ? " gserif" : "") + '">' + g.items.map((x) => (x.image ? pic(x) : plain(x))).join("") + "</div>"
+    ? '<div class="ggrid">' + g.items.map((x) => (x.image ? pic(x) : plain(x))).join("") + "</div>"
     : g.items.map(plain).join(""))).join("");
   return top(o ? o.title : capw(cw().houseGuide)) + homes + find + (body || '<div class="empty">Nothing in the ' + esc(cw().houseGuide) + ' matches. Ask the ' + esc(cw().host) + '.</div>') +
     '<div class="note">' + (d.note ? esc(d.note) : "As written by " + esc(hostName(d)) + ". Door codes and Wi-Fi passwords come from the " + esc(cw().host) + " before you arrive.") + "</div>" + links("");
@@ -3104,8 +3105,11 @@ function render() {
   const playing = app.querySelector(".player iframe");
   if (state.view === "video" && state.vid && !state.vidBlocked && playing && playing.dataset.vid === (videoOf(state.vid) || {}).id) return;
   const views = { meetform: meetFormView, meet: meetView, mtgform: mtgFormView, meetingSent: meetingSentView, mycal: mycalView, mcatt: mcAttView, mcone: mcOneView, cform: cformView, mwrite: mwriteView, memberMessage: memberMessageView, memberMessages: memberMessagesView, shortlist: shortlistView, slform: slformView, aform: aformView, alist: alistView, adetail: adetailView, adone: adoneView, await: awaitView, item: itemView, option: optionView, info: infoView, events: eventsScreen, menu: menuView, form: formView, asked: askedView, catalog: catalogView, availability: availabilityView, slots: slotsView, estimate: estimateView, status: statusView, contact: contactView, request: requestView, sent: sentView, confirm: confirmView, whatsapp: whatsappView, members: membersView, member: memberView, collection: collectionView, collitem: collectionItemView, committees: committeesView, news: newsView, social: socialView, video: videoView, forms: formsView, collab: collabView, visitform: visitFormView, visit: visitView, directOffer: directOfferView, visits: visitsView, places: placesView, area: areaView, house: houseView, plan: planView, planform: planFormView, match: matchView, matchform: matchFormView, trip: tripView, trips: () => (tripLayout() === "cards" ? tripsViewC() : tripsView()), tripcode: tripCodeView, itinerary: () => (tripLayout() === "cards" ? itineraryViewC() : itineraryView()), tday: () => (tripLayout() === "cards" ? tripDayViewC() : itineraryView()), tprices: () => (tripLayout() === "cards" ? tripPricesViewC() : tripPricesView()), features: featuresView, pricing: pricingView, guides: guidesView, support: supportView, agenda: agendaView, speakers: speakersView, speaker: speakerView, exhibitors: exhibitorsView, exhibitor: exhibitorView, enquiry: enquiryView, tickets: ticketsView, myreg: myregView, survey: surveyView, surveySent: surveySentView };
-  const body = state.view === "loading" || !state.plugin ? '<div class="empty">Loading…</div>' : (views[state.view] || menuView)();
+  const body0 = state.view === "loading" || !state.plugin ? '<div class="empty">Loading…</div>' : (views[state.view] || menuView)();
   const ownHead = state.view === "menu" && p().bound && activeLayout() && LAYOUTS[activeLayout()].own && !picker();
+  // 0.87.0 (layoutInner): a layout that styles the screens behind the menu gets each of them inside its own class.
+  const inner = state.plugin && state.view !== "menu" && state.view !== "loading" && views[state.view] && p().layoutInner && p().bound && activeLayout() && LAYOUTS[activeLayout()].inner;
+  const body = inner ? '<div class="lay-' + activeLayout() + '-inner">' + body0 + "</div>" : body0;
   // A tool run from the menu (Availability and price on a hotel, Members, Agenda…) stays on the menu while it works and
   // when it fails, so the menu says so above its buttons: at the bottom of a tall card it is out of sight, and without
   // the error line a refused call looked like a tap that did nothing. The picker carries its own error line.
@@ -3572,7 +3576,7 @@ if (!window.openai && window.parent !== window) {
  * its own function scope; layout-check.ts kept page access, events and timers out of it.
  */
 function buildCard(packages: LayoutPackage[]): string {
-  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"} };\n})();`).join("\n");
+  const code = packages.map((l) => `LAYOUTS[${JSON.stringify(l.meta.id)}] = (function () {\n"use strict";\n${l.js}\nreturn { render: render, own: ${l.meta.ownHeader ? "true" : "false"}, foot: ${l.meta.ownFooter ? "true" : "false"}, inner: ${l.meta.inner ? "true" : "false"} };\n})();`).join("\n");
   const script = SCRIPT_SRC.replace("__LAYOUTS__", () => code).replace("__ICONS__", JSON.stringify(ICONS)).replace("__MARK__", JSON.stringify(MARK)).replace("__MAIL__", JSON.stringify(`${siteConfig.url}/connect/email`)).replace("__UI_LANG__", () => JSON.stringify(CARD_UI));
   // 0.31.0: the layouts' own styles, each scoped under .lay-<id> (layout-check.ts), after the card's. A style
   // closing tag in a layout's CSS would end the style element, so it is taken out.

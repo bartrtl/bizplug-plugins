@@ -2,9 +2,10 @@
   "id": "hotel",
   "name": "Grand Hotel",
   "author": { "name": "BizPlug", "url": "https://www.bizplug.ai" },
-  "summary": "A hotel's front page: your banner as a tall opening picture, your name set in a serif under a fine rule, the Start here button as a wide photo, every other button as a framed picture with its name in small capitals, and your footer picture closing the page with your line and links. You add the pictures on the Look tab; a button without one shows its icon on your colours.",
+  "summary": "A hotel's front page: your banner as a tall opening picture, your name set in a serif under a fine rule, the Start here button as a wide photo, every other button as a framed picture with its name in small capitals, and your footer picture closing the page with your line and links. You add the pictures on the Look tab; a button without one shows its icon on your colours. The screens behind the menu (your guide, rooms, calendar and forms) take the same look.",
   "suits": "Hotels and resorts, boutique stays and villas, spas, fine dining and venues: any business that welcomes guests and has pictures to show.",
   "ownHeader": true,
   "ownFooter": true,
+  "inner": true,
   "sample": "hospitality/demo-hotel"
 }

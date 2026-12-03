@@ -100,6 +100,7 @@
     "needsContact": true,
     "theme": null,
     "confirmSend": true,
+    "layoutInner": true,
     "contact": {
       "title": "Contact BizPlug",
       "description": "Questions about this plug-in, or one like it for your business.",
