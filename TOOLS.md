@@ -16,7 +16,7 @@ You can call one yourself. The **sample businesses** below answer like a real bu
 | --- | --- |
 | `order` | `coffee-shops/demo-cafe`, `florists/demo-florist`, `restaurants/demo-bistro`, `retail/demo-shop` |
 | `stay` | `activity-calendar/demo-sample`, `events/demo-venue`, `hospitality/demo-hotel`, `hospitality/vrp-test-villaakerlyckan`, `marinas/demo-sample`, `school-clubs/demo-sample`, `tour-operators/demo-nile-river-cruises`, `tour-operators/demo-riverbend-journeys`, `tourism-bureaus/demo-sample` |
-| `appt` | `beauty/demo-salon`, `bicycle-shops/demo-sample`, `estate-planning/demo-sample`, `restaurant-reservations/demo-sample` |
+| `appt` | `automotive/demo-auto-service`, `beauty/demo-beauty-salon`, `beauty/demo-salon`, `bicycle-shops/demo-sample`, `chiropractic/demo-chiropractic`, `dental/demo-dental`, `dermatology/demo-dermatology`, `estate-planning/demo-sample`, `fitness/demo-gym`, `med-spa/demo-med-spa`, `optometry/demo-optometry`, `photography/demo-photography`, `restaurant-reservations/demo-sample`, `veterinary/demo-vet` |
 | `quote` | `dmc/demo-andes-path`, `hvac/demo-hvac` |
 | `track` | `property-management/demo-pm`, `startup-ecosystem-hubs/demo-sample` |
 
@@ -245,7 +245,7 @@ Read-only.
 
 ### `appt`: Find open times on a day, request an appointment, check its status.
 
-The inputs below are Healthcare & Clinics's. Every appt industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/beauty/demo-salon`, `https://mcp.bizplug.ai/plugin/bicycle-shops/demo-sample`, `https://mcp.bizplug.ai/plugin/estate-planning/demo-sample`, `https://mcp.bizplug.ai/plugin/restaurant-reservations/demo-sample`.
+The inputs below are Healthcare & Clinics's. Every appt industry takes the same inputs under its own tool names (table at the end of this section); only the words in the descriptions change. Try it on a sample business: `https://mcp.bizplug.ai/plugin/automotive/demo-auto-service`, `https://mcp.bizplug.ai/plugin/beauty/demo-beauty-salon`, `https://mcp.bizplug.ai/plugin/beauty/demo-salon`, `https://mcp.bizplug.ai/plugin/bicycle-shops/demo-sample`, `https://mcp.bizplug.ai/plugin/chiropractic/demo-chiropractic`, `https://mcp.bizplug.ai/plugin/dental/demo-dental`, `https://mcp.bizplug.ai/plugin/dermatology/demo-dermatology`, `https://mcp.bizplug.ai/plugin/estate-planning/demo-sample`, `https://mcp.bizplug.ai/plugin/fitness/demo-gym`, `https://mcp.bizplug.ai/plugin/med-spa/demo-med-spa`, `https://mcp.bizplug.ai/plugin/optometry/demo-optometry`, `https://mcp.bizplug.ai/plugin/photography/demo-photography`, `https://mcp.bizplug.ai/plugin/restaurant-reservations/demo-sample`, `https://mcp.bizplug.ai/plugin/veterinary/demo-vet`.
 
 #### `find_appointment_slots` (look-up: Appointment times)
 
