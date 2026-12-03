@@ -1,0 +1,14 @@
+{
+  "id": "showcase",
+  "name": "Showcase",
+  "author": {
+    "name": "BizPlug",
+    "url": "https://www.bizplug.ai"
+  },
+  "summary": "Your business as a front page in pictures, for any industry: your banner as a tall opening picture, your name set in a serif under a fine rule, the Start here button as a wide photo, every other button as a framed picture with its name in small capitals, and your footer picture closing the page with your line and links. You add the pictures on the Look tab; a button without one shows its icon on your colours. The screens behind the menu (lists, calendars and forms) take the same look. The same design as Grand Hotel, named for everyone.",
+  "suits": "Any business with pictures to show: med spas and clinics, gyms and studios, salons, restaurants and cafés, shops, venues, tours and services.",
+  "ownHeader": true,
+  "ownFooter": true,
+  "inner": true,
+  "sample": "coffee-shops/demo-cafe"
+}

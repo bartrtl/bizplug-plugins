@@ -1,0 +1,72 @@
+.lay-showcase{display:block;text-align:center}
+.lay-showcase svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lay-showcase button{all:unset;box-sizing:border-box;cursor:pointer}
+.lay-showcase button:focus-visible{outline:1px solid var(--a1);outline-offset:4px}
+.lay-showcase h1,.lay-showcase p{margin:0}
+.lay-showcase img{display:block;width:100%;height:100%;object-fit:cover}
+.lay-showcase .lay-showcase-open{margin:-18px -18px 0;aspect-ratio:16/9;max-height:400px;overflow:hidden;background:var(--card2)}
+.lay-showcase .lay-showcase-plain{aspect-ratio:3/1;display:grid;place-items:center;background:radial-gradient(120% 160% at 50% 0%,color-mix(in srgb,var(--a1) 55%,transparent),transparent 65%),var(--card2)}
+.lay-showcase .lay-showcase-plain span{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:56px;letter-spacing:.18em;color:var(--fg);opacity:.35}
+.lay-showcase .lay-showcase-name{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px 4px}
+.lay-showcase .lay-showcase-crest{width:64px;height:64px;margin-top:-32px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px var(--a1),0 0 0 5px var(--bg)}
+.lay-showcase .lay-showcase-crest img{object-fit:contain;padding:9px;box-sizing:border-box}
+.lay-showcase .lay-showcase-mono{font-family:ui-serif,Georgia,serif;font-size:17px;letter-spacing:.08em;color:var(--ink);background:linear-gradient(135deg,var(--a1),var(--a2))}
+.lay-showcase h1{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,"Times New Roman",serif;font-weight:500;font-size:27px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.lay-showcase .lay-showcase-name p{font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:14.5px;color:var(--muted)}
+.lay-showcase .lay-showcase-rule{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:8px 0 2px}
+.lay-showcase .lay-showcase-rule i{width:64px;height:1px;background:var(--a1);opacity:.7}
+.lay-showcase .lay-showcase-rule u{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--a1)}
+.lay-showcase .lay-showcase-ph{position:relative;display:block;overflow:hidden;background:var(--card2)}
+.lay-showcase .lay-showcase-ph img{transition:transform .5s ease}
+.lay-showcase button:hover .lay-showcase-ph img{transform:scale(1.04)}
+.lay-showcase .lay-showcase-art{position:absolute;inset:0;display:grid;place-items:center;color:var(--atext);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--a1) 30%,transparent),transparent 70%),var(--card2)}
+.lay-showcase .lay-showcase-art svg{width:34px;height:34px}
+.lay-showcase .lay-showcase-lead{display:block;width:100%;margin-top:16px}
+.lay-showcase .lay-showcase-lead .lay-showcase-ph{aspect-ratio:2.1/1;box-shadow:0 0 0 1px var(--a1)}
+.lay-showcase .lay-showcase-lead .lay-showcase-art svg{margin-bottom:64px}
+.lay-showcase .lay-showcase-over{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:46px 18px 16px;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.5) 55%,rgba(0,0,0,0))}
+.lay-showcase .lay-showcase-over em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.6)}
+.lay-showcase .lay-showcase-over b{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-weight:500;font-size:23px;line-height:1.2;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.lay-showcase .lay-showcase-over small{max-width:46ch;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.86)}
+.lay-showcase .lay-showcase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:22px}
+.lay-showcase .lay-showcase-f{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.lay-showcase .lay-showcase-f .lay-showcase-ph{width:100%;aspect-ratio:4/5;padding:5px;box-sizing:border-box;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a1) 60%,transparent)}
+.lay-showcase .lay-showcase-f .lay-showcase-ph img,.lay-showcase .lay-showcase-f .lay-showcase-art{position:absolute;inset:5px;width:auto;height:auto}
+.lay-showcase .lay-showcase-f .lay-showcase-ph img{width:calc(100% - 10px);height:calc(100% - 10px)}
+.lay-showcase .lay-showcase-f b{font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;line-height:1.4;margin-top:2px}
+.lay-showcase .lay-showcase-f small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-size:13px;line-height:1.45;color:var(--muted);padding:0 4px}
+.lay-showcase .lay-showcase-close{margin:26px -18px 0;padding-bottom:6px}
+.lay-showcase .lay-showcase-close img{height:auto;aspect-ratio:3/1;max-height:240px}
+.lay-showcase .lay-showcase-close p{font-family:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--fg);padding:14px 24px 0}
+.lay-showcase .lay-showcase-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;padding:12px 18px 0}
+.lay-showcase .lay-showcase-links button{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--atext);padding-bottom:3px;border-bottom:1px solid color-mix(in srgb,var(--a1) 60%,transparent)}
+@media (min-width:560px){.lay-showcase .lay-showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}.lay-showcase h1{font-size:32px}.lay-showcase .lay-showcase-lead .lay-showcase-ph{aspect-ratio:2.6/1}.lay-showcase .lay-showcase-over b{font-size:27px}}
+@media (prefers-reduced-motion:reduce){.lay-showcase .lay-showcase-ph img{transition:none}.lay-showcase button:hover .lay-showcase-ph img{transform:none}}
+
+/* The screens behind the menu (layout.json "inner"): the card wraps each in .lay-showcase-inner. */
+.lay-showcase-inner{font-size:15px;line-height:1.55}
+.lay-showcase-inner .bar-top{display:block;text-align:center;padding:4px 0 16px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.lay-showcase-inner .bar-top h3{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:27px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+.lay-showcase-inner .bar-top .navs{justify-content:center;margin-top:8px}
+.lay-showcase-inner .link{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+.lay-showcase-inner .bar-top>.link{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:8px}
+.lay-showcase-inner .qlabel,.lay-showcase-inner .stay h4{display:flex;align-items:center;gap:14px;margin:26px 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--a2)}
+.lay-showcase-inner .qlabel::before,.lay-showcase-inner .qlabel::after,.lay-showcase-inner .stay h4::before,.lay-showcase-inner .stay h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.lay-showcase-inner .chouse{margin-top:10px;padding:16px 18px;border-radius:2px;background:transparent;border:1px solid var(--line);border-left:2px solid var(--a2)}
+.lay-showcase-inner .chouse summary b,.lay-showcase-inner .gcard b,.lay-showcase-inner .it .nm b,.lay-showcase-inner .sent>b,.lay-showcase-inner .sum b{font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:19px;font-weight:600;letter-spacing:.01em}
+.lay-showcase-inner .chouse p{margin-top:8px;font-size:15px;line-height:1.65;color:var(--fg);opacity:.86}
+.lay-showcase-inner .gcard,.lay-showcase-inner .gsec,.lay-showcase-inner .it,.lay-showcase-inner .form,.lay-showcase-inner .sent,.lay-showcase-inner .sum,.lay-showcase-inner .cd,.lay-showcase-inner .pay{border-radius:2px}
+.lay-showcase-inner .gcard .gbody{padding:14px 16px 16px}
+.lay-showcase-inner .gcard p{font-size:14.5px;line-height:1.6}
+.lay-showcase-inner .gsec{margin-top:26px}
+.lay-showcase-inner .gsec img{height:130px}
+.lay-showcase-inner .gsec span{text-align:center;font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-size:17px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+.lay-showcase-inner .find input,.lay-showcase-inner .form input,.lay-showcase-inner .form textarea,.lay-showcase-inner .form select{border-radius:2px}
+.lay-showcase-inner .btn,.lay-showcase-inner .primary,.lay-showcase-inner .q,.lay-showcase-inner .calnav,.lay-showcase-inner .step{border-radius:2px}
+.lay-showcase-inner .btn,.lay-showcase-inner .primary{font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.lay-showcase-inner .primary{padding:13px 22px}
+.lay-showcase-inner .form label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lay-showcase-inner .form label small{letter-spacing:0;text-transform:none}
+.lay-showcase-inner .note{margin-top:16px;text-align:center;font-family:ui-serif,"New York","Iowan Old Style",Palatino,Georgia,serif;font-style:italic;font-size:13.5px}
+.lay-showcase-inner .sent p,.lay-showcase-inner .sum span{font-size:14px}
+.lay-showcase-inner .drow img{border-radius:2px}
