@@ -709,12 +709,25 @@ function openLink(href) {
   if (oa() && oa().openExternal) oa().openExternal({ href, redirectUrl: false });
   else window.open(href, "_blank", "noopener");
 }
+// 0.67.0: a tool that sends the customer's details takes a required confirmed. The card's first call is the preview,
+// so it says confirmed: false itself: a host that checks the arguments against the tool's schema (ChatGPT does) refuses
+// a call without it before it reaches BizPlug. Sent where the plug-in has the step and the call carries an email (what
+// the server's rule goes by); for any other tool that asks for it, the refused call is made once more with it.
+async function callFirst(tool, a) {
+  if (p().confirmSend && a.confirmed === undefined && a.email !== undefined) a.confirmed = false;
+  try { return await oa().callTool(tool, a); }
+  catch (e) {
+    const m = String((e && e.message) || "");
+    if (a.confirmed !== undefined || !/confirmed/i.test(m) || !/required|missing/i.test(m)) throw e;
+    return oa().callTool(tool, Object.assign({}, a, { confirmed: false }));
+  }
+}
 async function run(tool, args, fallbackPrompt, onNone) {
   save();
   if (!inCard() || !tool) { ask(fallbackPrompt); return; }
   state.busy = true; state.error = ""; render();
   try {
-    const sc = pickStructured(await oa().callTool(tool, withLang(Object.assign({}, biz(), args))));
+    const sc = pickStructured(await callFirst(tool, withLang(Object.assign({}, biz(), args))));
     state.busy = false;
     if (sc) receive(sc); else if (onNone) onNone(); else ask(fallbackPrompt);
   } catch (e) {
