@@ -1,6 +1,6 @@
 # BizPlug Coworking & Offices
 
-Version 0.88.0. Desk and office availability and rates for coworking & offices businesses.
+Version 0.89.0. Desk and office availability and rates for coworking & offices businesses.
 
 - Main function: Desk and office availability and rates
 - MCP server URL: `https://mcp.bizplug.ai/plugin/coworking` (streamable HTTP, no sign-in)
@@ -41,6 +41,7 @@ Version 0.88.0. Desk and office availability and rates for coworking & offices b
 
 ## Changes
 
+- **0.89.0** (3 December 2026): Appointments in pictures: med spas, gyms, salons, clinics and every business that takes appointments can show each treatment, class or service with its own photo.
 - **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.
 - **0.87.0** (3 December 2026): The Grand Hotel layout now styles every screen of your card, not only the menu: your guide, rooms, calendar and forms.
 - **0.86.0** (3 December 2026): Your guide in pictures: a photo on an entry is shown as a picture card, and each section can open with its own photo.

@@ -782,6 +782,7 @@ function engineDatasets(engine: Engine, noun: string, ex?: IndustryExample): Dat
             col("duration_min", "Duration (minutes)", false, "number", it.duration_min, ""),
             col("price", "Price", false, "number", it.price, "Leave empty if not published."),
             col("description", "Description", false, "text", it.description, ""),
+            col("image", "Photo", false, "url", "", "Optional: the https address of a PNG, JPEG or WebP picture of it. From plug-in version 0.89.0 your card shows what can be booked as a list with these photos."),
           ],
           collect: ["List each appointment, class, tour or call type from the booking page or price list, with its length and published price."],
         },

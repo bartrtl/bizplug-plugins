@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-cleaning-exam,Cleaning and exam,60,150,X-rays included if due
+id,name,duration_min,price,description,image
+cleaning-exam,Cleaning and exam,60,150,X-rays included if due,

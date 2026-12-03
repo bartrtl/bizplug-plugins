@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-flat-tyre-repair,Flat tyre repair,60,15.00,
+id,name,duration_min,price,description,image
+flat-tyre-repair,Flat tyre repair,60,15.00,,

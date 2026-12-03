@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-trial-class,Free trial class,45,0,"Any group class, first visit"
+id,name,duration_min,price,description,image
+trial-class,Free trial class,45,0,"Any group class, first visit",

@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-account-opening,Account opening meeting,30,0,Meet a banker in branch or by video
+id,name,duration_min,price,description,image
+account-opening,Account opening meeting,30,0,Meet a banker in branch or by video,

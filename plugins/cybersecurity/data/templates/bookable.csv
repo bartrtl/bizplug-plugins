@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-assessment-call,Security assessment call,30,0,Scope a penetration test
+id,name,duration_min,price,description,image
+assessment-call,Security assessment call,30,0,Scope a penetration test,

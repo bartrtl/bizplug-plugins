@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-skin-check,Full-body skin check,30,,With a board-certified dermatologist
+id,name,duration_min,price,description,image
+skin-check,Full-body skin check,30,,With a board-certified dermatologist,

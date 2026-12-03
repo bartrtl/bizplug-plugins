@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-table-for-4,Table for 4,60,,
+id,name,duration_min,price,description,image
+table-for-4,Table for 4,60,,,

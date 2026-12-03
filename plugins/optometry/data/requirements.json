@@ -179,6 +179,14 @@
           "type": "text",
           "example": "Vision test and eye health check",
           "help": ""
+        },
+        {
+          "key": "image",
+          "label": "Photo",
+          "required": false,
+          "type": "url",
+          "example": "",
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture of it. From plug-in version 0.89.0 your card shows what can be booked as a list with these photos."
         }
       ],
       "collect": [

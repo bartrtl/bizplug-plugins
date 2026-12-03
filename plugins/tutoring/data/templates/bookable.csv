@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-sat-prep-trial,SAT prep trial session,60,0,"One-on-one, first session free"
+id,name,duration_min,price,description,image
+sat-prep-trial,SAT prep trial session,60,0,"One-on-one, first session free",

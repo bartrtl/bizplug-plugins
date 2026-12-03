@@ -1,2 +1,2 @@
-id,name,duration_min,price,description
-initial-planning-consultation,Initial planning consultation,60,,
+id,name,duration_min,price,description,image
+initial-planning-consultation,Initial planning consultation,60,,,

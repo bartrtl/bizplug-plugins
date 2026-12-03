@@ -9,7 +9,7 @@ import { directoryPath, type DirectoryDef } from "@/lib/directory-store";
 import { REVIEW_FORM } from "@/lib/reviews";
 import { MENU_CARD_TOOL, menuCardWords } from "@/lib/menu-card";
 
-export const PLUGIN_VERSION = "0.88.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.89.0"; // versions and their notes: plugin-versions.ts
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";

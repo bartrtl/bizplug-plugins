@@ -43,6 +43,7 @@ Columns (first row of the file, exactly these names):
 - `duration_min`: Duration (minutes), number.  Example: 45
 - `price`: Price, number. Leave empty if not published. Example: 85
 - `description`: Description, text.  Example: Consultation and first adjustment
+- `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture of it. From plug-in version 0.89.0 your card shows what can be booked as a list with these photos. Example: 
 
 How to collect it:
 1. List each appointment, class, tour or call type from the booking page or price list, with its length and published price.
