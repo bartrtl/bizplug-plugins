@@ -170,6 +170,12 @@ the card shows less.
 
 ## Not verified against a live Hospitable account
 
+`node scripts/live-check.ts` checks most of the points below against a real account. It asks for a Personal Access Token
+at a hidden prompt and never stores it, reads properties and calendars, and asks Hospitable for quotes; it creates no
+reservation. Its report, `scripts/live-report.json`, holds no token but does hold the account's property names,
+calendar and prices: do not share it publicly. Set `BIZPLUG_REPO` to a checkout of BizPlug's site to add its conformance
+run; without it, that part is skipped.
+
 Everything here is read from Hospitable's developer documentation (developer.hospitable.com, 1 December 2026) and
 tested against answers built from its schemas. **No call was made to Hospitable.** To confirm with an account that
 has a Direct plan before a business relies on it:
