@@ -1,0 +1,51 @@
+{
+  "id": "italy",
+  "name": "Italy",
+  "description": "Terracotta to olive green on dark wine red, with Italy's tricolour, pizza and wine. For trattorias, pizzerias, taverns and wine bars.",
+  "author": "Bart Cant - Rethink Labs",
+  "colors": {
+    "a1": "#f4a27a",
+    "a2": "#c6cf7c",
+    "ink": "#22100c",
+    "bg": "#1f0f11",
+    "glow": "rgba(244,162,122,.14)"
+  },
+  "decor": {
+    "header": {
+      "pattern": "stripes",
+      "colors": ["#009246", "#f4f5f0", "#ce2b37"]
+    },
+    "divider": {
+      "pattern": "dots",
+      "colors": ["#c6cf7c", "#f5ead6", "#f4a27a"],
+      "motion": "twinkle"
+    },
+    "footer": {
+      "pattern": "stripes",
+      "colors": ["#009246", "#f4f5f0", "#ce2b37"],
+      "motion": "shimmer"
+    },
+    "stickers": [
+      {
+        "path": "M2 6c6-4 14-4 20 0l-1.6 2.6c-5-3.2-11.8-3.2-16.8 0zM4.6 10c4.6-2.8 10.200-2.8 14.800 0L12 22.5zM9.5 11.5a1.5 1.5 0 1 0 0.01 0zM14 13.5a1.5 1.5 0 1 0 0.01 0z",
+        "color": "#f4a27a",
+        "motion": "float"
+      },
+      {
+        "path": "M7 2h10c1 6-1 10-4 10.8V20h3.5v2h-9v-2H11v-7.2C8 12 6 8 7 2z",
+        "color": "#e58a8f",
+        "motion": "twinkle"
+      },
+      {
+        "shape": "leaf",
+        "color": "#c6cf7c",
+        "motion": "float"
+      }
+    ],
+    "background": "mesh",
+    "surface": "glass",
+    "enter": "rise",
+    "hover": "lift",
+    "intro": "curtain"
+  }
+}
