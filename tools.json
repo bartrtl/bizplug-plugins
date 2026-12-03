@@ -31798,6 +31798,382 @@
         }
       ]
     },
+    "bicycle-shops": {
+      "name": "Bicycle Shops & Repair",
+      "engine": "appt",
+      "url": "https://mcp.bizplug.ai/plugin/bicycle-shops",
+      "tools": [
+        {
+          "name": "show_menu",
+          "title": "Menu",
+          "description": "Return this plug-in's menu: what the customer can do here, each with a short title, a one-line description and a question to try. Creates nothing.",
+          "rules": [
+            "Call it when the customer asks what this can do, asks for a menu or options, or opens without a question.",
+            "ChatGPT shows the menu as a card with a button and a short form for each option.",
+            "Where there is no card, show the options exactly as returned (same titles, same order)."
+          ],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "find_repair_slots",
+          "title": "Repair times",
+          "description": "List bookable repair options and the open times on a day, from the business's published hours. Creates nothing. The mechanic checks the bike.",
+          "rules": [
+            "Never give safety advice on a repair."
+          ],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "service": {
+                "type": "string",
+                "description": "Optional repair id or name."
+              },
+              "date": {
+                "type": "string",
+                "description": "Day to look at (defaults to the next open day), as YYYY-MM-DD."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "book_repair",
+          "title": "Book a repair",
+          "description": "Send a request for a repair at an open time to the business. The business confirms the appointment. The mechanic checks the bike.",
+          "rules": [
+            "Use only once the customer has picked a time.",
+            "Never give safety advice on a repair."
+          ],
+          "readOnly": false,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "service": {
+                "type": "string",
+                "description": "The repair id or name."
+              },
+              "date": {
+                "type": "string",
+                "description": "Requested day, as YYYY-MM-DD."
+              },
+              "time": {
+                "type": "string",
+                "description": "Requested start time as HH:MM (24h), from the slots result."
+              },
+              "name": {
+                "type": "string",
+                "description": "Customer's name."
+              },
+              "email": {
+                "type": "string",
+                "description": "Email the business can reply to."
+              },
+              "phone": {
+                "type": "string",
+                "description": "Optional phone number."
+              },
+              "notes": {
+                "type": "string",
+                "description": "Anything else the business should know."
+              }
+            },
+            "required": [
+              "business",
+              "service",
+              "date",
+              "time",
+              "name",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_repair_status",
+          "title": "Repair status",
+          "description": "Look up the status of a request by its reference.",
+          "rules": [],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "reference": {
+                "type": "string",
+                "description": "The reference returned when the request was made, e.g. BP-7K2Q9D."
+              }
+            },
+            "required": [
+              "business",
+              "reference"
+            ]
+          }
+        },
+        {
+          "name": "get_business_info",
+          "title": "Business information",
+          "description": "Answer a general question about this bicycle shops & repair business using only its published profile: repairs and prices, bikes for sale, rentals and opening hours. Creates nothing. The mechanic checks the bike.",
+          "rules": [
+            "If the profile does not cover the question, say so and use get_contact.",
+            "Never give safety advice on a repair."
+          ],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "question": {
+                "type": "string",
+                "description": "The customer's question, in their words."
+              },
+              "section": {
+                "type": "string",
+                "enum": [
+                  "committees",
+                  "news",
+                  "social"
+                ],
+                "description": "Optional: \"committees\" for the business's committees, \"news\" for its news, events and newsletter, \"social\" for its latest social media posts and where to follow it. Leave out for everything else."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "get_contact",
+          "title": "Contact details",
+          "description": "Return the business's published contact details and opening hours for anything the other tools cannot do.",
+          "rules": [],
+          "readOnly": true,
+          "when": null,
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "open_form",
+          "title": "Open a form",
+          "description": "Open one of this bicycle shops & repair business's own forms (an application, registration, survey or intake form it published in Google Forms, Typeform, Jotform, Tally or another form tool) as a link with what the customer already said filled in. Nothing is submitted: the customer checks the form and submits it on the form tool's page.",
+          "rules": [
+            "Use it when the customer wants to apply, register, sign up, give feedback or do what one of the forms is for."
+          ],
+          "readOnly": true,
+          "when": "Only when the business linked forms of its own.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "form": {
+                "type": "string",
+                "description": "The form's id or title, from the business's forms."
+              },
+              "name": {
+                "type": "string",
+                "description": "The customer's name, when they gave it."
+              },
+              "email": {
+                "type": "string",
+                "description": "The customer's email, when they gave it."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The customer's phone, when they gave it."
+              },
+              "date": {
+                "type": "string",
+                "description": "A date the form asks for, as YYYY-MM-DD, when the customer gave it."
+              },
+              "details": {
+                "type": "string",
+                "description": "What the customer said the form is about, in their words."
+              }
+            },
+            "required": [
+              "form"
+            ]
+          }
+        },
+        {
+          "name": "find_bikes",
+          "title": "Bikes for sale",
+          "description": "Search the bikes for sale this bicycle shops & repair business published: The bikes the shop has in stock, with their type, size and price. Returns each bike with what the business lists for it. Creates nothing.",
+          "rules": [],
+          "readOnly": true,
+          "when": "Only when the business published its bikes for sale (bikes.csv).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional words to look for in the bike names and in bike, about it."
+              },
+              "type": {
+                "type": "string",
+                "description": "Optional: one of the business's own type values, to show only those."
+              },
+              "size": {
+                "type": "string",
+                "description": "Optional: one of the business's own frame size values, to show only those."
+              },
+              "id": {
+                "type": "string",
+                "description": "Optional: one bike's id or exact name, to open only that one."
+              }
+            },
+            "required": [
+              "business"
+            ]
+          }
+        },
+        {
+          "name": "take_survey",
+          "title": "Take our survey",
+          "description": "Send this business's short survey to the customer's own WhatsApp number, from the business's WA Surveys account. Takes the number with its country code and consent: true, given only when the customer agreed to receive it.",
+          "rules": [
+            "Use only once the customer asked for the survey and gave their own number."
+          ],
+          "readOnly": false,
+          "when": "Only where the business connected its WA Surveys account and picked a survey, from version 0.74.0. Sends the survey to the customer's own WhatsApp number after they agreed and confirmed; not offered in agent mode.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "phone": {
+                "type": "string",
+                "description": "The customer's own WhatsApp number, with its country code, e.g. +97455551234."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "True only when the customer agreed to receive this survey on WhatsApp from the business."
+              },
+              "confirmed": {
+                "type": "boolean",
+                "description": "The customer's own confirmation: true only once the customer has seen what happens (the survey sent to their number on WhatsApp) and said yes. With false nothing is sent: the result is that summary, to show them."
+              }
+            },
+            "required": [
+              "business",
+              "phone",
+              "consent",
+              "confirmed"
+            ]
+          }
+        },
+        {
+          "name": "my_registration",
+          "title": "My registration",
+          "description": "Open the customer's own registration with this business in its Ticket Tailor or Humanitix account, after a 6-digit code sent to the email they registered with, and change the name, email or phone on it. Called by the card only.",
+          "rules": [],
+          "readOnly": false,
+          "when": "Only where the business connected Ticket Tailor or Humanitix and switched on My registration, from version 0.58.0. The card calls it; the assistant does not see it.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "business": {
+                "type": "string",
+                "description": "The business's BizPlug slug. Ask the customer which business they mean if unknown."
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "send_code",
+                  "open",
+                  "list",
+                  "change"
+                ],
+                "description": "send_code: email a code; open: check the code; list: the tickets again; change: change one ticket."
+              },
+              "email": {
+                "type": "string",
+                "description": "The email the customer registered with (send_code, open)."
+              },
+              "code": {
+                "type": "string",
+                "description": "The 6-digit code from the email (open)."
+              },
+              "session": {
+                "type": "string",
+                "description": "The session the open step returned (list, change)."
+              },
+              "ticket": {
+                "type": "string",
+                "description": "The ticket to change (change)."
+              },
+              "first_name": {
+                "type": "string"
+              },
+              "last_name": {
+                "type": "string"
+              },
+              "new_email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "linkedin": {
+                "type": "string",
+                "description": "0.59.0: the attendee's LinkedIn profile address (change)."
+              },
+              "consent": {
+                "type": "boolean",
+                "description": "0.59.0: the attendee ticked that their public LinkedIn profile may be looked up and shared with the business (change)."
+              }
+            },
+            "required": [
+              "business",
+              "action"
+            ]
+          }
+        }
+      ]
+    },
     "estate-planning": {
       "name": "Estate Planning",
       "engine": "appt",

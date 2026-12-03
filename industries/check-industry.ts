@@ -1121,6 +1121,13 @@ const RULES: IndustryFileRules = {
       "about": "the activities on offer, their dates and prices, who they suit, what to bring and where to meet. What is on this Saturday, and are there places for three?"
     },
     {
+      "slug": "bicycle-shops",
+      "name": "Bicycle Shops & Repair",
+      "group": "Retail & food",
+      "engine": "appt",
+      "about": "repairs and prices, bikes for sale, rentals and opening hours. Can you fix a flat tyre today, and what does it cost?"
+    },
+    {
       "slug": "estate-planning",
       "name": "Estate Planning",
       "group": "Finance & B2B",
