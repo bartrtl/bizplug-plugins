@@ -745,7 +745,15 @@
           "required": false,
           "type": "url",
           "example": "",
-          "help": "Optional (https, on storage.googleapis.com)."
+          "help": "Optional: the https address of a PNG, JPEG or WebP picture. From plug-in version 0.86.0 the entry is shown as a picture card."
+        },
+        {
+          "key": "section_image",
+          "label": "Section photo",
+          "required": false,
+          "type": "url",
+          "example": "",
+          "help": "Optional, from plug-in version 0.86.0: a picture for the heading of this entry's section (https; PNG, JPEG or WebP). The first one given in a section is used."
         }
       ],
       "collect": [

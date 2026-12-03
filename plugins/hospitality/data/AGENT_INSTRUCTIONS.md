@@ -166,7 +166,8 @@ Columns (first row of the file, exactly these names):
 - `title` (required): Title, text. The appliance or thing. Example: Gas grill
 - `text` (required): How it works, text. Step by step, in your own words. Example: Open the propane valve, press and turn a burner knob to light it.
 - `homes`: Which homes, text. Optional: home ids from your homes file, separated by semicolons. Empty means every home. Example: 
-- `image`: Photo, url. Optional (https, on storage.googleapis.com). Example: 
+- `image`: Photo, url. Optional: the https address of a PNG, JPEG or WebP picture. From plug-in version 0.86.0 the entry is shown as a picture card. Example: 
+- `section_image`: Section photo, url. Optional, from plug-in version 0.86.0: a picture for the heading of this entry's section (https; PNG, JPEG or WebP). The first one given in a section is used. Example: 
 
 How to collect it:
 1. Never put door codes, Wi-Fi passwords or alarm codes here: they are sent to the guest privately before arrival.

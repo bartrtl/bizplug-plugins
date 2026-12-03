@@ -524,7 +524,8 @@ const houseDataset: Dataset = {
     col("title", "Title", true, "text", "Gas grill", "The appliance or thing."),
     col("text", "How it works", true, "text", "Open the propane valve, press and turn a burner knob to light it.", "Step by step, in your own words."),
     col("homes", "Which homes", false, "text", "", "Optional: home ids from your homes file, separated by semicolons. Empty means every home."),
-    col("image", "Photo", false, "url", "", "Optional (https, on storage.googleapis.com)."),
+    col("image", "Photo", false, "url", "", "Optional: the https address of a PNG, JPEG or WebP picture. From plug-in version 0.86.0 the entry is shown as a picture card."),
+    col("section_image", "Section photo", false, "url", "", "Optional, from plug-in version 0.86.0: a picture for the heading of this entry's section (https; PNG, JPEG or WebP). The first one given in a section is used."),
   ],
   collect: ["Never put door codes, Wi-Fi passwords or alarm codes here: they are sent to the guest privately before arrival."],
 };
