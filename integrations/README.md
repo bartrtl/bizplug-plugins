@@ -25,8 +25,9 @@ This repository takes free, open-source listings.
 2. Build the adapter and host it on your own domain. Publish your Ed25519 signing keys at your listing's `jwks_url`, on the
    same host as `base_url`. Check BizPlug's signature on every call with the keys at
    https://www.bizplug.ai/.well-known/bizplug-keys.json. The quickest start is the [adapter kit](../community/integrations/kit/README.md): it does what every
-   adapter does the same way (the signature check, connection tokens that need no database, the routes, a server), has no
-   dependencies, and comes with an example adapter to copy and a script that plays BizPlug's part on your machine.
+   adapter does the same way (the signature check, connection tokens that need no database, the routes, a server) and has
+   no dependencies. One command there makes a new adapter that already passes its tests, the [implementation guide](../community/integrations/kit/GUIDE.md) goes
+   from there to a deployed adapter and its listing, and a script plays BizPlug's part on your machine.
 3. Test it with the BizPlug CLI, version 0.5.1 or later: `npm install -g @bizplug/cli`, then
    `bizplug integration test <base_url> --token <a connection token> --listing <your listing file>`. It calls status, units,
    calendar and quote (and the booking calls with `--book`) and checks your signed quotes the way BizPlug does;
