@@ -2,13 +2,37 @@
 
 One listing file per integration, `<id>.json`, added by pull request. An open-source adapter's code may sit next to it, in `<id>/` (its listing's `source` then points there); it is checked for secret files. How to build and list one: [integrations/README.md](../../integrations/README.md).
 
+## For developers: an adapter on your machine in one command
+
+To run one on your machine you need no database, no account and no install. With Node 22.18 or later:
+
+```bash
+git clone https://github.com/msg2ai/bizplug-plugins
+cd bizplug-plugins/community/integrations/lodgify
+npm run demo
+```
+
+The demo runs the adapter with a stand-in for its booking system and plays BizPlug's part against it: it connects, reads the units and a calendar, gets a signed quote and books, every request signed the way BizPlug signs. Nothing leaves your machine.
+
+| | |
+| --- | --- |
+| [kit/](kit/README.md) | What every adapter shares: BizPlug's signature, sealed connection tokens, the routes, a server, and an example adapter to copy. Start here to build your own. |
+| [guesty/](guesty/README.md), [hospitable/](hospitable/README.md), [lodgify/](lodgify/README.md) | One adapter each. `npm run dev` runs it against the real booking system on your machine, `npm run play` plays BizPlug's part, and `npm test` needs no network. |
+| [server.mts](server.mts), [Dockerfile](Dockerfile) | All of them in one process, or one container image: one port, one pair of keys, one store between them. |
+
+**No database per adapter.** A connection is not stored: it travels, sealed, inside the connection token BizPlug holds, and only the adapter can open it. A quote travels in its signed offer and a booking in its id. The little that must be remembered (a signature already used, a booking system's renewed access token) goes to one key-value store that serves every adapter: memory, a file, Redis or MongoDB ([the store](kit/README.md#the-store)).
+
+**BizPlug's signature on every call.** A connection token alone opens nothing: each call must also carry a signature of BizPlug's, made for that one request and accepted once ([security](kit/README.md#security)).
+
+A pull request that changes an adapter here runs that adapter's own tests; one that changes the kit runs them all.
+
 ## Connecting an adapter: onboarding for a business
 
 The first steps are the same for every adapter:
 
 1. In the BizPlug portal, add a plug-in that is booked by the night (vacation rentals, hotels) and publish it to test. Partner integrations work from plug-in version 0.77.0.
 2. Open the plug-in under **My plug-ins**, open **Integrations**, and under **Property management systems (PMS)** open **Partner integrations**.
-3. Pick the integration and connect it, as described for each adapter below. BizPlug sends what you enter once, signed, to the adapter and does not keep it; the adapter keeps your booking system's key sealed.
+3. Pick the integration and connect it, as described for each adapter below. BizPlug sends what you enter once, signed, to the adapter. A key you enter is kept readable by neither side: the adapter seals it inside the connection token it answers and keeps no copy, and BizPlug's plug-in server stores that token and cannot open it. Where you sign in at the booking system instead (Hospitable), the adapter keeps the access it was given there, sealed, until you disconnect, and no longer than 100 days after it was last renewed.
 4. Press **Check the connection**. Then choose how guests book, where the integration offers more than one way.
 5. Ask the plug-in on test for a stay, and check the homes, the open nights and the price against your booking system before you request production.
 
@@ -39,7 +63,7 @@ Not listed yet: it cannot be connected in the portal. Code and details: [guesty/
 
 **Good to know**
 
-- Guesty gives five access tokens a day per client ID, and connecting uses one of them.
+- Guesty gives five access tokens a day per client ID. The adapter asks for one and keeps it for your client ID and secret, so connecting again while it holds one asks Guesty for nothing. After you disconnect, that access token is left to end by itself, within 24 hours.
 - The adapter has not been run against a live Guesty account yet.
 
 ### Hospitable
@@ -60,7 +84,7 @@ Not listed yet: it cannot be connected in the portal. Code and details: [hospita
 **In the BizPlug portal**
 
 1. With the adapter BizPlug hosts: press **Connect on stays.adapters.bizplug.ai**, sign in at Hospitable and approve. There is nothing to type, and no property IDs to choose: your listed properties with a guest capacity are offered (the first 50).
-2. With your own adapter (its own listing file): **Hospitable access token** (required) and **Hospitable property IDs** (optional, separated by commas), then **Connect**.
+2. With your own adapter (its own listing file): **Hospitable access token** (required) and **Hospitable property IDs** (optional, separated by commas), then **Connect**. A long list of IDs may not fit beside the access token, and Connect then says so: leave the list empty to offer every listed property (the first 50).
 
 **How guests book:** On Hospitable's own booking link for the quote. The adapter offers no request to the host and no BizPlug checkout.
 

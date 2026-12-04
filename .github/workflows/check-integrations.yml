@@ -30,3 +30,25 @@ jobs:
 
           for f in $files; do npx --yes tsx integrations/check-listing.ts "$f"; done
           echo "Checked."
+      # The pull request's own code runs here: this job has a read-only token and no secret, and must keep neither.
+      - name: Run the tests of every adapter the pull request changes
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'community/integrations/*/*' | cut -d/ -f3 | sort -u)
+          # Every adapter is built on the kit: a change to it runs them all.
+          if printf '%s\n' "$changed" | grep -qx kit; then
+            changed=$(ls -d community/integrations/*/test | cut -d/ -f3)
+            # The kit tests its Redis store against a real server where one is installed, and skips those tests where not.
+            (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends redis-server) > /dev/null 2>&1 || echo "redis-server could not be installed: the Redis store's tests are skipped."
+          fi
+          for id in $changed; do
+            dir="community/integrations/$id"
+            [ -f "$dir/package.json" ] && ls "$dir"/test/*.test.ts > /dev/null 2>&1 || continue
+            # Only an adapter that needs no install is run: nothing is fetched for a pull request's code.
+            if node -e 'process.exit(Object.keys(require(process.argv[1]).dependencies || {}).length ? 1 : 0)' "$PWD/$dir/package.json"; then
+              echo "::group::$id"
+              (cd "$dir" && node --test test/*.test.ts)
+              echo "::endgroup::"
+            else
+              echo "$id has dependencies: its tests are not run here."
+            fi
+          done
