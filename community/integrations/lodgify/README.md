@@ -9,21 +9,60 @@ rentals.
 tested against a stand-in made from its schemas. Read "Not verified against a live Lodgify account" before a business
 relies on it.
 
-MIT licence. No call to an AI. No guest data is kept.
+MIT licence. No database, no dependencies, no call to an AI. No guest data is kept.
+
+## Try it
+
+Node 22.18 or later, and nothing else: no install, no account, no database, no keys to make.
+
+```bash
+git clone https://github.com/msg2ai/bizplug-plugins
+cd bizplug-plugins/community/integrations/lodgify
+npm run demo
+```
+
+The demo starts the adapter on your machine with a stand-in for Lodgify, then plays BizPlug's part: it connects,
+lists the rentals, reads a calendar, gets a signed quote and sends a booking request. Every request is signed the way
+BizPlug signs, and the adapter checks it the way it checks BizPlug. Nothing leaves your machine.
+
+```
+  ok    a connect without BizPlug's signature is refused (401)
+  ok    connect: "Lodgify: 3 rentals in EUR". The token is 164 characters: the connection itself, sealed. The adapter kept no copy of it.
+  ok    the same signature a second time is refused (401)
+  ok    quote 501-901, 2027-01-15 to 2027-01-17: 293.05 EUR, signed and verified; pay by host_confirms
+  ok    book (host_confirms): requested, id NzAwMQ52J4BwT7NDHjCkoFFlHX8
+  ok    the same quote booked again answers the same booking: one quote, one booking
+```
+
+With a real Lodgify account, still on your machine:
+
+```bash
+npm run dev                                   # the adapter on http://127.0.0.1:8787, asking the real Lodgify
+npm run play -- api_key=<your Lodgify key>    # in another terminal: BizPlug's part. Add --book host_confirms to send a real enquiry
+```
+
+`play` ends with a connection token. BizPlug's own conformance test takes it:
+
+```bash
+npx @bizplug/cli integration test http://127.0.0.1:8787 --insecure-local --token <the token>
+```
+
+The adapter is built on the [adapter kit](../kit/README.md) next to it, which holds everything that is not about
+Lodgify: BizPlug's signature, the sealed tokens, the routes, the server.
 
 ## What it does
 
 | stay/1 call | What the adapter does |
 | --- | --- |
-| `POST /v1/connect` | Checks the business's Lodgify API key by listing its properties, seals the key and answers a connection token |
+| `POST /v1/connect` | Checks the business's Lodgify API key by listing its properties, and answers a connection token with the key sealed inside it. Nothing is stored |
 | `GET /v1/status` | Answers how many rentals are offered, reading the account again unless it was read in the last minute. `ok` is false when nothing can be offered |
 | `GET /v1/units` | One unit per room type of each offered property (at most 50), kept in memory five minutes |
 | `GET /v1/calendar` | Lodgify's availability and nightly rates for one room type, at most 62 days. Without either of the two it answers 503 |
-| `POST /v1/quote` | Lodgify's own quote for the stay, signed as a Vacation Rental Protocol v0.1 offer |
-| `POST /v1/book`, `partner_link` | The offer's link, `https://<adapter>/go/<offer id>`, which forwards to the business's own booking page |
-| `POST /v1/book`, `host_confirms` | One enquiry per quote in the host's Lodgify inbox, with the guest's name, email and phone and the quoted price. Its id is the offer's id |
+| `POST /v1/quote` | Lodgify's own quote for the stay, signed as a Vacation Rental Protocol v0.1 offer. Nothing is stored |
+| `POST /v1/book`, `partner_link` | The offer's link, `https://<adapter>/go/<sealed link>`, which forwards to the business's own booking page |
+| `POST /v1/book`, `host_confirms` | One enquiry per quote in the host's Lodgify inbox, with the guest's name, email and phone and the quoted price. Its id is Lodgify's enquiry number, tagged for this connection |
 | `GET /v1/book/{id}` | What the host did with that enquiry, as Lodgify says it |
-| `DELETE /v1/connect` | Removes the connection and its sealed key |
+| `DELETE /v1/connect` | Ends the connection: its token and its booking links stop working |
 
 `bizplug_checkout` is not offered (see "Not built, and why").
 
@@ -98,24 +137,26 @@ Lodgify's API gives no web address for a property and no booking link for a quot
 - **On the business's own site (`partner_link`).** Offered only when the business gave its booking page at connect.
   The page may hold `{property_id}`, `{room_type_id}`, `{unit}`, `{check_in}`, `{check_out}`, `{adults}`,
   `{children}` and `{guests}`; a page without placeholders is opened as it is. The offer's link is
-  `https://<adapter>/go/<offer id>`, which forwards only to the host of the page the business saved, for a day, and
-  stops when the business disconnects.
+  `https://<adapter>/go/<sealed link>`. The link carries its own target, sealed, so only this adapter can make one;
+  it forwards only to the host of the page the business gave, for a day, and stops when the business disconnects.
 - **A request to the host (`host_confirms`).** Always offered. `POST /v1/book` checks that no night was certainly
   taken since the quote, then creates one enquiry in the host's Lodgify inbox (reference/post_v1-reservation-enquiry-1)
   with the stay, the guests, the guest's name, email and phone, and a `source_text` that says it came from the BizPlug
   plug-in and what was quoted. The host accepts or declines it in Lodgify. Nothing is held and nothing is paid.
-- **One quote makes one enquiry, with one exception.** The same quote booked again answers the same id, also when
-  two calls arrive together, and also when the adapter could not write its own record of it (the enquiry's id is on
-  the offer). The exception: when Lodgify's answer does not say whether the enquiry exists (no answer within 12
-  seconds, a 5xx, an answer without an id), the same quote is refused for two minutes and may then be sent again,
-  which can leave two enquiries. When Lodgify clearly made nothing (a 4xx, a refused key, its rate limit), the quote
-  can be sent again at once.
+- **One quote makes one enquiry, with one exception.** Before it asks Lodgify, the adapter claims the quote in its
+  store, and only one call can hold that claim. The same quote booked again answers the same id, also when two calls
+  arrive together. An adapter that stops halfway, or cannot record the enquiry it made, leaves the claim behind: the
+  quote is then refused, not sent again. The exception: when Lodgify's answer does not say whether the enquiry exists
+  (no answer within 12 seconds, a 5xx, an answer without an id), the same quote is refused for two minutes and may
+  then be sent again, which can leave two enquiries. When Lodgify clearly made nothing (a 4xx, a refused key, its
+  rate limit), the quote can be sent again at once. Several instances hold this together only when they share a
+  store (see Deploy).
 - **One quote, not one stay.** BizPlug asks for a new quote before every booking, so a guest who asks twice for the
   same stay makes two quotes and two enquiries. The adapter does not join them.
 - `GET /v1/book/{id}` answers `requested`, `declined` (the enquiry or the booking it was upgraded to has the status
   Declined or is in Lodgify's trash) or `confirmed` (the enquiry was upgraded to a booking whose status is Booked and
-  that is not in the trash, with `reservation_id`). The id is the offer's id, the adapter's own, so two businesses
-  never share one.
+  that is not in the trash, with `reservation_id`). The id is Lodgify's enquiry number with a tag only this adapter
+  can make for this connection: another business's token does not open it, and no record is needed to read it.
 - `POST /v1/book/{id}/confirm` and `DELETE /v1/book/{id}` answer `400`: a request is not a hold.
 
 ## Connect a business
@@ -128,62 +169,70 @@ The listing (`listing/lodgify.json`) asks for:
 | `booking_url` | Optional. The business's own booking page, https, its host written out. Without it guests can only send a request |
 | `property_ids` | Optional. Lodgify property ids (numbers), separated by commas, at most 50. Empty offers every active property. All offered rentals must be in one currency |
 
-BizPlug sends them once, signed, to `POST /v1/connect` and does not keep them. The adapter keeps the API key sealed
-(AES-256-GCM) and the connection token only as its SHA-256. Connect answers within 18 seconds or not at all (BizPlug
-waits 20). A connection whose token is never used is removed after 15 minutes: BizPlug calls `/v1/status` right
-after connecting, and that first call makes the connection last.
+BizPlug sends them once, signed, to `POST /v1/connect` and does not keep them. The adapter checks them with Lodgify
+and answers a connection token that carries them, sealed (AES-256-GCM, with a key only the adapter has). BizPlug
+stores the token and cannot read it; the adapter stores nothing, not the key, not the token and not a hash of it. A
+token is 164 characters for a connection without a booking page, and a connection that would not fit in the
+contract's 2,048 is refused with a message that says what to shorten. Connect answers within 18 seconds or not at
+all (BizPlug waits 20).
 
 ## Deploy
 
-Node 22.18 or later (TypeScript runs as is, with no build step) and MongoDB. Run it under something that restarts
-it (a container platform, systemd).
+Node 22.18 or later. TypeScript runs as it is: there is nothing to install and nothing to build. Run it under
+something that restarts it (a container platform, systemd).
 
 ```bash
-npm ci --omit=dev
-npm run key            # prints ADAPTER_SIGNING_KEY, ADAPTER_KEY_ID and CONNECTION_SECRET_KEY; keep them secret
+npm run keys           # prints ADAPTER_SIGNING_KEY and CONNECTION_SECRET_KEY; put them in your host's secret settings
 npm start              # PORT, default 8787
 ```
 
 | Variable | |
 | --- | --- |
 | `ADAPTER_BASE_URL` | Required. The public https address, exactly the listing's `base_url`. BizPlug signs requests for it |
-| `ADAPTER_SIGNING_KEY` | Required. Ed25519 private key, PKCS8 PEM (`\n` for line breaks) or a JWK. Signs the offers |
+| `ADAPTER_SIGNING_KEY` | Required. Ed25519 private key, as `npm run keys` prints it (PKCS8, base64), or PEM, or a JWK. Signs the offers |
+| `CONNECTION_SECRET_KEY` | Required. 32 bytes, base64: seals the connection tokens, and so the Lodgify API keys in them |
+| `STORE_URL` | Not needed for one instance. For several: `redis://...`, `rediss://...` or `mongodb://...`, shared by all of them; `file:./data/adapters.db` for one machine. See below |
+| `CONNECTION_SECRET_KEY_PREVIOUS` | Older secret keys whose tokens still open, separated by commas ([changing the secret key](../kit/README.md#changing-the-secret-key)) |
 | `ADAPTER_KEY_ID` | The `kid` in the key set; default is the key's thumbprint |
-| `CONNECTION_SECRET_KEY` | Required. 32 bytes, base64: seals the Lodgify API keys. Changing it makes every connection unreadable |
-| `MONGODB_URI`, `MONGODB_DB` | Required unless `ADAPTER_BASE_URL` is on localhost, where everything is kept in memory (`bizplug_lodgify` by default) |
 | `LISTING_ID` | The listing's `id`: the offers' `node_id`, and the listing BizPlug's signatures must name. Default `lodgify` |
+| `REQUIRE_SIGNED_READS` | `off` lets the read calls in with the connection token alone. On by default, see below |
 | `BIZPLUG_KEYS_URL`, `BIZPLUG_ISSUER` | BizPlug's key set and site. Default `https://www.bizplug.ai/.well-known/bizplug-keys.json` and `https://www.bizplug.ai` |
-| `REQUIRE_SIGNED_READS` | `on` also requires BizPlug's signature on the read calls (always required on connect and book). Off by default, see below |
 | `ADAPTER_TEST_MODE` | `on` accepts `BizPlug-Signature: test`, for `bizplug integration test`. Accepted only when `ADAPTER_BASE_URL` is on localhost and `NODE_ENV` is not `production`; anywhere else it also needs `ADAPTER_TEST_MODE_FORCE=on` |
 | `LODGIFY_API_BASE` | Default `https://api.lodgify.com` |
 
-The key set is served at `<base_url>/.well-known/jwks.json` (the listing's `jwks_url`). `server.ts` is a thin
-`node:http` wrapper around `createApp` in `app.ts`, a fetch-style `Request → Response` handler. The adapter answers
+There is no `MONGODB_URI` any more, and no database to create. Where `MONGODB_URI` is still set and `STORE_URL` is
+not, it is read as the store's address (MongoDB then needs its driver, `npm install mongodb`); the collections of an
+earlier version are not used. Connection tokens made by an earlier version do not open: connect again.
+
+The key set is served at `<base_url>/.well-known/jwks.json` (the listing's `jwks_url`). `src/server.ts` runs
+`createLodgify` in `src/app.ts`, a fetch-style `Request → Response` handler, on `node:http`. The adapter answers
 only plain paths under the path of `ADAPTER_BASE_URL` (`https://stays.adapters.bizplug.ai/lodgify/...`); any other
 path, a path with `//` in it and an absolute address in the request line answer 404. It does not look at the `Host`
 header: the proxy in front of it decides which host reaches it.
 
-**Signed reads are off by default.** The read calls (`/v1/status`, `/v1/units`, `/v1/calendar`, `/v1/quote`) need
-only the connection token, as the contract asks; BizPlug's signature is then required on connect and book only. That
-keeps the public conformance CLI and a partner's own monitoring working. The cost: whoever holds a connection token
-can make the adapter ask Lodgify and store one offer record (kept a day) per quote. Set `REQUIRE_SIGNED_READS=on`
-when only BizPlug should be able to do that.
+**The store.** This adapter needs none: a connection is in its token, a quote in its offer, a booking request in its
+id. What it remembers is small and short-lived: which of BizPlug's signatures were used (three minutes), which
+connections were disconnected, and which quote already became an enquiry (a day). One instance keeps that in memory.
+Several instances, or a platform that starts instances by itself, should share a store, so that a signature is
+accepted once and a quote makes one enquiry whichever instance is asked. One store serves every adapter you run, in
+one database with one user ([the store](../kit/README.md#the-store)). On memory, a restart forgets disconnections:
+a disconnected token is then of use only to someone who can also sign as BizPlug.
+
+**BizPlug's signature is required on every call.** `stay/1` demands it on connect and book; this adapter also
+requires it on the read calls (`/v1/status`, `/v1/units`, `/v1/calendar`, `/v1/quote`). A connection token alone
+then opens nothing, whoever holds it, and nobody but BizPlug can make the adapter ask Lodgify. Set
+`REQUIRE_SIGNED_READS=off` only when your own monitoring must call the read calls with the token alone.
 
 **BizPlug's key set** (for checking its signatures) is read at the first signed call, again when it is a day old or
 names an unknown key, at most once a minute, and by one request however many calls wait. When it cannot be read
 again, the set the adapter has is used until it is 72 hours old; after that signed calls answer 503 until it can be
 read.
 
-**The database.** Give each adapter a database of its own: the collections (`connections`, `jtis`, `offers`,
-`bookings`) have no prefix, so two adapters in one database would mix their records. It can be on a cluster that
-other things use. Use a database user that can read and write this database only. MongoDB makes the database at the
-first write.
-
-**On Vercel.** `Dockerfile.vercel` runs the same server as a container image, on port 80 (`PORT` for another one).
-Create a project with this folder as its root directory, set the variables above for Production before the first
-deployment (Vercel makes a new project's first deployment its production one), add the host of `ADAPTER_BASE_URL` as
-the project's domain, and deploy from this folder. A variable changed later takes effect at the next deployment. On a
-host shared with other adapters, one project owns the domain and forwards this adapter's path to this project.
+**With the other adapters, in one process.** `node server.mts` in `community/integrations` runs Guesty, Hospitable
+and Lodgify together: one port, one pair of keys, one store. Each answers under its id, so `ADAPTER_BASE_URL` is the
+address above them (`https://stays.adapters.bizplug.ai`, for `.../lodgify`). `ADAPTERS=lodgify` runs this one alone
+at the same address. The [`Dockerfile`](../Dockerfile) there builds that server as a container image, with nothing
+installed in it but Node.
 
 The adapter has no rate limit of its own; put it behind a proxy that has one. Each Lodgify read is given 3.5 seconds
 and the one write (creating an enquiry) 12. A quote sends its four Lodgify calls at once (availability, rates, rate
@@ -192,36 +241,42 @@ once. Every read call answers within 7.5 seconds and connect and book within 18,
 longer: BizPlug waits 8 and 20. Calls for one connection that arrive while its account is being listed wait for that
 one listing.
 
-When MongoDB cannot be reached at start, calls that need it answer 503 and the adapter tries again every five
-seconds; it does not have to be restarted.
+A store that cannot be reached at the start stops the start, with a message that never repeats its address. One
+that drops later makes calls answer 503 until it is back: no check is skipped, and the adapter does not have to be
+restarted.
 
 ## What it keeps
 
-- **Connections**: the Lodgify API key (sealed), the connection token's SHA-256, the chosen property ids, the
-  currency and the booking page. Removed when BizPlug disconnects (`DELETE /v1/connect`), or after 15 minutes when
-  the token was never used. A connection BizPlug simply stops using stays until then: nothing else removes it.
+Nothing about a business or a guest is written anywhere.
+
+- **Connections**: not kept. The Lodgify API key, the chosen property ids, the currency and the booking page are in
+  the connection token, sealed, and BizPlug holds the token. Without `CONNECTION_SECRET_KEY` a token cannot be read;
+  without a token the key opens nothing.
+- **Quotes and booking links**: not kept. A quote is in its signed offer, a link carries its own target.
+- **Booking requests**: not kept. A request's id is Lodgify's enquiry number with a tag. The guest's name, email and
+  phone pass through to Lodgify.
+- **In the store** (memory unless `STORE_URL` is set), under `lodgify:`:
+  - `jti:<hash>`, three minutes: an id of one of BizPlug's signatures, so a signed call works once.
+  - `revoked:<connection id>`, for good: a connection that was disconnected. The id is random and says nothing.
+  - `request:<hash of the offer id>`, a day: that this quote became an enquiry, with the request's id. No stay, no
+    price, no guest.
 - **In memory only**, per connection: its units (names, guests, currency) for up to an hour.
-- **Offers**, for a day: the stay, the total, the booking page address for that stay. No guest details.
-- **Booking requests**, until 30 days after the stay's last day: Lodgify's enquiry id, the offer's id, the total. The
-  guest's name, email and phone pass through to Lodgify and are not kept. They stay after a disconnect, unreadable
-  without the connection, until that date.
-- **Request ids** of BizPlug's signatures, for a few minutes, so a signed call works once.
 
 ## Tests
 
 ```bash
-npm install
-npm test                                              # against a stand-in Lodgify; never calls Lodgify
-TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm test   # also runs the store's contract on MongoDB
+npm test               # against a stand-in Lodgify; never calls Lodgify, needs no network, no store and no install
+npm run demo           # the adapter and BizPlug's part, on your machine
+npm install            # only for the next line: TypeScript and Node's types
 npm run typecheck
-node scripts/local-adapter.ts                         # the adapter on 127.0.0.1, checked by BizPlug's conformance CLI
 ```
 
-`npm test` alone does not touch MongoDB. With the stand-in Lodgify, BizPlug's own conformance
-run (`bizplug integration test`, `@bizplug/cli`) passes its 13 checks and marks one "to look at": the offer has no
-night-by-night `price.breakdown`, so BizPlug's card shows less (see "Not built"). With a booking page and `--book` it
-reports one failure that only a local run has, `booking.direct_booking_url must be https`, because the adapter is
-then on `http://127.0.0.1`. Both listing files pass `bizplug integration check`.
+With the stand-in Lodgify, BizPlug's own conformance run (`bizplug integration test`, `@bizplug/cli`) passes and
+marks one "to look at": the offer has no night-by-night `price.breakdown`, so BizPlug's card shows less (see "Not
+built"). `npm run demo -- --keep` leaves the adapter serving for it. With a booking page, the offer's booking link is
+the adapter's own `http://127.0.0.1` address: `@bizplug/cli` 0.5.3 and later accept that with `--insecure-local`,
+and an earlier one reports `booking.direct_booking_url must be https`, a failure that only a local run has. Both
+listing files pass `bizplug integration check`.
 
 ## Not verified against a live Lodgify account
 

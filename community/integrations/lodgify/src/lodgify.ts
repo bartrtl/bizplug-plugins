@@ -3,12 +3,7 @@
  * `X-ApiKey` header; there is nothing to renew. v1 and v2 endpoints are mixed on purpose: for each call the version
  * whose documentation says what the answer means (README: Mapping).
  */
-import { AdapterError } from "./errors.ts";
-import { open } from "./seal.ts";
-import type { Config } from "./config.ts";
-import type { Connection } from "./store.ts";
-
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal; redirect?: "manual" }) => Promise<Response>;
+import { AdapterError, type FetchLike } from "../../kit/src/index.ts";
 
 /** Lodgify's error names by their published numbers (docs.lodgify.com/docs/error-codes). */
 const CODE_NAMES: Record<number, string> = {
@@ -92,29 +87,24 @@ export type LodgifyPeriod = { period_start?: unknown; period_end?: unknown; is_a
 export type LodgifyRate = { date?: unknown; is_default?: unknown; prices?: { min_stay?: unknown; max_stay?: unknown; price_per_day?: unknown }[] | null };
 export type LodgifySettings = { check_in_hour?: unknown; check_out_hour?: unknown; currency_code?: unknown };
 
-export type LodgifyDeps = { cfg: Config; fetch: FetchLike };
+/** Lodgify's Public API address (no version) and how to reach it. */
+export type LodgifyDeps = { api: string; fetch: FetchLike };
 
 export class LodgifyClient {
   private readonly deps: LodgifyDeps;
-  private readonly conn: Connection;
-  constructor(deps: LodgifyDeps, conn: Connection) {
+  private readonly apiKey: string;
+  /** `apiKey` is the business's own key, as its connection token carried it. */
+  constructor(deps: LodgifyDeps, apiKey: string) {
     this.deps = deps;
-    this.conn = conn;
+    this.apiKey = apiKey;
   }
 
   private async call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
-    // A key that cannot be opened (sealed with another CONNECTION_SECRET_KEY) is a dead connection, not a slow Lodgify.
-    let key: string;
-    try {
-      key = open(this.conn.apiKey, this.deps.cfg.sealKey);
-    } catch {
-      throw new AdapterError("unauthorized", "The saved Lodgify API key cannot be read; connect the Lodgify account again.");
-    }
     let res: Response;
     try {
-      res = await this.deps.fetch(`${this.deps.cfg.lodgifyApi}${path}`, {
+      res = await this.deps.fetch(`${this.deps.api}${path}`, {
         method,
-        headers: { "x-apikey": key, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
+        headers: { "x-apikey": this.apiKey, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         signal: AbortSignal.timeout(method === "POST" ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS),
         // Never followed: the API key must not travel to another address.

@@ -1,52 +1,15 @@
-/** Everything the adapter reads from its environment, read once at start (README: Deploy). */
-import type { KeyObject } from "node:crypto";
-import { loadPrivateKey, publicJwk, type Jwk } from "./jws.ts";
+/** What the Guesty adapter reads from its environment, on top of what every adapter reads (../../kit/src/config.ts). */
+import { loadKitConfig, serviceUrl, type Env, type KitConfig } from "../../kit/src/index.ts";
 
-export type Config = {
-  /** The listing's base_url: where BizPlug calls this adapter. Also the htu prefix of BizPlug's signatures. */
-  baseUrl: URL;
-  /** The listing's id: the offers' node_id. */
-  listingId: string;
-  signingKey: KeyObject;
-  publicKey: Jwk;
-  /** 32 bytes, for AES-256-GCM. */
-  sealKey: Buffer;
-  bizplugKeysUrl: string;
-  bizplugIssuer: string;
-  /** Accept `BizPlug-Signature: test` (for `bizplug integration test`). Never in production unless forced. */
-  testMode: boolean;
-  /** Also require BizPlug's signature on the read calls (it is always required on /v1/connect* and /v1/book*). */
-  requireSignedReads: boolean;
+export type Config = KitConfig & {
+  /** Guesty's Open API, without the /v1. */
   guestyApi: string;
+  /** Where a client id and secret are exchanged for an access token. */
   guestyTokenUrl: string;
 };
 
-export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
-  const need = (k: string) => {
-    const v = env[k]?.trim();
-    if (!v) throw new Error(`${k} is not set (see README: Deploy)`);
-    return v;
-  };
-  const baseUrl = new URL(need("ADAPTER_BASE_URL").replace(/\/+$/, ""));
-  if (baseUrl.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(baseUrl.hostname)) throw new Error("ADAPTER_BASE_URL must be https");
-  const signingKey = loadPrivateKey(need("ADAPTER_SIGNING_KEY"));
-  const sealKey = Buffer.from(need("CONNECTION_SECRET_KEY"), "base64");
-  if (sealKey.length !== 32) throw new Error("CONNECTION_SECRET_KEY must be 32 bytes, base64");
-  const testMode = env.ADAPTER_TEST_MODE === "on";
-  if (testMode && env.NODE_ENV === "production" && env.ADAPTER_TEST_MODE_FORCE !== "on")
-    throw new Error("ADAPTER_TEST_MODE=on is refused when NODE_ENV=production (set ADAPTER_TEST_MODE_FORCE=on to override)");
-  const guestyApi = (env.GUESTY_API_BASE || "https://open-api.guesty.com").replace(/\/+$/, "");
-  return {
-    baseUrl,
-    listingId: env.LISTING_ID || "guesty",
-    signingKey,
-    publicKey: publicJwk(signingKey, env.ADAPTER_KEY_ID),
-    sealKey,
-    bizplugKeysUrl: env.BIZPLUG_KEYS_URL || "https://www.bizplug.ai/.well-known/bizplug-keys.json",
-    bizplugIssuer: env.BIZPLUG_ISSUER || "https://www.bizplug.ai",
-    testMode,
-    requireSignedReads: env.REQUIRE_SIGNED_READS === "on",
-    guestyApi,
-    guestyTokenUrl: env.GUESTY_TOKEN_URL || `${guestyApi}/oauth2/token`,
-  };
+export function loadConfig(env: Env = process.env): Config {
+  const kit = loadKitConfig(env, { id: "guesty", tokenPrefix: "gst" });
+  const guestyApi = serviceUrl(env.GUESTY_API_BASE?.trim() || "https://open-api.guesty.com", "GUESTY_API_BASE", kit.local);
+  return { ...kit, guestyApi, guestyTokenUrl: serviceUrl(env.GUESTY_TOKEN_URL?.trim() || `${guestyApi}/oauth2/token`, "GUESTY_TOKEN_URL", kit.local) };
 }

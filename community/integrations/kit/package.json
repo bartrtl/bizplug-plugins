@@ -1,0 +1,22 @@
+{
+  "name": "bizplug-adapter-kit",
+  "version": "0.1.0",
+  "description": "What every stay/1 adapter needs that is not about its booking system: sealed connection tokens, signed offers, BizPlug's request signature, the routes and a server. No dependencies, no database.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "keys": "node bin/keys.ts",
+    "example": "node example/server.ts --dev",
+    "play": "node bin/play.ts",
+    "new": "node bin/new.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

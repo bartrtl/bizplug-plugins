@@ -1,15 +1,26 @@
-// Cases found by review: each one was a defect once.
+// Cases found by review. Most were a defect once. Where the defect was in how connections and tokens were stored, the
+// test now says what holds with the store the adapter has; the cases with several instances on one store came with it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createServer, request } from "node:http";
 import { connect as tcp } from "node:net";
 import type { AddressInfo } from "node:net";
-import { listener, storeFor } from "../src/server.ts";
-import { MemoryStore } from "../src/store.ts";
-import { auth, connectState, day, fakeHospitable, fixture, makeApp, OAUTH_ENV, RETURN, UNIT } from "./helpers.ts";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { listener, run, type Kv } from "../../kit/src/index.ts";
+import { hospitable } from "../src/app.ts";
+import { auth, BASE, bizplugSignature, connectState, day, fakeHospitable, fixture, makeApp, NOW, OAUTH_ENV, PAT, RETURN, secrets, UNIT, watchedStore } from "./helpers.ts";
 
 const STAY = { unit: UNIT, check_in: "2027-03-12", check_out: "2027-03-15", adults: 2, children: 1 };
+const CAL = `/v1/calendar?unit=${UNIT}&from=2027-03-01&to=2027-03-02`;
 const quoteOf = () => structuredClone(fixture("quote.json"));
+/** One deployment's own clock and store, for tests that make the store misbehave or run several instances on it. */
+function shared() {
+  let now = NOW;
+  const clock = () => now;
+  return { clock, advance: (ms: number) => (now += ms), watched: watchedStore(clock) };
+}
 
 test("server: a request node cannot read, an aborted upload and a body over 1 MB do not stop the server", async () => {
   const a = makeApp();
@@ -36,18 +47,83 @@ test("server: a request node cannot read, an aborted upload and a body over 1 MB
     assert.equal(await get("/.well-known/jwks.json"), 200, "still serving");
     assert.equal(await get("/v1/units"), 401);
   } finally {
-    server.close();
+    server.closeAllConnections();
+    await new Promise((r) => server.close(r));
   }
 });
 
-test("server: only an adapter on localhost keeps its connections in memory", () => {
-  assert.throws(() => storeFor({}, false), /MONGODB_URI is required/);
-  const warn = console.warn;
-  console.warn = () => undefined;
+test("server: started with nothing but its keys it serves access-token connections; sign-ins off localhost need a store that lasts", async () => {
+  const env = { ADAPTER_BASE_URL: BASE, HOST: "127.0.0.1", ...secrets() };
+  const quiet = { argv: [], port: 0, quiet: true, fetch: fakeHospitable().fetch as never };
+  // No STORE_URL, no database: the adapter starts and answers. A connection is in its token, so memory is enough.
+  const plain = await run([hospitable], { env, ...quiet });
   try {
-    assert.ok(storeFor({}, true) instanceof MemoryStore);
+    assert.equal(plain.store.durable, false);
+    assert.equal((await fetch(`http://127.0.0.1:${plain.port}/.well-known/jwks.json`)).status, 200);
   } finally {
-    console.warn = warn;
+    await plain.close();
+  }
+  // With vendor credentials businesses sign in, and Hospitable's renewed tokens must outlive a restart: memory is refused.
+  await assert.rejects(run([hospitable], { env: { ...env, ...OAUTH_ENV }, ...quiet }), { message: /^HOSPITABLE_CLIENT_ID is set, .*STORE_URL=file:\.\/data\/adapters\.db/ });
+  // One file is enough for one machine.
+  const dir = mkdtempSync(join(tmpdir(), "bizplug-hospitable-"));
+  try {
+    const kept = await run([hospitable], { env: { ...env, ...OAUTH_ENV, STORE_URL: `file:${join(dir, "adapters.db")}` }, ...quiet });
+    try {
+      assert.equal(kept.store.durable, true);
+      assert.deepEqual(kept.apps[0].notes, ["businesses connect by signing in to Hospitable (HOSPITABLE_CLIENT_ID is set)"]);
+    } finally {
+      await kept.close();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("server: a sign-in outlives a restart on a file store, and the file holds no token as text", async () => {
+  const h = fakeHospitable();
+  const dir = mkdtempSync(join(tmpdir(), "bizplug-hospitable-"));
+  const env = { ADAPTER_BASE_URL: BASE, HOST: "127.0.0.1", ...secrets(), ...OAUTH_ENV, STORE_URL: `file:${join(dir, "adapters.db")}` };
+  const start = () => run([hospitable], { env, argv: [], port: 0, quiet: true, fetch: h.fetch as never });
+  // Over HTTP and on the real clock, as BizPlug and a business's browser would call it.
+  const signed = (port: number, method: string, path: string, token = "", body?: unknown) => {
+    const text = body === undefined ? "" : JSON.stringify(body);
+    const headers = { "bizplug-signature": bizplugSignature(method, path, text, {}, Date.now()), ...(token ? auth(token) : {}) };
+    return fetch(`http://127.0.0.1:${port}${path}`, { method, headers, ...(text ? { body: text } : {}) });
+  };
+  try {
+    let token = "";
+    const first = await start();
+    try {
+      const at = `http://127.0.0.1:${first.port}`;
+      const state = connectState({}, { at: Date.now() });
+      const begin = await fetch(`${at}/connect?state=${encodeURIComponent(state)}&return_url=${encodeURIComponent(RETURN)}`, { redirect: "manual" });
+      assert.equal(begin.status, 302);
+      const attempt = new URL(begin.headers.get("location")!).searchParams.get("state")!;
+      const back = await fetch(`${at}/oauth/callback?code=hosp-code&state=${attempt}`, { redirect: "manual", headers: { cookie: begin.headers.get("set-cookie")!.split(";")[0] } });
+      assert.equal(back.status, 302);
+      const code = new URL(back.headers.get("location")!).searchParams.get("code")!;
+      const exchanged = await signed(first.port, "POST", "/v1/connect/token", "", { code, state });
+      assert.equal(exchanged.status, 200);
+      token = (await exchanged.json()).connection_token;
+      assert.equal((await signed(first.port, "GET", CAL, token)).status, 200);
+    } finally {
+      await first.close();
+    }
+    // The process is gone. Another one on the same file and the same two secrets goes on with the connection.
+    const second = await start();
+    try {
+      assert.equal((await signed(second.port, "GET", CAL, token)).status, 200);
+      assert.equal(h.tokenCalls(), 1, "with the tokens the first one kept: Hospitable's sign-in service was not asked again");
+      assert.equal(h.to("/calendar").at(-1)!.auth, "Bearer acc-2");
+    } finally {
+      await second.close();
+    }
+    const onDisk = Buffer.concat(readdirSync(dir).map((f) => readFileSync(join(dir, f)))).toString("latin1");
+    assert.ok(onDisk.includes("hospitable:oauth:"), "the tokens' entry is in the file");
+    for (const text of ["acc-2", "ref-2", "vendor-secret", token]) assert.ok(!onDisk.includes(text), `${text.slice(0, 13)} is not in the file`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
@@ -219,36 +295,162 @@ test("access token: vendor credentials Hospitable refuses are this adapter's fai
 });
 
 test("access token: two instances renewing at once with a refresh token that works once both go on", async () => {
-  // A second copy of the client module is a second server process: it has its own table of renewals under way.
-  const twin = (await import(new URL("../src/hospitable.ts?instance=2", import.meta.url).href)) as typeof import("../src/hospitable.ts");
-  const one = await import("../src/hospitable.ts");
+  // Among instances on one store one renews at a time (oauth.test.ts). Here the claim to renew does not hold, as when
+  // a renewal outlasts its claim: both ask Hospitable with the same refresh token, and Hospitable takes it once.
   const h = fakeHospitable({ singleUseRefresh: true });
-  const a = makeApp(h, OAUTH_ENV);
+  const { clock, advance, watched } = shared();
+  const loose: Kv = { ...watched.store, add: (k, v, ttl) => (k.includes(":renewing:") ? Promise.resolve(true) : watched.store.add(k, v, ttl)) };
+  const deployment = { ...secrets(), ...OAUTH_ENV };
+  const a = makeApp(h, deployment, undefined, { store: loose, now: clock });
+  const b = makeApp(h, deployment, undefined, { store: loose, now: clock });
   const { token } = await a.connectOAuth();
-  const { createHash } = await import("node:crypto");
-  const conn = (await a.store.connectionByTokenHash(createHash("sha256").update(token).digest("hex")))!;
-  a.advance(12 * 3600_000);
-  const deps = { cfg: a.cfg, store: a.store, fetch: h.fetch as never, now: a.clock };
-  const [x, y] = await Promise.all([new one.HospitableClient(deps, structuredClone(conn)).token(), new twin.HospitableClient(deps, structuredClone(conn)).token()]);
+  advance(12 * 3600_000);
+  const [x, y] = await Promise.all([a.call("GET", CAL, undefined, auth(token)), b.call("GET", CAL, undefined, auth(token))]);
   assert.equal(h.tokenCalls(), 3, "the code exchange, and both instances asked to renew");
-  assert.equal(x, "acc-3");
-  assert.equal(y, "acc-3", "the instance that was refused uses what the other one saved");
+  assert.deepEqual([x.status, y.status], [200, 200]);
+  assert.deepEqual(h.to("/calendar").slice(-2).map((c) => c.auth), ["Bearer acc-3", "Bearer acc-3"], "the instance that was refused uses what the other one saved");
+});
+
+test("access token: while another instance holds the claim to renew and saves nothing, a call answers 503 and spends nothing", async () => {
+  const h = fakeHospitable({ singleUseRefresh: true });
+  const { clock, advance, watched } = shared();
+  // The wait for the other instance is real time in the adapter; here it passes at once.
+  const a = makeApp(h, OAUTH_ENV, undefined, { store: watched.store, now: clock, sleep: async () => undefined });
+  const { token } = await a.connectOAuth();
+  const id = a.kit.tokens.open(token)!.id;
+  advance(12 * 3600_000);
+  // An instance took the claim and stopped before it saved anything.
+  assert.equal(await watched.store.add(`hospitable:renewing:${id}`, "1", 15_000), true);
+  const r = await a.call("GET", CAL, undefined, auth(token));
+  assert.equal(r.status, 503);
+  assert.equal(r.json.error.code, "upstream_unavailable");
+  assert.match(r.json.error.message, /being renewed; try again shortly/);
+  assert.equal(r.headers.get("retry-after"), "5");
+  assert.equal(h.tokenCalls(), 1, "the refresh token was not used by a second instance");
+  // The claim ends by itself: the next call renews.
+  advance(15_000);
+  assert.equal((await a.call("GET", CAL, undefined, auth(token))).status, 200);
+  assert.equal(h.tokenCalls(), 2);
+  assert.equal(h.to("/calendar").at(-1)!.auth, "Bearer acc-3");
+});
+
+test("access token: a business that disconnects while its tokens are renewed stays forgotten, whichever comes last", async () => {
+  const deployment = { ...secrets(), ...OAUTH_ENV };
+  const tokensLeft = (keys: string[]) => keys.filter((k) => k.startsWith("oauth:"));
+  // 1. Hospitable is answering the renewal when the business disconnects on another instance: the disconnection is
+  // complete before the new pair is written.
+  {
+    let during: (() => Promise<unknown>) | null = null;
+    const h = fakeHospitable({
+      on: async (c) => {
+        const act = c.url.includes("/oauth/token") ? during : null;
+        during = null;
+        await act?.();
+        return undefined;
+      },
+    });
+    const a = makeApp(h, deployment);
+    const b = makeApp(h, deployment, undefined, { store: a.store, now: a.clock });
+    const { token } = await a.connectOAuth();
+    a.advance(12 * 3600_000);
+    during = () => b.call("DELETE", "/v1/connect", undefined, auth(token));
+    const r = await a.call("GET", CAL, undefined, auth(token));
+    assert.equal(r.status, 401);
+    assert.match(r.json.error.message, /no longer kept/);
+    assert.equal(h.tokenCalls(), 2, "Hospitable did renew");
+    assert.deepEqual(tokensLeft(a.watched.keys()), [], "but the new pair is not kept");
+  }
+  // 2. The business disconnects between Hospitable's answer and the write: the new pair lands in the store after the
+  // old one was removed.
+  {
+    const h = fakeHospitable();
+    const { clock, advance, watched } = shared();
+    let before: (() => Promise<unknown>) | null = null;
+    const late: Kv = {
+      ...watched.store,
+      set: async (k, v, ttl) => {
+        const act = k.includes(":oauth:") ? before : null;
+        if (act) before = null;
+        await act?.();
+        return watched.store.set(k, v, ttl);
+      },
+    };
+    const a = makeApp(h, deployment, undefined, { store: late, now: clock });
+    const b = makeApp(h, deployment, undefined, { store: watched.store, now: clock });
+    const { token } = await a.connectOAuth();
+    advance(12 * 3600_000);
+    let disconnect = 0;
+    before = async () => void (disconnect = (await b.call("DELETE", "/v1/connect", undefined, auth(token))).status);
+    const r = await a.call("GET", CAL, undefined, auth(token));
+    assert.equal(disconnect, 200, "the disconnection was answered before the renewal wrote");
+    assert.equal(r.status, 401);
+    assert.match(r.json.error.message, /no longer kept/);
+    assert.equal(h.tokenCalls(), 2);
+    assert.deepEqual(tokensLeft(watched.keys()), [], "what the renewal wrote was removed again");
+    // What made it so is the kit's own note of the disconnection, asked of the store and not of this instance's
+    // memory of a connection that worked a moment ago: there is no second marker.
+    assert.ok(watched.keys().includes(`revoked:${a.kit.tokens.open(token)!.id}`));
+    assert.ok(!watched.keys().some((k) => k.startsWith("ended:")));
+  }
 });
 
 test("access token: a renewal is not lost when the store fails once", async () => {
   const h = fakeHospitable();
-  const a = makeApp(h, OAUTH_ENV);
-  const { token } = await a.connectOAuth();
-  a.advance(12 * 3600_000);
-  const update = a.store.updateConnection.bind(a.store);
-  let failures = 1;
-  a.store.updateConnection = async (id, patch) => {
-    if ("auth" in patch && failures-- > 0) throw new Error("store down");
-    return update(id, patch);
+  const { clock, advance, watched } = shared();
+  let failNext = false;
+  let failed = 0;
+  const flaky: Kv = {
+    ...watched.store,
+    set: (k, v, ttl) => {
+      if (!failNext || !k.includes(":oauth:")) return watched.store.set(k, v, ttl);
+      failNext = false;
+      failed++;
+      return Promise.reject(new Error("store down"));
+    },
   };
-  const cal = () => a.call("GET", `/v1/calendar?unit=${UNIT}&from=2027-03-01&to=2027-03-02`, undefined, auth(token));
+  const a = makeApp(h, OAUTH_ENV, undefined, { store: flaky, now: clock });
+  const { token } = await a.connectOAuth();
+  advance(12 * 3600_000);
+  failNext = true;
+  const cal = () => a.call("GET", CAL, undefined, auth(token));
   assert.equal((await cal()).status, 200);
-  a.advance(12 * 3600_000);
+  assert.equal(failed, 1, "the store did fail once");
+  advance(12 * 3600_000);
   assert.equal((await cal()).status, 200);
   assert.equal((h.to("/oauth/token").at(-1)!.body as { refresh_token: string }).refresh_token, "ref-3", "the refresh token of the first renewal was kept");
+});
+
+test("a store that fails answers 503 without the error's text, on a call, a booking link and a sign-in page", async () => {
+  const h = fakeHospitable();
+  const deployment = secrets();
+  const up = makeApp(h, deployment);
+  const t = await up.connect();
+  const link = (await up.call("POST", "/v1/quote", STAY, auth(t))).json.offer.offer.booking.direct_booking_url as string;
+  // The same deployment on a store that fails, in words that must not reach anyone.
+  const fail = () => Promise.reject(new Error(`secret ${PAT}`));
+  const broken: Kv = { durable: true, kind: "broken", get: fail, set: fail, add: fail, delete: fail };
+  const errors: unknown[][] = [];
+  const log = console.error;
+  console.error = (...args: unknown[]) => void errors.push(args);
+  try {
+    const down = makeApp(h, { ...deployment, REQUIRE_SIGNED_READS: "off" }, undefined, { store: broken });
+    const page = await down.browse(link);
+    assert.equal(page.status, 503);
+    assert.ok(!page.text.includes(PAT));
+    const res = await down.handle(new Request("http://localhost/v1/status", { headers: auth(t) }));
+    assert.equal(res.status, 503);
+    const text = await res.text();
+    assert.ok(!text.includes(PAT) && !text.includes("secret"));
+    assert.equal(JSON.parse(text).error.code, "upstream_unavailable");
+    // A signed call cannot be checked for replay either: 503, never accepted unchecked.
+    assert.equal((await down.call("POST", "/v1/connect", { fields: { access_token: PAT } })).status, 503);
+    const signIn = makeApp(h, { ...deployment, ...OAUTH_ENV }, undefined, { store: broken });
+    const start = await signIn.browse(`/connect?state=${encodeURIComponent(connectState())}&return_url=${encodeURIComponent(RETURN)}`);
+    assert.equal(start.status, 503);
+    assert.equal(start.location, null);
+    assert.ok(!start.text.includes("secret"));
+  } finally {
+    console.error = log;
+  }
+  assert.ok(errors.length > 0 && !JSON.stringify(errors).includes(PAT), "logged by name, never with its text");
 });

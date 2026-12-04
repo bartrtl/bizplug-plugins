@@ -1,9 +1,7 @@
 import { createHash, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createApp } from "../src/app.ts";
-import { loadConfig } from "../src/config.ts";
-import { publicJwk, signJws } from "../src/jws.ts";
-import { MemoryStore } from "../src/store.ts";
+import { MemoryKv, publicJwk, signJws, type Env, type Kv } from "../../kit/src/index.ts";
+import { createHospitable } from "../src/app.ts";
 
 export const NOW = Date.parse("2027-03-01T12:00:00Z");
 export const BASE = "https://hospitable.adapter.example";
@@ -11,6 +9,8 @@ export const UNIT = "0e8a6a53-9c1f-4b7e-a4a1-3f1d2c5b7a10";
 export const UNLISTED = "7b1d0c2e-5a4f-4e3d-9c8b-6a5f4e3d2c1b";
 export const NO_CAPACITY = "c3d4e5f6-0a1b-4c2d-8e3f-4a5b6c7d8e9f";
 export const RETURN = "https://www.bizplug.ai/portal/integrations/return";
+/** The Personal Access Token the stand-in for Hospitable accepts. */
+export const PAT = "pat-good";
 export const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
 
 /** BizPlug's own key pair, as the adapter would fetch it from bizplug-keys.json. */
@@ -18,13 +18,14 @@ const bizplug = generateKeyPairSync("ed25519").privateKey;
 const bizplugJwk = publicJwk(bizplug, "bizplug-test");
 const stranger = generateKeyPairSync("ed25519").privateKey;
 
-export function bizplugSignature(method: string, path: string, body = "", over: Record<string, unknown> = {}, at = NOW, typ = "bizplug-request+jwt") {
+export function bizplugSignature(method: string, path: string, body = "", over: Record<string, unknown> = {}, at = NOW, opts: { typ?: string; byStranger?: boolean; base?: string } = {}) {
   const iat = Math.floor(at / 1000);
+  const base = opts.base ?? BASE;
   return signJws(
-    { iss: "https://www.bizplug.ai", aud: BASE, htm: method, htu: `${BASE}${path}`, body_sha256: createHash("sha256").update(body).digest("base64url"), iat, exp: iat + 60, jti: randomUUID(), listing: "hospitable", ...over },
-    bizplug,
+    { iss: "https://www.bizplug.ai", aud: base, htm: method, htu: `${base}${path}`, body_sha256: createHash("sha256").update(body).digest("base64url"), iat, exp: iat + 60, jti: randomUUID(), listing: "hospitable", ...over },
+    opts.byStranger ? stranger : bizplug,
     "bizplug-test",
-    typ,
+    opts.typ ?? "bizplug-request+jwt",
   );
 }
 
@@ -54,10 +55,18 @@ export const taken = { status: { reason: "RESERVED", source_type: "RESERVATION",
 
 /** A Hospitable that answers from fixtures. `days` decides each date's calendar entry; `on` can answer any call itself. */
 export function fakeHospitable(
-  opts: { days?: (date: string) => Day; properties?: unknown[]; quote?: unknown; quoteStatus?: number; validTokens?: string[]; singleUseRefresh?: boolean; on?: (c: Call) => Response | undefined } = {},
+  opts: {
+    days?: (date: string) => Day;
+    properties?: unknown[];
+    quote?: unknown;
+    quoteStatus?: number;
+    validTokens?: string[];
+    singleUseRefresh?: boolean;
+    on?: (c: Call) => Response | undefined | Promise<Response | undefined>;
+  } = {},
 ) {
   const calls: Call[] = [];
-  const valid = new Set(opts.validTokens ?? ["pat-good", "acc-1"]);
+  const valid = new Set(opts.validTokens ?? [PAT, "acc-1"]);
   const refresh = new Set(["ref-1"]);
   let issued = 1;
   const days = opts.days ?? ((date: string) => day(date));
@@ -65,7 +74,7 @@ export function fakeHospitable(
   const fetch = async (url: string, init: { method: string; body?: string; headers?: Record<string, string> }) => {
     const call: Call = { method: init.method, url, body: init.body ? JSON.parse(init.body) : undefined, auth: init.headers?.authorization };
     calls.push(call);
-    const custom = opts.on?.(call);
+    const custom = await opts.on?.(call);
     if (custom) return custom;
     const u = new URL(url);
     if (u.href === "https://www.bizplug.ai/.well-known/bizplug-keys.json") return ok({ keys: [bizplugJwk] });
@@ -112,46 +121,110 @@ export function fakeHospitable(
 
 export const OAUTH_ENV = { HOSPITABLE_CLIENT_ID: "vendor-id", HOSPITABLE_CLIENT_SECRET: "vendor-secret" };
 
-export function makeApp(hospitable = fakeHospitable(), env: Record<string, string> = {}) {
-  const key = generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }).toString();
-  const cfg = loadConfig({ ADAPTER_BASE_URL: BASE, ADAPTER_SIGNING_KEY: key, CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"), ...env });
+/** One deployment's two secrets. Instances given the same ones are one deployment, as several machines would be. */
+export const secrets = (): Env => ({
+  ADAPTER_SIGNING_KEY: generateKeyPairSync("ed25519").privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+  CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"),
+});
+
+/**
+ * A store that also shows what it holds, so a test can say what the adapter kept. It stands in for one that keeps
+ * what is written (a file, Redis, MongoDB) unless `durable` is false: then it is the memory an adapter has with no
+ * STORE_URL.
+ */
+export function watchedStore(now: () => number, durable = true) {
+  const kept = new Map<string, string>();
+  const inner = new MemoryKv(now);
+  const store: Kv = {
+    durable,
+    kind: durable ? "test" : "memory",
+    get: (k) => inner.get(k),
+    set: (k, v, ttl) => (kept.set(k, v), inner.set(k, v, ttl)),
+    add: async (k, v, ttl) => {
+      const added = await inner.add(k, v, ttl);
+      if (added) kept.set(k, v);
+      return added;
+    },
+    delete: (k) => (kept.delete(k), inner.delete(k)),
+  };
+  /** Without the adapter's own prefix, and without the used request signatures. */
+  const own = (keys: Iterable<string>) => [...keys].map((k) => k.replace(/^hospitable:/, "")).filter((k) => !k.startsWith("jti:"));
+  /** Every key and value ever written and not deleted, as one text. */
+  const text = () => JSON.stringify([...kept]);
+  /** The keys written and not deleted, whether their time is up or not. */
+  const keys = () => own(kept.keys());
+  /** The keys the store still answers for now: what is left once lifetimes have run out. */
+  const live = async () => {
+    const left: string[] = [];
+    for (const k of kept.keys()) if ((await inner.get(k)) !== null) left.push(k);
+    return own(left);
+  };
+  return { store, kept, text, keys, live };
+}
+
+export function makeApp(hospitable = fakeHospitable(), env: Env = {}, deadlines?: { read: number; write: number }, share: { store?: Kv; now?: () => number; sleep?: (ms: number) => Promise<void> } = {}) {
   let now = NOW;
-  const clock = () => now;
-  const store = new MemoryStore(clock);
-  const handle = createApp({ cfg, store, fetch: hospitable.fetch as never, now: clock });
+  const clock = share.now ?? (() => now);
+  const watched = watchedStore(clock);
+  const store = share.store ?? watched.store;
+  const { handle, cfg, kit } = createHospitable(
+    { ADAPTER_BASE_URL: BASE, ...secrets(), ...env },
+    { store, fetch: hospitable.fetch as never, now: clock, ...(deadlines ? { deadlines } : {}), ...(share.sleep ? { sleep: share.sleep } : {}) },
+  );
+  const base = cfg.baseUrl.toString().replace(/\/$/, "");
+  const prefix = cfg.baseUrl.pathname.replace(/\/$/, "");
+  /** One call as BizPlug makes it: every one signed. `headers` may replace the signature, or take it away with "". */
   const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
     const text = body === undefined ? "" : JSON.stringify(body);
-    const signed = path.startsWith("/v1/connect") || path.startsWith("/v1/book");
-    const res = await handle(
-      new Request(`http://localhost${path}`, {
-        method,
-        headers: { "content-type": "application/json", ...(signed ? { "bizplug-signature": bizplugSignature(method, path, text, {}, now) } : {}), ...headers },
-        body: text || undefined,
-      }),
-    );
+    const all: Record<string, string> = { "content-type": "application/json", "bizplug-signature": bizplugSignature(method, path, text, {}, clock(), { base }), ...headers };
+    if (!all["bizplug-signature"]) delete all["bizplug-signature"];
+    const res = await handle(new Request(`http://localhost${prefix}${path}`, { method, headers: all, body: text || undefined }));
     return { status: res.status, headers: res.headers, json: res.headers.get("content-type")?.includes("json") ? await res.json() : null };
   };
   /** A connection made with a Personal Access Token. */
   const connect = async (fields: Record<string, string> = {}) => {
-    const r = await call("POST", "/v1/connect", { fields: { access_token: "pat-good", ...fields } });
+    const r = await call("POST", "/v1/connect", { fields: { access_token: PAT, ...fields } });
+    if (r.status !== 200) throw new Error(`connect answered ${r.status}: ${JSON.stringify(r.json)}`);
     return r.json.connection_token as string;
   };
-  /** A browser GET: status, where it is sent, the page's text and the cookie it was given. */
+  /** A browser GET: status, where it is sent, the page's text and the cookie it was given. `path` may be a whole address on this adapter. */
   const browse = async (path: string, cookie = "") => {
-    const res = await handle(new Request(`http://localhost${path}`, { headers: cookie ? { cookie } : {} }));
+    const res = await handle(new Request(`http://localhost${prefix}${path.startsWith(base) ? path.slice(base.length) : path}`, { headers: cookie ? { cookie } : {} }));
     return { status: res.status, location: res.headers.get("location"), text: await res.text(), cookie: (res.headers.get("set-cookie") ?? "").split(";")[0] };
   };
-  /** A whole redirect connection, as BizPlug's portal and a business's browser would do it. */
-  const connectOAuth = async () => {
-    const state = connectState({}, { at: now });
+  /** A sign-in up to the one-time code, as BizPlug's portal and a business's browser would do it. */
+  const signIn = async () => {
+    const state = connectState({}, { at: clock() });
     const start = await browse(`/connect?state=${encodeURIComponent(state)}&return_url=${encodeURIComponent(RETURN)}`);
     const attempt = new URL(start.location!).searchParams.get("state")!;
     const back = await browse(`/oauth/callback?code=hosp-code&state=${attempt}`, start.cookie);
     const code = new URL(back.location!).searchParams.get("code")!;
-    const r = await call("POST", "/v1/connect/token", { code, state });
-    return { token: r.json?.connection_token as string, response: r, state, code, start, back, attempt };
+    return { state, code, start, back, attempt };
   };
-  return { cfg, store, handle, call, connect, connectOAuth, browse, hospitable, clock, advance: (ms: number) => (now += ms) };
+  /** A whole redirect connection: the sign-in, then BizPlug exchanging the code for the connection token. */
+  const connectOAuth = async () => {
+    const s = await signIn();
+    const r = await call("POST", "/v1/connect/token", { code: s.code, state: s.state });
+    return { token: r.json?.connection_token as string, response: r, ...s };
+  };
+  return {
+    cfg,
+    kit,
+    store,
+    watched,
+    handle,
+    call,
+    connect,
+    signIn,
+    connectOAuth,
+    browse,
+    hospitable,
+    clock,
+    /** Moves this app's own clock. An app made with `share.now` follows the clock it was given. */
+    advance: (ms: number) => (now += ms),
+  };
 }
 
 export const auth = (token: string) => ({ authorization: `Bearer ${token}` });
+/** The payload of a compact JWS, unchecked. */
+export const payloadOf = (jws: string) => JSON.parse(Buffer.from(jws.split(".")[1], "base64url").toString());

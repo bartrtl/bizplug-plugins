@@ -1,15 +1,14 @@
 /** The guards around the adapter: BizPlug's signature, the HTTP listener, the configuration, money and dates. */
 import assert from "node:assert/strict";
-import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { connect as tcp } from "node:net";
 import { test } from "node:test";
+import { listener, type Kv } from "../../kit/src/index.ts";
 import { loadConfig } from "../src/config.ts";
 import { codeName } from "../src/lodgify.ts";
 import { alternatives, bookingHost, dayNo, daysOf, nightsOf, ratesOf, readQuote } from "../src/mapping.ts";
 import { priceable, toContractMinor } from "../src/money.ts";
-import { listener, storeFor } from "../src/server.ts";
-import { auth, BASE, bizplugSignature, fakeLodgify, KEY, makeApp, NOW, QUOTE, STAY } from "./helpers.ts";
+import { auth, BASE, bizplugSignature, fakeLodgify, KEY, makeApp, NOW, QUOTE, secrets, STAY } from "./helpers.ts";
 
 const CONNECT = JSON.stringify({ fields: { api_key: KEY } });
 const post = (app: ReturnType<typeof makeApp>, signature: string | null, body = CONNECT) =>
@@ -57,27 +56,50 @@ test("the audience may be written with a closing slash", async () => {
   assert.equal((await post(app, bizplugSignature("POST", "/v1/connect", CONNECT, { aud: `${BASE}/` }))).status, 200);
 });
 
-test("the query is part of what is signed", async () => {
-  const app = makeApp(fakeLodgify(), { REQUIRE_SIGNED_READS: "on" });
+test("every call needs BizPlug's signature: a connection token alone opens nothing", async () => {
+  const app = makeApp();
   const t = await app.connect();
   const path = "/v1/calendar?unit=501-901&from=2027-03-10&to=2027-03-11";
   const ok = await app.handle(new Request(`http://localhost${path}`, { headers: { ...auth(t), "bizplug-signature": bizplugSignature("GET", path) } }));
   assert.equal(ok.status, 200);
+  // The query is part of what is signed.
   const moved = await app.handle(new Request(`http://localhost${path.replace("03-11", "03-12")}`, { headers: { ...auth(t), "bizplug-signature": bizplugSignature("GET", path) } }));
   assert.equal(moved.status, 401);
-  const unsigned = await app.handle(new Request(`http://localhost${path}`, { headers: auth(t) }));
-  assert.equal(unsigned.status, 401);
+  // Whoever holds only the token (a leaked log, a stolen backup of BizPlug's) reads nothing and books nothing.
+  for (const [method, target] of [["GET", path], ["GET", "/v1/units"], ["GET", "/v1/status"], ["POST", "/v1/quote"], ["POST", "/v1/book"], ["DELETE", "/v1/connect"]] as const) {
+    const res = await app.handle(new Request(`http://localhost${target}`, { method, headers: auth(t), ...(method === "POST" ? { body: JSON.stringify(STAY) } : {}) }));
+    assert.equal(res.status, 401, `${method} ${target}`);
+    assert.match((await res.json()).error.message, /signature was refused: missing/);
+  }
+  assert.equal((await app.call("GET", "/v1/status", undefined, auth(t))).status, 200, "and the token still works for BizPlug");
+});
+
+test("REQUIRE_SIGNED_READS=off lets the token alone read, never connect or book", async () => {
+  const app = makeApp(fakeLodgify(), { REQUIRE_SIGNED_READS: "off" });
+  const t = await app.connect();
+  const unsigned = (method: string, target: string, body?: unknown) => app.handle(new Request(`http://localhost${target}`, { method, headers: auth(t), ...(body ? { body: JSON.stringify(body) } : {}) }));
+  assert.equal((await unsigned("GET", "/v1/units")).status, 200);
+  const q = await unsigned("POST", "/v1/quote", STAY);
+  assert.equal(q.status, 200);
+  const jws = (await q.json()).offer.signature.jws;
+  assert.equal((await unsigned("POST", "/v1/book", { method: "host_confirms", offer: jws, ...STAY, guest: { name: "Ana", email: "ana@example.com" } })).status, 401);
+  assert.equal((await unsigned("POST", "/v1/connect", { fields: { api_key: KEY } })).status, 401);
+  assert.equal((await unsigned("DELETE", "/v1/connect")).status, 401);
+  assert.throws(() => makeApp(fakeLodgify(), { REQUIRE_SIGNED_READS: "of" }), /must be on or off/);
 });
 
 test("test signatures work only in test mode, and test mode only on a developer's machine", async () => {
-  const key = generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }).toString();
-  const env = { ADAPTER_SIGNING_KEY: key, CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"), ADAPTER_TEST_MODE: "on" };
+  const env = { ...secrets(), ADAPTER_TEST_MODE: "on" };
   assert.throws(() => loadConfig({ ...env, ADAPTER_BASE_URL: BASE }), /refused/);
   assert.throws(() => loadConfig({ ...env, ADAPTER_BASE_URL: "http://localhost:8787", NODE_ENV: "production" }), /refused/);
   assert.equal(loadConfig({ ...env, ADAPTER_BASE_URL: "http://localhost:8787" }).testMode, true);
   assert.equal(loadConfig({ ...env, ADAPTER_BASE_URL: BASE, ADAPTER_TEST_MODE_FORCE: "on" }).testMode, true);
   const app = makeApp(fakeLodgify(), { ADAPTER_BASE_URL: "http://localhost:8787", ADAPTER_TEST_MODE: "on" });
   assert.equal((await post(app, "test")).status, 200);
+  // In test mode a call without any signature says what to send.
+  const none = await post(app, null);
+  assert.equal(none.status, 401);
+  assert.match((await none.json()).error.message, /BizPlug-Signature: test/);
 });
 
 test("when BizPlug's keys cannot be read, a signed call answers 503, not 401", async () => {
@@ -91,8 +113,7 @@ test("when BizPlug's keys cannot be read, a signed call answers 503, not 401", a
 // ---------------------------------------------------------------- configuration
 
 test("the configuration refuses what would be unsafe", () => {
-  const key = generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }).toString();
-  const env = { ADAPTER_BASE_URL: BASE, ADAPTER_SIGNING_KEY: key, CONNECTION_SECRET_KEY: randomBytes(32).toString("base64") };
+  const env = { ADAPTER_BASE_URL: BASE, ...secrets() };
   assert.throws(() => loadConfig({ ...env, ADAPTER_BASE_URL: "http://adapter.example" }), /https/);
   assert.throws(() => loadConfig({ ...env, CONNECTION_SECRET_KEY: "c2hvcnQ=" }), /32 bytes/);
   assert.throws(() => loadConfig({ ...env, ADAPTER_SIGNING_KEY: "" }), /not set/);
@@ -101,31 +122,56 @@ test("the configuration refuses what would be unsafe", () => {
   assert.equal(cfg.listingId, "lodgify");
   assert.equal(cfg.lodgifyApi, "https://api.lodgify.com");
   assert.equal(cfg.testMode, false);
-  // Connections must survive a restart anywhere but a developer's machine.
-  assert.throws(() => storeFor({}, false), /MONGODB_URI is required/);
+  assert.equal(cfg.requireSignedReads, true);
 });
 
-test("the API key is sealed at rest and sent only to Lodgify", async () => {
+test("the API key travels only sealed inside the token, and is sent only to Lodgify", async () => {
   const lodgify = fakeLodgify();
   const app = makeApp(lodgify);
   const t = await app.connect();
-  const conn = (await app.store.connectionByTokenHash((await import("node:crypto")).createHash("sha256").update(t).digest("hex")))!;
-  assert.ok(!JSON.stringify(conn).includes(KEY));
-  assert.ok(!JSON.stringify(conn).includes(t));
+  await app.call("POST", "/v1/quote", STAY, auth(t));
+  // Not in the store, in any form: there is no record of the connection at all.
+  assert.deepEqual(app.watched.keys(), []);
+  assert.ok(!app.watched.text().includes(KEY) && !app.watched.text().includes(t));
+  // Not readable in the token, as text or as base64.
+  assert.ok(!t.includes(KEY) && !t.includes(Buffer.from(KEY).toString("base64url")) && !Buffer.from(t.slice(4), "base64url").includes(KEY));
   for (const c of lodgify.calls) assert.ok(c.url.startsWith("https://api.lodgify.com/"), c.url);
   for (const c of lodgify.calls) assert.ok(!c.url.includes(KEY));
 });
 
-test("an unexpected failure answers 503 without the error's text", async () => {
-  const app = makeApp();
-  const t = await app.connect();
-  app.store.offer = async () => {
-    throw new Error(`secret ${KEY}`);
-  };
-  const res = await app.handle(new Request("http://localhost/go/00000000-0000-4000-8000-000000000000"));
+test("changing the secret key: the old one keeps opening what it sealed until it is dropped", async () => {
+  const lodgify = fakeLodgify();
+  const before = secrets();
+  const old = makeApp(lodgify, before);
+  const token = await old.connect();
+  const next = secrets().CONNECTION_SECRET_KEY!;
+  // The new key seals, the previous one still opens: no business has to connect again.
+  const turning = makeApp(lodgify, { ...before, CONNECTION_SECRET_KEY: next, CONNECTION_SECRET_KEY_PREVIOUS: before.CONNECTION_SECRET_KEY });
+  assert.equal((await turning.call("GET", "/v1/status", undefined, auth(token))).status, 200);
+  const fresh = await turning.connect();
+  // Once the old key is dropped, what it sealed is closed for good; what the new key sealed stays open.
+  const after = makeApp(lodgify, { ...before, CONNECTION_SECRET_KEY: next });
+  assert.equal((await after.call("GET", "/v1/status", undefined, auth(token))).status, 401);
+  assert.equal((await after.call("GET", "/v1/status", undefined, auth(fresh))).status, 200);
+});
+
+test("a failure nobody expected answers 503 without the error's text", async () => {
+  const lodgify = fakeLodgify();
+  const deployment = secrets();
+  const app = makeApp(lodgify, deployment);
+  const t = await app.connect({ booking_url: "https://casa.example/book" });
+  const link = (await app.call("POST", "/v1/quote", STAY, auth(t))).json.offer.offer.booking.direct_booking_url as string;
+  // The same deployment on a store that fails, in words that must not reach anyone.
+  const broken: Kv = { durable: true, kind: "broken", get: async () => Promise.reject(new Error(`secret ${KEY}`)), set: async () => Promise.reject(new Error(`secret ${KEY}`)), add: async () => Promise.reject(new Error(`secret ${KEY}`)), delete: async () => undefined };
+  const down = makeApp(lodgify, { ...deployment, REQUIRE_SIGNED_READS: "off" }, undefined, { store: broken });
+  const page = await down.browse(link);
+  assert.equal(page.status, 503);
+  assert.ok(!page.text.includes(KEY));
+  const res = await down.handle(new Request("http://localhost/v1/status", { headers: auth(t) }));
   assert.equal(res.status, 503);
-  assert.ok(!(await res.text()).includes(KEY));
-  assert.ok(t);
+  const text = await res.text();
+  assert.ok(!text.includes(KEY) && !text.includes("secret"));
+  assert.equal(JSON.parse(text).error.code, "upstream_unavailable");
 });
 
 // ---------------------------------------------------------------- the HTTP listener

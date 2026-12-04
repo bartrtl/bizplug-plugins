@@ -2,18 +2,16 @@
  * Hospitable Public API v2 client (https://developer.hospitable.com/docs/public-api-docs), one per connection.
  *
  * Access is a Bearer token: a host's Personal Access Token, or a vendor's OAuth access token. An OAuth access token
- * lives 12 hours; it is renewed with the refresh token 5 minutes before it expires, and concurrent renewals in one
- * process share one request. Hospitable gives a new refresh token on every renewal and says a replaced one may still
- * work for up to 60 minutes, so the one before is kept and tried once when the current one is refused ("keep the
- * previous refresh token as a fallback", Authentication). A 401 on an API call renews the access once, and never more
- * than once in 10 minutes, so an account that keeps refusing cannot loop.
+ * lives 12 hours; it is renewed with the refresh token 5 minutes before it expires. Hospitable gives a new refresh
+ * token on every renewal, so the pair is the one thing about a connection that has to be remembered (app.ts keeps it
+ * sealed in the store). One caller renews at a time: one in this process, and one among the instances that share the
+ * store; the others use what it saves. Hospitable says a replaced refresh token may still work for up to 60 minutes,
+ * so the one before is kept and tried once when the current one is refused ("keep the previous refresh token as a
+ * fallback", Authentication). A 401 on an API call renews the access once, and never more than once in 10 minutes,
+ * so an account that keeps refusing cannot loop.
  */
-import { AdapterError } from "./errors.ts";
-import { open, seal } from "./seal.ts";
-import type { Config } from "./config.ts";
-import type { Connection, HospitableAuth, Store } from "./store.ts";
-
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal; redirect?: "manual" }) => Promise<Response>;
+import { AdapterError, type FetchLike } from "../../kit/src/index.ts";
+import type { OAuthClient } from "./config.ts";
 
 /** An answer Hospitable refused (4xx) that stay/1 has no word for; the caller decides what it means. */
 export class HospitableError extends Error {
@@ -32,9 +30,18 @@ const MIN_FORCED_REFRESH_MS = 10 * 60_000;
 const READ_TIMEOUT_MS = 3_500;
 /** Hospitable documents 43200 seconds; used only when a token answer leaves `expires_in` out. */
 const ACCESS_SECONDS = 43_200;
+/** A claim to renew ends by itself after this long: two token requests and the write fit in it. */
+const RENEW_CLAIM_MS = 15_000;
+/** A call waits this long for another instance's renewal, looking this often, before it answers 503. */
+const RENEW_WAIT_MS = 5_000;
+const RENEW_POLL_MS = 250;
 const PAGE = 100;
 const MAX_PAGES = 10;
 const RECONNECT = "Hospitable refused the saved access; connect the Hospitable account again.";
+
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** The store has nothing for the connection: it was disconnected on another instance, or the store lost it. */
+const forgotten = () => new AdapterError("unauthorized", "Hospitable's access for this connection is no longer kept; connect the Hospitable account again.");
 
 const retryAfterOf = (res: Response) => {
   const v = res.headers.get("retry-after");
@@ -57,16 +64,16 @@ async function bodyOf(res: Response): Promise<unknown> {
 export type OAuthTokens = { access: string; refresh: string; expiresIn: number };
 
 /** Hospitable's OAuth token endpoint: an authorization code, or a refresh token, for a new pair of tokens. */
-export async function requestTokens(fetchImpl: FetchLike, cfg: Config, grant: { code: string } | { refreshToken: string }): Promise<OAuthTokens> {
-  if (!cfg.oauth) throw new AdapterError("upstream_unavailable", "This adapter has no Hospitable vendor credentials.");
+export async function requestTokens(fetchImpl: FetchLike, oauth: OAuthClient | null, grant: { code: string } | { refreshToken: string }): Promise<OAuthTokens> {
+  if (!oauth) throw new AdapterError("upstream_unavailable", "This adapter has no Hospitable vendor credentials.");
   let res: Response;
   try {
-    res = await fetchImpl(cfg.oauth.tokenUrl, {
+    res = await fetchImpl(oauth.tokenUrl, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({
-        client_id: cfg.oauth.clientId,
-        client_secret: cfg.oauth.clientSecret,
+        client_id: oauth.clientId,
+        client_secret: oauth.clientSecret,
         ...("code" in grant ? { grant_type: "authorization_code", code: grant.code } : { grant_type: "refresh_token", refresh_token: grant.refreshToken }),
       }),
       signal: AbortSignal.timeout(READ_TIMEOUT_MS),
@@ -89,93 +96,148 @@ export async function requestTokens(fetchImpl: FetchLike, cfg: Config, grant: { 
   return { access: json.access_token, refresh: json.refresh_token, expiresIn };
 }
 
-/** A new pair of tokens as a connection keeps them: sealed, with the refresh token before kept as the fallback. */
-export function oauthAuth(t: OAuthTokens, sealKey: Buffer, now: number, previousRefresh?: string): HospitableAuth {
-  return { kind: "oauth", access: seal(t.access, sealKey), accessExpiresAt: now + t.expiresIn * 1000, refresh: seal(t.refresh, sealKey), ...(previousRefresh ? { previousRefresh } : {}) };
-}
+/** An OAuth connection's tokens as they are kept: the pair, and the refresh token before it as the fallback. */
+export type SavedTokens = { access: string; accessExpiresAt: number; refresh: string; previousRefresh?: string; lastForcedRefreshAt?: number };
 
-const inflight = new Map<string, Promise<string>>();
+export const savedTokens = (t: OAuthTokens, now: number, previousRefresh?: string): SavedTokens => ({
+  access: t.access,
+  accessExpiresAt: now + t.expiresIn * 1000,
+  refresh: t.refresh,
+  ...(previousRefresh ? { previousRefresh } : {}),
+});
 
-export type HospitableDeps = { cfg: Config; store: Store; fetch: FetchLike; now?: () => number };
+/** Where the tokens are kept, and who may renew them (app.ts: sealed in the store, one entry per connection). */
+export type TokenShelf = {
+  read(connectionId: string): Promise<SavedTokens | null>;
+  write(connectionId: string, tokens: SavedTokens): Promise<void>;
+  forget(connectionId: string): Promise<void>;
+  /** True once the business has disconnected, on any instance: from then on nothing is kept for the connection. */
+  ended(connectionId: string): Promise<boolean>;
+  /** True for one caller at a time, on any instance that shares the store: the one that renews. Ends by itself after `ms`. */
+  claim(connectionId: string, ms: number): Promise<boolean>;
+  release(connectionId: string): Promise<void>;
+};
+
+/** What every client of one adapter shares. */
+export type HospitableDeps = {
+  /** Hospitable's Public API, with its version. */
+  api: string;
+  fetch: FetchLike;
+  now: () => number;
+  /** The vendor's OAuth client, when this adapter has one. Without it, kept tokens are used but cannot be renewed. */
+  oauth: OAuthClient | null;
+  tokens: TokenShelf;
+  /** The renewals under way in this process, by connection id. */
+  renewing: Map<string, Promise<SavedTokens>>;
+  /** How a renewal waits for another instance's. Left out: a timer. */
+  sleep?: (ms: number) => Promise<void>;
+};
+
+/** What a client calls with: a token as given, which cannot be renewed here, or the tokens kept for an OAuth connection. */
+export type Access = { token: string } | { connectionId: string };
 
 export class HospitableClient {
   private readonly deps: HospitableDeps;
-  private conn: Connection;
-  constructor(deps: HospitableDeps, conn: Connection) {
-    this.deps = deps;
-    this.conn = conn;
-  }
+  private readonly access: Access;
+  /** The connection's tokens as this client last read or renewed them: one look at the store per request. */
+  private saved: Promise<SavedTokens | null> | null = null;
 
-  private now() {
-    return (this.deps.now ?? Date.now)();
+  constructor(deps: HospitableDeps, access: Access) {
+    this.deps = deps;
+    this.access = access;
   }
 
   /** A token to call with. `force` asks for a new one after Hospitable refused the current one. */
   async token(force = false): Promise<string> {
-    const { sealKey } = this.deps.cfg;
-    const auth = this.conn.auth;
-    if (auth.kind === "pat") {
+    const a = this.access;
+    if ("token" in a) {
       // A Personal Access Token cannot be renewed: a refused one is the end of the connection.
       if (force) throw new AdapterError("unauthorized", RECONNECT);
-      return open(auth.token, sealKey);
+      return a.token;
     }
-    if (!force && auth.accessExpiresAt - REFRESH_EARLY_MS > this.now()) return open(auth.access, sealKey);
-    if (force && this.conn.lastForcedRefreshAt && this.now() - this.conn.lastForcedRefreshAt < MIN_FORCED_REFRESH_MS) throw new AdapterError("unauthorized", RECONNECT);
-    const running = inflight.get(this.conn.id);
-    if (running) return running;
-    const p = this.refresh(force);
-    inflight.set(this.conn.id, p);
-    try {
-      return await p;
-    } finally {
-      inflight.delete(this.conn.id);
+    const { deps } = this;
+    const id = a.connectionId;
+    const saved = await (this.saved ??= deps.tokens.read(id));
+    if (!saved) throw forgotten();
+    if (!force && saved.accessExpiresAt - REFRESH_EARLY_MS > deps.now()) return saved.access;
+    if (force && saved.lastForcedRefreshAt && deps.now() - saved.lastForcedRefreshAt < MIN_FORCED_REFRESH_MS) throw new AdapterError("unauthorized", RECONNECT);
+    // One renewal per connection in this process, however many calls wait for it.
+    let running = deps.renewing.get(id);
+    if (!running) {
+      running = this.renew(id, force, saved.access).finally(() => deps.renewing.delete(id));
+      deps.renewing.set(id, running);
+    }
+    const next = await running;
+    this.saved = Promise.resolve(next);
+    return next.access;
+  }
+
+  /**
+   * Usable tokens for the connection: renewed here, or by whoever was renewing them. Among the instances that share
+   * the store one renews at a time, so a refresh token is not spent twice.
+   */
+  private async renew(id: string, force: boolean, had: string): Promise<SavedTokens> {
+    const { deps } = this;
+    const usable = (t: SavedTokens) => t.accessExpiresAt - REFRESH_EARLY_MS > deps.now() && (!force || t.access !== had);
+    for (let waited = 0; ; waited += RENEW_POLL_MS) {
+      if (await deps.tokens.claim(id, RENEW_CLAIM_MS)) {
+        try {
+          // Another instance may have renewed it meanwhile.
+          const fresh = await deps.tokens.read(id);
+          if (!fresh) throw forgotten();
+          return usable(fresh) ? fresh : await this.exchange(id, fresh, force);
+        } finally {
+          await deps.tokens.release(id).catch(() => undefined);
+        }
+      }
+      // Another instance is renewing: wait for what it saves.
+      if (waited >= RENEW_WAIT_MS) throw new AdapterError("upstream_unavailable", "Hospitable's access for this connection is being renewed; try again shortly.", 5);
+      await (deps.sleep ?? pause)(RENEW_POLL_MS);
+      const theirs = await deps.tokens.read(id);
+      if (!theirs) throw forgotten();
+      if (usable(theirs)) return theirs;
     }
   }
 
-  private async refresh(force: boolean): Promise<string> {
-    const { sealKey } = this.deps.cfg;
-    // Another instance may have renewed it meanwhile.
-    const fresh = await this.deps.store.connection(this.conn.id);
-    if (!fresh || fresh.auth.kind !== "oauth") throw new AdapterError("unauthorized", "This connection was removed.");
-    const had = this.conn.auth.kind === "oauth" ? this.conn.auth.access : "";
-    if (fresh.auth.accessExpiresAt - REFRESH_EARLY_MS > this.now() && (!force || fresh.auth.access !== had)) {
-      this.conn = fresh;
-      return open(fresh.auth.access, sealKey);
-    }
-    const candidates = [fresh.auth.refresh, ...(fresh.auth.previousRefresh ? [fresh.auth.previousRefresh] : [])];
+  /** A new pair from Hospitable for the refresh token, or for the one before it, saved before it is used. */
+  private async exchange(id: string, fresh: SavedTokens, force: boolean): Promise<SavedTokens> {
+    const { deps } = this;
     let tokens: OAuthTokens | null = null;
     let used = "";
-    for (const sealed of candidates) {
+    for (const refresh of [fresh.refresh, ...(fresh.previousRefresh ? [fresh.previousRefresh] : [])]) {
       try {
-        tokens = await requestTokens(this.deps.fetch, this.deps.cfg, { refreshToken: open(sealed, sealKey) });
-        used = sealed;
+        tokens = await requestTokens(deps.fetch, deps.oauth, { refreshToken: refresh });
+        used = refresh;
         break;
       } catch (e) {
         if (!(e instanceof HospitableError)) throw e;
       }
     }
     if (!tokens) {
-      // Another instance of the adapter may have renewed with the same refresh token a moment ago and be about to
-      // save the new pair: look for it for a second before giving the connection up.
+      // Another instance may have renewed with the same refresh token a moment ago and be about to save the new
+      // pair (its claim ran out before it was done): look for it for a second before giving the connection up.
       for (let i = 0; i < 4; i++) {
-        const now = await this.deps.store.connection(this.conn.id);
-        if (now?.auth.kind === "oauth" && now.auth.refresh !== fresh.auth.refresh && now.auth.accessExpiresAt - REFRESH_EARLY_MS > this.now()) {
-          this.conn = now;
-          return open(now.auth.access, sealKey);
-        }
-        if (i < 3) await new Promise((r) => setTimeout(r, 250));
+        const now = await deps.tokens.read(id);
+        if (now && now.refresh !== fresh.refresh && now.accessExpiresAt - REFRESH_EARLY_MS > deps.now()) return now;
+        if (i < 3) await (deps.sleep ?? pause)(RENEW_POLL_MS);
       }
       throw new AdapterError("unauthorized", RECONNECT);
     }
-    const patch = { auth: oauthAuth(tokens, sealKey, this.now(), used), ...(force ? { lastForcedRefreshAt: this.now() } : {}) };
+    const forcedAt = force ? deps.now() : fresh.lastForcedRefreshAt;
+    const next: SavedTokens = { ...savedTokens(tokens, deps.now(), used), ...(forcedAt ? { lastForcedRefreshAt: forcedAt } : {}) };
     // The new refresh token replaces the one just used: losing it would end the connection, so the write is tried twice.
     try {
-      await this.deps.store.updateConnection(this.conn.id, patch);
+      await deps.tokens.write(id, next);
     } catch {
-      await this.deps.store.updateConnection(this.conn.id, patch);
+      await deps.tokens.write(id, next);
     }
-    this.conn = { ...fresh, ...patch };
-    return tokens.access;
+    // A business that disconnected while Hospitable answered stays forgotten. A disconnection is noted before its
+    // tokens are removed, and looked for here after the write: whichever came last, nothing is left.
+    if (await deps.tokens.ended(id)) {
+      await deps.tokens.forget(id);
+      throw forgotten();
+    }
+    return next;
   }
 
   /** One API call. Throws HospitableError for an answer Hospitable refused, AdapterError for anything stay/1 can say. */
@@ -185,7 +247,7 @@ export class HospitableClient {
       const token = await this.token(retried);
       let res: Response;
       try {
-        res = await this.deps.fetch(`${this.deps.cfg.hospitableApi}${path}`, {
+        res = await this.deps.fetch(`${this.deps.api}${path}`, {
           method,
           headers: { authorization: `Bearer ${token}`, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
           body: body === undefined ? undefined : JSON.stringify(body),

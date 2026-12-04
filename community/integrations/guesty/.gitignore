@@ -1,5 +1,9 @@
 node_modules/
+.dev/
+*.db
+*.db-shm
+*.db-wal
 .env
+.env*.local
 *.pem
 .vercel
-.env*.local

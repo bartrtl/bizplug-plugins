@@ -1,4 +1,5 @@
-/** Pure transforms from Guesty's shapes to stay/1's (docs/stay-contract.md §4 to §6). No I/O here. */
+/** Pure transforms from Guesty's shapes to stay/1's (integrations/stay-1.md §4 to §6). No I/O here. */
+import { priceable } from "../../kit/src/index.ts";
 import { toMinor } from "./money.ts";
 import type { GuestyDay, GuestyListing, GuestyMoney, GuestyQuote } from "./guesty.ts";
 
@@ -6,8 +7,12 @@ const DAY_MS = 86_400_000;
 export const UNIT_ID = /^[A-Za-z0-9._-]{1,64}$/;
 export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export const dayNo = (s: string) => (DATE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) ? Date.parse(`${s}T00:00:00Z`) / DAY_MS : NaN);
 export const isoDay = (n: number) => new Date(n * DAY_MS).toISOString().slice(0, 10);
+/** The day's number, or NaN for anything that is not a date: 2027-02-30 is read by some runtimes as 2 March. */
+export const dayNo = (s: string) => {
+  const n = DATE.test(s) ? Date.parse(`${s}T00:00:00Z`) / DAY_MS : NaN;
+  return !Number.isNaN(n) && isoDay(n) === s ? n : NaN;
+};
 
 /** Plain text, one paragraph, no markup: BizPlug draws it as text anyway. */
 const text = (v: unknown, max: number) =>
@@ -22,14 +27,18 @@ const httpsUrl = (v: unknown) => {
   }
 };
 
+/** A list from Guesty, or nothing when it is not one: one odd value in one listing must not stop the others. */
+const listOf = <T>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
+
 export function toUnit(l: GuestyListing) {
-  const photos = (l.pictures ?? []).map((p) => httpsUrl(p.original ?? p.large ?? p.regular)).filter((u): u is string => !!u).slice(0, 10);
-  const amenities = (l.amenities ?? []).map((a) => text(a, 40)).filter(Boolean).slice(0, 40);
+  const photos = listOf(l.pictures).map((p) => httpsUrl(p?.original ?? p?.large ?? p?.regular)).filter((u): u is string => !!u).slice(0, 10);
+  const amenities = listOf(l.amenities).map((a) => text(a, 40)).filter(Boolean).slice(0, 40);
   const description = text(l.publicDescription?.summary, 1000);
+  const sleeps = Number(l.accommodates);
   return {
     id: l._id,
     name: text(l.title, 120) || text(l.nickname, 120) || "Listing",
-    max_guests: Math.max(1, Math.floor(l.accommodates ?? 1)),
+    max_guests: Math.max(1, Math.floor(Number.isFinite(sleeps) ? sleeps : 1)),
     ...(Number.isInteger(l.bedrooms) && l.bedrooms! >= 0 ? { bedrooms: l.bedrooms } : {}),
     ...(typeof l.bathrooms === "number" && l.bathrooms >= 0 ? { bathrooms: l.bathrooms } : {}),
     ...(description ? { description } : {}),
@@ -43,10 +52,15 @@ export const dayAvailable = (d: GuestyDay | undefined) => (d ? (typeof d.allotme
 
 export type CalendarDay = { date: string; available: boolean; price?: number; min_nights?: number; closed_to_arrival?: boolean; closed_to_departure?: boolean };
 
-/** One entry per day from `from` to `to`, in order; a day Guesty left out is not available. Prices in minor units. */
+/**
+ * One entry per day from `from` to `to`, in order; a day Guesty left out is not available. Prices in minor units.
+ * No day is priced in a currency whose minor unit BizPlug's runtime may count differently (stay/1 §1.1, the kit's
+ * `priceable`): BizPlug shows a day as open only with a price, so such a calendar shows no open night.
+ */
 export function calendarDays(raw: GuestyDay[], from: string, to: string, fallbackCurrency: string) {
   const byDate = new Map(raw.filter((d) => d && typeof d.date === "string").map((d) => [d.date.slice(0, 10), d]));
   const currency = raw.find((d) => typeof d?.currency === "string")?.currency ?? fallbackCurrency;
+  const priced = priceable(currency);
   const days: CalendarDay[] = [];
   for (let n = dayNo(from); n <= dayNo(to); n++) {
     const date = isoDay(n);
@@ -55,7 +69,7 @@ export function calendarDays(raw: GuestyDay[], from: string, to: string, fallbac
     days.push({
       date,
       available,
-      ...(available && typeof d?.price === "number" && d.price >= 0 ? { price: toMinor(d.price, currency) } : {}),
+      ...(priced && available && typeof d?.price === "number" && d.price >= 0 ? { price: toMinor(d.price, currency) } : {}),
       ...(d && Number.isInteger(d.minNights) && d.minNights! >= 1 ? { min_nights: d.minNights } : {}),
       ...(d?.cta ? { closed_to_arrival: true } : {}),
       ...(d?.ctd ? { closed_to_departure: true } : {}),
@@ -123,7 +137,7 @@ export function pickRatePlan(q: GuestyQuote) {
 
 /** Listing terms as VRP rules, only what Guesty states. No refund schedule: Guesty names a policy, not its rows. */
 export function rulesOf(l: GuestyListing) {
-  const lower = (xs: string[] | undefined) => (xs ?? []).map((x) => x.toLowerCase());
+  const lower = (xs: string[] | undefined) => listOf(xs).filter((x) => typeof x === "string").map((x) => x.toLowerCase());
   const pets = lower(l.amenities).some((a) => /pets? (allowed|friendly)|pet-friendly/.test(a)) ? "allowed" : lower(l.amenitiesNotIncluded).some((a) => /pets?/.test(a)) ? "not allowed" : undefined;
   const time = (v: unknown) => (typeof v === "string" && /^\d{1,2}:\d{2}$/.test(v) ? v : undefined);
   const r = { check_in_time: time(l.defaultCheckInTime), check_out_time: time(l.defaultCheckOutTime), pets };

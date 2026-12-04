@@ -10,9 +10,8 @@ import { spawn } from "node:child_process";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createApp } from "../src/app.ts";
-import { loadConfig } from "../src/config.ts";
-import { MemoryStore } from "../src/store.ts";
+import { listener } from "../../kit/src/index.ts";
+import { createHospitable } from "../src/app.ts";
 
 const API = "https://public.api.hospitable.com/v2";
 const OUT = new URL("./live-report.json", import.meta.url).pathname;
@@ -280,9 +279,12 @@ quotes.unknownProperty = refusal(await raw("POST", `/properties/00000000-0000-40
 
 // ---------------------------------------------------------------- 4. the adapter itself
 console.log("4/6 the adapter, on this computer");
-const key = generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }).toString();
-const cfg = loadConfig({ ADAPTER_BASE_URL: `http://127.0.0.1:${PORT}`, ADAPTER_SIGNING_KEY: key, CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"), ADAPTER_TEST_MODE: "on", ADAPTER_TEST_MODE_FORCE: "on" });
-const handle = createApp({ cfg, store: new MemoryStore(), fetch: fetch as never });
+// Keys made for this run and gone with it. No store: a connection made with an access token keeps nothing.
+const key = generateKeyPairSync("ed25519").privateKey.export({ format: "der", type: "pkcs8" }).toString("base64");
+const { handle } = createHospitable(
+  { ADAPTER_BASE_URL: `http://127.0.0.1:${PORT}`, ADAPTER_SIGNING_KEY: key, CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"), ADAPTER_TEST_MODE: "on", ADAPTER_TEST_MODE_FORCE: "on" },
+  { fetch: fetch as never },
+);
 /** Signed tokens shown as their header and payload. */
 const decode = (v: unknown): unknown => {
   if (typeof v === "string" && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(v) && v.length > 100) {
@@ -357,21 +359,7 @@ console.log("5/6 BizPlug's conformance run");
 if (!connection) report.conformance = "not run: the adapter did not connect";
 else if (!existsSync(`${BIZPLUG}/packages/cli/src/index.ts`)) report.conformance = `not run: BizPlug's repository is not at ${BIZPLUG} (set BIZPLUG_REPO)`;
 else {
-  const server = createServer(async (req, res) => {
-    try {
-      const chunks: Buffer[] = [];
-      for await (const c of req) chunks.push(c as Buffer);
-      const headers = new Headers();
-      for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
-      const b = chunks.length && req.method !== "GET" ? Buffer.concat(chunks) : undefined;
-      const out = await handle(new Request(`http://localhost${req.url}`, { method: req.method, headers, body: b }));
-      res.writeHead(out.status, Object.fromEntries(out.headers));
-      res.end(Buffer.from(await out.arrayBuffer()));
-    } catch (e) {
-      res.writeHead(500);
-      res.end(String(e));
-    }
-  });
+  const server = createServer(listener(handle));
   await new Promise<void>((ok) => server.listen(PORT, "127.0.0.1", ok));
   const args = ["exec", "tsx", "packages/cli/src/index.ts", "integration", "test", `http://127.0.0.1:${PORT}`, "--insecure-local", "--token", connection];
   if (a.unitTested) args.push("--unit", String(a.unitTested));

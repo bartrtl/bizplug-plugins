@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 968" width="960" height="968" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">
+  <title id="t">A stay/1 adapter between BizPlug and a booking system</title>
+  <desc id="d">A guest asks in ChatGPT or Claude. BizPlug's plug-in server calls the adapter over HTTPS with the business's connection token and a signature made for that one request. The adapter is the kit, which is already written, and three files of your own. It calls the booking system's API with the business's own credentials, which it opens from the token, and answers BizPlug; a quote is an offer signed with the adapter's key. A connection lives in its token, a quote in its signed offer, a booking in its id and a booking link in the link itself, so no adapter needs a database.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#59636e"/>
+    </marker>
+  </defs>
+
+  <!-- A ground of its own, so the picture reads the same on a light page and a dark one. -->
+  <rect x="0.5" y="0.5" width="959" height="967" rx="14" fill="#ffffff" stroke="#d0d7de"/>
+
+  <text x="32" y="42" font-size="20" font-weight="700">A stay/1 adapter between BizPlug and a booking system</text>
+  <text x="32" y="64" fill="#59636e">What talks to what, and where each thing lives. The amber part is the part you write.</text>
+
+  <!-- The guest -->
+  <rect x="32" y="82" width="336" height="36" rx="18" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="200" y="105" text-anchor="middle" font-weight="600">A guest, in ChatGPT or Claude</text>
+  <line x1="200" y1="118" x2="200" y2="149" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="214" y="139" fill="#59636e">asks about a stay</text>
+
+  <!-- BizPlug -->
+  <rect x="32" y="150" width="896" height="104" rx="12" fill="#12162a"/>
+  <text x="48" y="175"><tspan font-size="15" font-weight="700" fill="#d4f65a">BizPlug</tspan><tspan dx="10" fill="#aab1c5">the plug-in server and the portal: nothing in it changes for a new adapter</tspan></text>
+  <g fill="#1c2240" stroke="#2c3560">
+    <rect x="48" y="186" width="276" height="56" rx="8"/>
+    <rect x="336" y="186" width="276" height="56" rx="8"/>
+    <rect x="624" y="186" width="288" height="56" rx="8"/>
+  </g>
+  <g fill="#ffffff" font-weight="600">
+    <text x="60" y="208">Plug-in server</text>
+    <text x="348" y="208">Portal</text>
+    <text x="636" y="208">What it keeps</text>
+  </g>
+  <g fill="#c7cde0" font-size="12.5">
+    <text x="60" y="229">asks at chat time: no sync, no poller</text>
+    <text x="348" y="229">a business connects its account once</text>
+    <text x="636" y="229">connection tokens it cannot open</text>
+  </g>
+
+  <!-- BizPlug calls the adapter, and the adapter answers -->
+  <line x1="200" y1="254" x2="200" y2="359" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="214" y="279" font-weight="600">stay/1 calls, over HTTPS</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">
+    <text x="214" y="299">Authorization: Bearer &lt;connection token&gt;</text>
+    <text x="214" y="317">BizPlug-Signature: &lt;for this one request&gt;</text>
+  </g>
+  <text x="214" y="337" fill="#59636e" font-size="12.5">connect · status · units · calendar · quote · book</text>
+
+  <line x1="600" y1="359" x2="600" y2="255" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="614" y="279" font-weight="600">answers</text>
+  <text x="614" y="299">a quote is an offer signed with the</text>
+  <text x="614" y="317">adapter's key; BizPlug checks it against</text>
+  <text x="614" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">&lt;base_url&gt;/.well-known/jwks.json</text>
+
+  <!-- The adapter -->
+  <rect x="32" y="360" width="896" height="296" rx="12" fill="#f3fbf7" stroke="#059669" stroke-width="2"/>
+  <text x="48" y="386"><tspan font-size="15" font-weight="700" fill="#065f46">Your adapter</tspan><tspan dx="10" fill="#59636e">one small HTTPS service on your own host: Node 22.18 or later, no dependencies, no database</tspan></text>
+
+  <text x="48" y="412" font-size="11.5" font-weight="700" fill="#065f46" letter-spacing="0.6">THE KIT · ALREADY WRITTEN</text>
+  <g fill="#ffffff" stroke="#a7d8c3">
+    <rect x="48" y="421" width="296" height="30" rx="6"/>
+    <rect x="352" y="421" width="262" height="30" rx="6"/>
+    <rect x="622" y="421" width="290" height="30" rx="6"/>
+    <rect x="48" y="459" width="218" height="30" rx="6"/>
+    <rect x="274" y="459" width="150" height="30" rx="6"/>
+    <rect x="432" y="459" width="112" height="30" rx="6"/>
+    <rect x="552" y="459" width="160" height="30" rx="6"/>
+    <rect x="720" y="459" width="192" height="30" rx="6"/>
+  </g>
+  <g font-size="12.5" text-anchor="middle">
+    <text x="196" y="441">BizPlug's signature, each accepted once</text>
+    <text x="483" y="441">routes · limits · errors · deadlines</text>
+    <text x="767" y="441">connection token: seal, open, end</text>
+    <text x="157" y="479">offers: draft, sign, read back</text>
+    <text x="349" y="479">/go booking links</text>
+    <text x="488" y="479">booking ids</text>
+    <text x="632" y="479">money in minor units</text>
+    <text x="816" y="479">server · dev mode · demo</text>
+  </g>
+
+  <text x="48" y="517" font-size="11.5" font-weight="700" fill="#8a5a00" letter-spacing="0.6">YOUR CODE · THREE FILES</text>
+  <g fill="#fff6dc" stroke="#d9a400" stroke-width="1.5">
+    <rect x="48" y="526" width="282" height="50" rx="6"/>
+    <rect x="339" y="526" width="282" height="50" rx="6"/>
+    <rect x="630" y="526" width="282" height="50" rx="6"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">
+    <text x="60" y="547">src/app.ts</text>
+    <text x="351" y="547">src/pms.ts</text>
+    <text x="642" y="547">test/helpers.ts</text>
+  </g>
+  <g font-size="12.5">
+    <text x="60" y="566">one function for each stay/1 call</text>
+    <text x="351" y="566">the booking system's API, and only that</text>
+    <text x="642" y="566">a stand-in for it: tests and the demo</text>
+  </g>
+
+  <text x="48" y="604" font-size="11.5" font-weight="700" fill="#065f46" letter-spacing="0.6">THE STORE · OPTIONAL: MEMORY, A FILE, REDIS OR MONGODB · ONE SERVES EVERY ADAPTER</text>
+  <rect x="48" y="613" width="864" height="30" rx="6" fill="#ffffff" stroke="#a7d8c3" stroke-dasharray="5 4"/>
+  <text x="480" y="633" font-size="12.5" text-anchor="middle">signatures already used (about 3 minutes) · connections that were ended · “this quote was already booked”</text>
+
+  <!-- The adapter calls the booking system; a guest's link is forwarded -->
+  <line x1="200" y1="656" x2="200" y2="731" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="214" y="679" font-weight="600">the booking system's own API, over HTTPS</text>
+  <text x="214" y="698" font-size="12.5">with the business's credentials, opened</text>
+  <text x="214" y="715" font-size="12.5">from the token for this one call</text>
+
+  <line x1="600" y1="656" x2="600" y2="731" stroke="#59636e" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow-soft)"/>
+  <text x="614" y="679" font-weight="600">a guest's Book &amp; pay link</text>
+  <text x="614" y="698" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">&lt;base_url&gt;/go/&lt;sealed&gt;</text>
+  <text x="614" y="715" font-size="12.5">forwards only to the page sealed in it</text>
+
+  <!-- The booking system -->
+  <rect x="32" y="732" width="896" height="92" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="48" y="757"><tspan font-size="15" font-weight="700">The booking system</tspan><tspan dx="10" fill="#59636e">a PMS, with an API of its own</tspan></text>
+  <g fill="#ffffff" stroke="#d0d7de">
+    <rect x="48" y="768" width="426" height="44" rx="8"/>
+    <rect x="486" y="768" width="426" height="44" rx="8"/>
+  </g>
+  <text x="60" y="795"><tspan font-weight="600">Its API</tspan><tspan dx="10" fill="#59636e">rooms, open nights, prices, reservations</tspan></text>
+  <text x="498" y="795"><tspan font-weight="600">The business's booking page</tspan><tspan dx="10" fill="#59636e">if the business has one</tspan></text>
+
+  <!-- Where each thing lives -->
+  <text x="32" y="856" font-size="15" font-weight="700">Where each thing lives, so that no adapter needs a database</text>
+  <g fill="#f6f8fa" stroke="#d0d7de">
+    <rect x="32" y="868" width="215" height="72" rx="8"/>
+    <rect x="259" y="868" width="215" height="72" rx="8"/>
+    <rect x="486" y="868" width="215" height="72" rx="8"/>
+    <rect x="713" y="868" width="215" height="72" rx="8"/>
+  </g>
+  <g font-weight="600">
+    <text x="44" y="889">A connection</text>
+    <text x="271" y="889">A quote</text>
+    <text x="498" y="889">A booking</text>
+    <text x="725" y="889">A booking link</text>
+  </g>
+  <g fill="#065f46" font-weight="600">
+    <text x="44" y="909">in its connection token</text>
+    <text x="271" y="909">in its signed offer</text>
+    <text x="498" y="909">in its booking id</text>
+    <text x="725" y="909">in the link itself</text>
+  </g>
+  <g fill="#59636e" font-size="12">
+    <text x="44" y="928">only the adapter can open it</text>
+    <text x="271" y="928">BizPlug sends it back to book</text>
+    <text x="498" y="928">tagged for its own connection</text>
+    <text x="725" y="928">target and end time, sealed</text>
+  </g>
+</svg>
