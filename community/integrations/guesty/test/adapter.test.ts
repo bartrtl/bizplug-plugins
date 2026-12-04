@@ -482,6 +482,29 @@ test("quote: a rate plan in another currency than the calendar is unknown, never
   assert.equal(r.json.offer, undefined);
 });
 
+test("a currency whose minor unit is not the same in every runtime is never priced: no price on the calendar, no signed total", async () => {
+  // HUF has 2 digits in some Node releases and 0 in others (stay/1 §1.1): BizPlug could read one signed total a
+  // hundred times apart from what was meant.
+  const inHuf = JSON.parse(JSON.stringify(fixture("quote.json")).replaceAll('"USD"', '"HUF"'));
+  const g = fakeGuesty({
+    days: (date) => ({ date, price: 42000, currency: "HUF", status: "available" }),
+    on: (c) => (c.path === "/v1/quotes" ? new Response(JSON.stringify(inHuf), { status: 201, headers: { "content-type": "application/json" } }) : undefined),
+  });
+  const a = makeApp(g);
+  const t = await a.connect();
+
+  const cal = await a.call("GET", `/v1/calendar?unit=${UNIT}&from=2027-03-12&to=2027-03-14`, undefined, auth(t));
+  assert.equal(cal.status, 200);
+  assert.equal(cal.json.currency, "HUF");
+  assert.deepEqual(cal.json.days, [{ date: "2027-03-12", available: true }, { date: "2027-03-13", available: true }, { date: "2027-03-14", available: true }]);
+
+  const r = await a.call("POST", "/v1/quote", STAY, auth(t));
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json, { state: "unknown", reason: "A price in HUF cannot be passed on safely." });
+  // Guesty was asked and did quote: it is the adapter that signs nothing.
+  assert.equal(g.calls.filter((c) => c.path === "/v1/quotes").length, 1);
+});
+
 test("quote: a stay Guesty declines to quote is unknown, and a refusal about the stay is not taken for a token problem", async () => {
   // Guesty answers 401 for some refusals that are about the stay. That costs no new token and is not "reconnect".
   const g = fakeGuesty({ on: (c) => (c.path === "/v1/quotes" ? new Response(JSON.stringify({ message: "Listing calendar is blocked for these nights" }), { status: 401 }) : undefined) });

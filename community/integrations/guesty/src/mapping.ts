@@ -1,4 +1,5 @@
 /** Pure transforms from Guesty's shapes to stay/1's (integrations/stay-1.md §4 to §6). No I/O here. */
+import { priceable } from "../../kit/src/index.ts";
 import { toMinor } from "./money.ts";
 import type { GuestyDay, GuestyListing, GuestyMoney, GuestyQuote } from "./guesty.ts";
 
@@ -51,10 +52,15 @@ export const dayAvailable = (d: GuestyDay | undefined) => (d ? (typeof d.allotme
 
 export type CalendarDay = { date: string; available: boolean; price?: number; min_nights?: number; closed_to_arrival?: boolean; closed_to_departure?: boolean };
 
-/** One entry per day from `from` to `to`, in order; a day Guesty left out is not available. Prices in minor units. */
+/**
+ * One entry per day from `from` to `to`, in order; a day Guesty left out is not available. Prices in minor units.
+ * No day is priced in a currency whose minor unit BizPlug's runtime may count differently (stay/1 §1.1, the kit's
+ * `priceable`): BizPlug shows a day as open only with a price, so such a calendar shows no open night.
+ */
 export function calendarDays(raw: GuestyDay[], from: string, to: string, fallbackCurrency: string) {
   const byDate = new Map(raw.filter((d) => d && typeof d.date === "string").map((d) => [d.date.slice(0, 10), d]));
   const currency = raw.find((d) => typeof d?.currency === "string")?.currency ?? fallbackCurrency;
+  const priced = priceable(currency);
   const days: CalendarDay[] = [];
   for (let n = dayNo(from); n <= dayNo(to); n++) {
     const date = isoDay(n);
@@ -63,7 +69,7 @@ export function calendarDays(raw: GuestyDay[], from: string, to: string, fallbac
     days.push({
       date,
       available,
-      ...(available && typeof d?.price === "number" && d.price >= 0 ? { price: toMinor(d.price, currency) } : {}),
+      ...(priced && available && typeof d?.price === "number" && d.price >= 0 ? { price: toMinor(d.price, currency) } : {}),
       ...(d && Number.isInteger(d.minNights) && d.minNights! >= 1 ? { min_nights: d.minNights } : {}),
       ...(d?.cta ? { closed_to_arrival: true } : {}),
       ...(d?.ctd ? { closed_to_departure: true } : {}),

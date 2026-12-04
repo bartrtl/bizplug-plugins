@@ -8,7 +8,7 @@
  * handler; server.ts runs it on node:http.
  */
 import { createHash } from "node:crypto";
-import { AdapterError, b64u, bad, createKit, createStayApp, json, type AdapterModule, type Conn, type Env, type FetchLike, type Kv } from "../../kit/src/index.ts";
+import { AdapterError, b64u, bad, createKit, createStayApp, json, priceable, type AdapterModule, type Conn, type Env, type FetchLike, type Kv } from "../../kit/src/index.ts";
 import { loadConfig } from "./config.ts";
 import { GuestyClient, GuestyError, GuestyRateLimited, GuestyTokens, NotSent, type Access, type Credentials, type GuestyDay, type GuestyListing, type TokenShelf } from "./guesty.ts";
 import { fromMinor } from "./money.ts";
@@ -309,6 +309,9 @@ export function createGuesty(env: Env, deps: Deps = {}) {
     // The calendar's prices and the quote must be in one currency: the listing's. Never a total in another one.
     const calendarCurrency = [...days.values()].find((d) => typeof d.currency === "string")?.currency ?? l.prices?.currency;
     if (calendarCurrency && pick.price.currency !== calendarCurrency) return json(200, { state: "unknown", reason: `Guesty quoted in ${pick.price.currency}, the calendar is in ${calendarCurrency}.` });
+    // stay/1 §1.1: the minor unit of a few currencies is not the same in every runtime, and BizPlug charges a signed
+    // total with its own runtime's digits. No total is signed in one of them.
+    if (!priceable(pick.price.currency)) return json(200, { state: "unknown", reason: `A price in ${pick.price.currency} cannot be passed on safely.` });
 
     // Nothing about this quote is written anywhere. Its id carries, sealed, the connection it was made for and
     // Guesty's own quote and rate plan, and the booking link carries its own target: whichever instance is asked to

@@ -78,7 +78,8 @@ and they changed between Node releases (HUF, COP, IDR and PKR have 2 digits in N
 22.23 and 26). An adapter and BizPlug on different releases would read one signed number a hundred times apart. So
 the adapter passes an amount on only in a currency whose digits are the same in ISO 4217 and in its own runtime,
 and never in AFN, ALL, AMD, CLF, COP, HUF, IDR, IQD, IRR, KPW, LAK, LBP, MGA, MMK, PKR, RSD, SLL, SOS, SYP, UYI, UYW
-or YER. In those, the calendar shows open nights without a price and a quote is `unknown`. A price of 0 is left out.
+or YER. In those, the calendar's open nights carry no price, which BizPlug shows as not open, and a quote is
+`unknown`. A price of 0 is left out.
 
 **The quote.** The total is Hospitable's `financials.totals.total`. `sub_total`, `total_fees` and `total` must all
 be there and Hospitable's documented sum must hold (`total = sub_total + total_fees - discounts + taxes`); the total

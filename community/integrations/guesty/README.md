@@ -83,7 +83,11 @@ Prices: Guesty gives major units (116.4 USD); the adapter answers minor units (1
 its digits as `Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits`
 gives them (2 for USD and EUR, 0 for JPY, 3 for KWD), the definition stay/1 uses. The calendar and the quote are in
 the listing's currency; when Guesty quotes a rate plan in another currency than the calendar's, the quote answers
-`unknown` rather than a total in the wrong money. Times in an offer are UTC, to the second, ending in `Z`.
+`unknown` rather than a total in the wrong money. For a few currencies that number of digits is not the same in
+every JavaScript runtime (HUF, COP, IDR, PKR, RSD and the others in the kit's [`src/money.ts`](../kit/src/money.ts)),
+and BizPlug charges a signed total with its own runtime's digits. A listing in one of them is never priced: its
+calendar days carry no price, so no night shows as open, and its quotes answer `unknown`, as the contract asks.
+Times in an offer are UTC, to the second, ending in `Z`.
 The quote's total is the sum of the guest's invoice items (accommodation, cleaning, fees, taxes); each item other
 than the accommodation fare is an `adjustment`, and the nights come from the accommodation fare's breakdown.
 
