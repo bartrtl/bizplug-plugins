@@ -1,6 +1,6 @@
 # BizPlug Events & Conferences
 
-Version 0.90.0. Venue availability, pricing and date holds for events & conferences businesses.
+Version 0.91.0. Venue availability, pricing and date holds for events & conferences businesses.
 
 - Main function: Venue availability, pricing and date holds
 - MCP server URL: `https://mcp.bizplug.ai/plugin/events` (streamable HTTP, no sign-in)
@@ -40,6 +40,7 @@ Version 0.90.0. Venue availability, pricing and date holds for events & conferen
 
 ## Changes
 
+- **0.91.0** (3 December 2026): A show or conference names its contact option Contact the organiser.
 - **0.90.0** (3 December 2026): Restaurants: a Make a reservation button that opens your OpenTable or other booking page, your own form, or BizPlug's reservation form.
 - **0.89.0** (3 December 2026): Appointments in pictures: med spas, gyms, salons, clinics and every business that takes appointments can show each treatment, class or service with its own photo.
 - **0.88.0** (3 December 2026): A menu of dishes to read: a hotel's room service menu, or a restaurant's menu without ordering, with photos. And your own photos on your local picks and area guide.

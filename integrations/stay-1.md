@@ -277,7 +277,10 @@ sample dates (`--unit`, `--dates <in>:<out>` to choose), the signed offer (the E
 listing's `jwks_url`, the payload, the 15-minute lifetime, the stay asked for, the price, `canonical_domain`,
 `node_id`, `booking.checkout` and `booking_hosts`), an unknown unit (`404 not_found`) and a wrong token
 (`401 unauthorized`). It calls `/v1/book` only with `--book` (a hold is released again; nothing is confirmed), and
-`--insecure-local` allows `http://localhost` while developing. It cannot send BizPlug's real `BizPlug-Signature`
+`--insecure-local` allows `http://localhost` while developing. From CLI 0.5.3 a local adapter is then checked at its
+own address: its own host as `canonical_domain`, its own key set (`<base_url>/.well-known/jwks.json`) and its own
+`http` booking link, also when a listing that names the deployed address is given. Without a listing and `--jwks`,
+the key set is read next to the adapter, else at its origin. It cannot send BizPlug's real `BizPlug-Signature`
 (only BizPlug can sign): it sends `test`, so an adapter needs a test mode that accepts it, and must verify the
 signature in production.
 

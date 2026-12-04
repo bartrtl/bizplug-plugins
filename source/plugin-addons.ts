@@ -532,7 +532,7 @@ const PARTNER_STAYS: Addon = {
   what: "Your rooms or homes, open nights and nightly prices straight from your booking system, through an integration a partner built for it. Before a guest books, your booking system signs the exact price.",
   needs: ["A partner integration listed for your booking system (property management system). Some are free and open source; a paid one is billed to you by its partner, not by BizPlug."],
   steps: [
-    "Pick the integration for your booking system and press Connect. Depending on the partner, you sign in on its own page or fill in the fields it asks for here; either way, your booking system's keys stay with the partner.",
+    "Pick the integration for your booking system and press Connect. Depending on the partner, you sign in on its own page or fill in the fields it asks for here; either way, what you enter goes to the partner, and BizPlug keeps only the connection token the partner answers.",
     "Press Check the connection: it shows what your booking system calls the account and the rooms or homes it gives.",
     "Choose how guests book: on the booking link the integration gives, on your own checkout with the signed total (needs a payment account under Integrations, and the BizPlug team's approval for live payments), or as a request you confirm in your booking system.",
     "It applies to your test and live plug-in at once, from plug-in version 0.77.0. If your plug-in runs an older version, press Upgrade on its Overview tab.",

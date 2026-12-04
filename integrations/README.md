@@ -7,8 +7,8 @@ themselves (within about ten minutes of the merge). Nothing in BizPlug has to ch
 
 The first contract, `stay/1`, is for plug-ins booked by the night (vacation rentals, hotels): your adapter gives a
 business's units, open nights and nightly prices from its booking system (PMS), signs the exact price for a stay, and
-can hold or request bookings. The booking system's credentials and tokens stay with you; BizPlug keeps only the
-connection token your adapter issues per business.
+can hold or request bookings. Guarding the booking system's credentials and tokens is your adapter's work; BizPlug
+keeps only the connection token your adapter issues per business.
 
 | | Free | Paid |
 | --- | --- | --- |
@@ -24,12 +24,15 @@ This repository takes free, open-source listings.
 1. Read the contract: [stay-1.md](stay-1.md) and its OpenAPI file.
 2. Build the adapter and host it on your own domain. Publish your Ed25519 signing keys at your listing's `jwks_url`, on the
    same host as `base_url`. Check BizPlug's signature on every call with the keys at
-   https://www.bizplug.ai/.well-known/bizplug-keys.json.
+   https://www.bizplug.ai/.well-known/bizplug-keys.json. The quickest start is the [adapter kit](../community/integrations/kit/README.md): it does what every
+   adapter does the same way (the signature check, connection tokens that need no database, the routes, a server), has no
+   dependencies, and comes with an example adapter to copy and a script that plays BizPlug's part on your machine.
 3. Test it with the BizPlug CLI, version 0.5.1 or later: `npm install -g @bizplug/cli`, then
    `bizplug integration test <base_url> --token <a connection token> --listing <your listing file>`. It calls status, units,
    calendar and quote (and the booking calls with `--book`) and checks your signed quotes the way BizPlug does;
    connecting is not tested (try it from a test plug-in). It cannot sign as BizPlug: it sends
-   `BizPlug-Signature: test`, so let your adapter accept that in a test mode only.
+   `BizPlug-Signature: test`, so let your adapter accept that in a test mode only (the kit's development mode does, on
+   localhost and nowhere else).
 4. Write your listing (examples in [examples/](examples/)) and check it:
    `npx --yes tsx integrations/check-listing.ts community/integrations/<id>.json`, or `bizplug integration check <file>`.
 5. Open a pull request that adds only your listing file. The same check runs on it.

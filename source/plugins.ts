@@ -10,7 +10,9 @@ import { REVIEW_FORM } from "@/lib/reviews";
 import { MENU_CARD_TOOL, menuCardWords } from "@/lib/menu-card";
 import { RESERVATION_FORM, RESERVE_OPTION } from "@/lib/reservations";
 
-export const PLUGIN_VERSION = "0.90.0"; // versions and their notes: plugin-versions.ts
+export const PLUGIN_VERSION = "0.91.0"; // versions and their notes: plugin-versions.ts
+/** 0.91.0 (`organiserContact`): the Contact option of an event guide. */
+export const ORGANISER_CONTACT = { title: "Contact the organiser", example: "How do I contact the organiser?" };
 export const MCP_HOST = "https://mcp.bizplug.ai";
 /** Where plug-ins published to test from the client portal answer: the same app, on its test host. */
 export const MCP_TEST_HOST = "https://mcp-test.bizplug.ai";
@@ -45,7 +47,7 @@ export type MenuKind = "reserve" | "dishes" | "lookup" | "request" | "question" 
  * published its programme (from 0.18.0), and "venue" options the menu of a venue; plugin-mcp.ts shows one of the two.
  * `hidden`: the card needs the option (a demo request is sent from the open times) but draws no button for it.
  */
-export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.90.0 (reservations.ts): what Make a reservation opens: one of the business's saved links, by key, or one of its linked forms, by id. Set per request. */ reserve?: { link?: string; form?: string }; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string; /** 0.83.0 (`contactWords`): the Contact option's words for every industry, kept when the industry gives its own. */ contactBefore?: { title: string; example: string } };
+export type MenuOption = { tool: string; kind: MenuKind; title: string; description: string; example: string; /** 0.91.0 (`organiserContact`): the Contact option's title and example on an event guide (plugin-mcp.ts `contactFor`, `displayMenu`); a venue and an older version keep the option's own. */ showWords?: { title: string; example: string }; /** 0.90.0 (reservations.ts): what Make a reservation opens: one of the business's saved links, by key, or one of its linked forms, by id. Set per request. */ reserve?: { link?: string; form?: string }; /** 0.78.0 (`industryTexts`): the engine's words, kept when the industry gives its own. */ before?: { title: string; description: string; example: string }; only?: "software" | "legacy" | "show" | "venue"; hidden?: boolean; /** 0.19.0, kind "account": which entry of the business's account menu this is, and its icon. 0.32.0, kind "form": the form's tool name. */ key?: string; icon?: string; /** 0.63.0: the engine's title, kept when the industry gives its own (`menuTitles`). */ defaultTitle?: string; /** 0.83.0 (`contactWords`): the Contact option's words for every industry, kept when the industry gives its own. */ contactBefore?: { title: string; example: string } };
 
 export type IndustryPlugin = {
   slug: string;
@@ -260,7 +262,8 @@ function buildMenu(i: Industry, fn: IndustryFunction): MenuOption[] {
       venue(step(1)),
       venue(question),
       venue(step(2)),
-      { tool: "get_contact", kind: "contact", title: "Contact the business", description: "Phone, email, website and opening hours.", example: "How do I contact the business?" },
+      // 0.91.0: a show or conference says Contact the organiser; a venue, and an older version, keep these words.
+      { tool: "get_contact", kind: "contact", title: "Contact the business", description: "Phone, email, website and opening hours.", example: "How do I contact the business?", showWords: ORGANISER_CONTACT },
     ];
   }
   // A plug-in that mainly explains the business (chambers) starts with its questions and answers.
@@ -597,7 +600,7 @@ export const SELF_SERVICE_OPTION: MenuOption = { tool: SELF_SERVICE_TOOL, kind: 
 export const displayMenu = (p: IndustryPlugin): MenuOption[] => {
   if (!getFunction(p.slug)?.show) return currentMenu(p);
   const guide = p.menu.filter((o) => o.only === "show");
-  const contact = p.menu.filter((o) => o.kind === "contact" && !o.only);
+  const contact = p.menu.filter((o) => o.kind === "contact" && !o.only).map(({ showWords, ...o }) => ({ ...o, ...showWords }));
   return [...guide, TICKETS_OPTION, SELF_SERVICE_OPTION, ...contact];
 };
 
