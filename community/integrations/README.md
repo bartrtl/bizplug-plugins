@@ -16,7 +16,8 @@ The demo runs the adapter with a stand-in for its booking system and plays BizPl
 
 | | |
 | --- | --- |
-| [kit/](kit/README.md) | What every adapter shares: BizPlug's signature, sealed connection tokens, the routes, a server, and an example adapter to copy. Start here to build your own. |
+| [kit/](kit/README.md) | What every adapter shares: BizPlug's signature, sealed connection tokens, signed offers, the routes, a server. Every adapter here is built on it. |
+| [kit/GUIDE.md](kit/GUIDE.md) | How to build an adapter for another booking system, from one command to its listing. |
 | [guesty/](guesty/README.md), [hospitable/](hospitable/README.md), [lodgify/](lodgify/README.md) | One adapter each. `npm run dev` runs it against the real booking system on your machine, `npm run play` plays BizPlug's part, and `npm test` needs no network. |
 | [server.mts](server.mts), [Dockerfile](Dockerfile) | All of them in one process, or one container image: one port, one pair of keys, one store between them. |
 
@@ -25,6 +26,21 @@ The demo runs the adapter with a stand-in for its booking system and plays BizPl
 **BizPlug's signature on every call.** A connection token alone opens nothing: each call must also carry a signature of BizPlug's, made for that one request and accepted once ([security](kit/README.md#security)).
 
 A pull request that changes an adapter here runs that adapter's own tests; one that changes the kit runs them all.
+
+## Build an adapter for another booking system
+
+```bash
+cd bizplug-plugins/community/integrations
+node kit/bin/new.ts acme --name "Acme PMS"
+cd acme
+npm run demo
+```
+
+The second line makes `acme/`: a complete `stay/1` adapter with its tests, a demo, a draft listing and a README, copied from the kit's starter under your booking system's name. It installs nothing and fetches nothing. The new adapter passes its tests at once, because it answers from a stand-in until you give it the booking system's real API. Three files are then yours to write: the calls to that API, a stand-in for it, and what differs in how a business connects and books.
+
+The [implementation guide](kit/GUIDE.md) goes through it step by step, to a deployed adapter and its listing. You need no access to BizPlug to build and test one: BizPlug's part is played on your machine, and its conformance test is public.
+
+![A stay/1 adapter between BizPlug and a booking system: BizPlug calls the adapter with a connection token and a signature, the adapter calls the booking system's API with the business's own credentials and answers; a quote is a signed offer. A connection lives in its token, a quote in its offer, a booking in its id.](kit/architecture.svg)
 
 ## Connecting an adapter: onboarding for a business
 
@@ -64,6 +80,7 @@ Not listed yet: it cannot be connected in the portal. Code and details: [guesty/
 **Good to know**
 
 - Guesty gives five access tokens a day per client ID. The adapter asks for one and keeps it for your client ID and secret, so connecting again while it holds one asks Guesty for nothing. After you disconnect, that access token is left to end by itself, within 24 hours.
+- Prices in some currencies are left out (the adapter's README lists them): a listing priced in one of them shows no open night, and no total is quoted for it.
 - The adapter has not been run against a live Guesty account yet.
 
 ### Hospitable
@@ -91,7 +108,7 @@ Not listed yet: it cannot be connected in the portal. Code and details: [hospita
 **Good to know**
 
 - A connection whose tokens were not renewed for 90 days must be connected again.
-- Prices in some currencies are left out (the adapter's README lists them): open nights then show without a price.
+- Prices in some currencies are left out (the adapter's README lists them): a property priced in one of them shows no open night, and no total is quoted for it.
 
 ### Lodgify
 

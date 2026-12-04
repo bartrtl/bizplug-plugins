@@ -32,7 +32,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (argv[i + 1] === undefined) stop(`${argv[i]} needs a value.`);
   else flags[argv[i].slice(2)] = argv[++i];
 }
-if (rest.length !== 1) stop(rest.length ? `One id, please: ${rest.join(" ")}` : "Which booking system? Give its id, such as hostaway.");
+if (rest.length !== 1) stop(rest.length ? `One id, please: ${rest.join(" ")}` : "Which booking system? Give its id, such as acme.");
 
 const id = rest[0];
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || id.length < 3 || id.length > 40) stop(`"${id}" cannot be an id: 3 to 40 lower-case letters, digits and single hyphens.`);

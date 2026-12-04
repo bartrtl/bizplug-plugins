@@ -2,7 +2,7 @@
 
 This guide takes you from nothing to a [`stay/1`](../../../integrations/stay-1.md) adapter for a booking system (a PMS) that BizPlug does not reach yet. One command makes an adapter that already works. You then make three files yours, and run the checks that stand in for BizPlug.
 
-You need no access to BizPlug for any of it: no account, no key, no test plug-in, no database and no hosting. Everything BizPlug does to an adapter is played on your own machine, with real signatures.
+You need no access to BizPlug to build and test it: no account, no key and no test plug-in. You need no database, and no host before you deploy in step 9. Everything BizPlug does to an adapter is played on your own machine, with real signatures.
 
 - [What you are building](#what-you-are-building)
 - [Before you start](#before-you-start)
