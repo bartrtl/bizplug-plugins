@@ -22,6 +22,12 @@ export const page = (status: number, message: string, headers: Record<string, st
 /** A text no longer than the contract allows for its field. */
 export const cap = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`);
 
+/**
+ * One paragraph of plain text, as stay/1 wants a name or a description: tags and control characters taken out,
+ * white space joined, cut at `max`. "" for anything that is not a text.
+ */
+export const plain = (v: unknown, max: number) => (typeof v === "string" ? cap(v.replace(/<\/?[a-zA-Z][^<>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim(), max) : "");
+
 export const errorResponse = (e: AdapterError) =>
   json(e.status, { error: { code: e.code, message: cap(e.message, 300) } }, e.retryAfter ? { "retry-after": String(e.retryAfter) } : {});
 

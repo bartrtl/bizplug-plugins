@@ -108,7 +108,7 @@ test("an offer id carries its connection and what the adapter kept; only that co
   const { kit, cfg } = make();
   const mine = conn(kit);
   const yours = conn(kit);
-  const offer = { offer_id: kit.offers.id(mine, { quoteId: "q-1", ratePlan: "rp-9" }), valid_until: "2027-03-01T12:10:00Z", request: { unit: "u1", check_in: "2027-04-12", check_out: "2027-04-15", adults: 2, children: 0 } };
+  const offer = { offer_id: kit.offers.id(mine, { quoteId: "q-1", ratePlan: "rp-9" }), valid_until: "2027-03-01T12:10:00Z", availability: { available: true }, request: { unit: "u1", check_in: "2027-04-12", check_out: "2027-04-15", adults: 2, children: 0 } };
   const signed = kit.offers.sign(offer);
   assert.equal(signed.kind, "signed_verified_stay_offer");
   assert.deepEqual(payloadOf(signed.signature.jws), offer);
@@ -128,6 +128,48 @@ test("an offer id carries its connection and what the adapter kept; only that co
   assert.throws(() => kit.offers.read(mine, signJws(offer, strangerKey, cfg.publicKey.kid!)), /not a quote this adapter signed/);
   assert.throws(() => kit.offers.read(mine, kit.offers.sign({ ...offer, offer_id: "made-up" }).signature.jws), /not a quote this adapter signed/);
   for (const bad of [undefined, 7, "", "a.b.c", `${signed.signature.jws}x`]) assert.throws(() => kit.offers.read(mine, bad), refused("invalid_request"));
+  // An offer that signs "not available", or says nothing about it, is never booked, whatever else it carries.
+  for (const availability of [{ available: false, reason: "dates_unavailable" }, { available: "true" }, {}, undefined])
+    assert.throws(() => kit.offers.read(mine, kit.offers.sign({ ...offer, availability }).signature.jws), /not a quote that can be booked/);
+});
+
+test("an offer's fixed part is drafted as stay/1 asks: this adapter's host, this listing, ten minutes, the stay asked", () => {
+  const { kit, cfg, time } = make();
+  const c = conn(kit);
+  const stay = kit.read.stay({ unit: "u1", check_in: "2027-04-12", check_out: "2027-04-15", adults: 2, children: 1 });
+  const draft = kit.offers.draft(c, stay, { keep: { quoteId: "q-7" } });
+  const { offer_id, ...rest } = draft;
+  assert.deepEqual(rest, {
+    kind: "verified_stay_offer",
+    protocol_version: "0.1",
+    canonical_domain: "adapter.example",
+    node_id: cfg.listingId,
+    generated_at: "2027-03-01T12:00:00Z",
+    valid_until: "2027-03-01T12:10:00Z",
+    request: { check_in: "2027-04-12", check_out: "2027-04-15", guests: 3, unit: "u1", adults: 2, children: 1 },
+    agent_permission: { may_quote_as_official_direct_offer: true },
+  });
+  // The draft, once the adapter says the stay is available, is an offer the same connection can book.
+  const read = kit.offers.read<{ quoteId: string }>(c, kit.offers.sign({ ...draft, availability: { available: true } }).signature.jws);
+  assert.equal(read.kept.quoteId, "q-7");
+  assert.ok(kit.offers.sameStay(read.offer, stay));
+  assert.notEqual(kit.offers.draft(c, stay).offer_id, offer_id, "every quote has its own id");
+  // Never longer than the contract's fifteen minutes, whatever is asked; never an offer that has already ended.
+  assert.equal(kit.offers.draft(c, stay, { validMs: 3600_000 }).valid_until, "2027-03-01T12:15:00Z");
+  assert.equal(kit.offers.draft(c, stay, { validMs: 5 * 60_000 }).valid_until, "2027-03-01T12:05:00Z");
+  assert.equal(kit.offers.draft(c, stay, { validMs: 0 }).valid_until, "2027-03-01T12:00:01Z");
+  time.advance(90_000);
+  assert.equal(kit.offers.draft(c, stay).generated_at, "2027-03-01T12:01:30Z");
+});
+
+test("what BizPlug asks is read with the adapter's own clock", () => {
+  const { kit, time } = make();
+  const body = { unit: "u1", check_in: "2027-03-01", check_out: "2027-03-03", adults: 2, children: 0 };
+  assert.equal(kit.read.stay(body).nights, 2);
+  time.advance(3 * 86_400_000);
+  assert.throws(() => kit.read.stay(body), refused("invalid_request"));
+  assert.equal(kit.read.calendar(new URL("https://adapter.example/v1/calendar?unit=u1&from=2027-04-01&to=2027-04-03")).dates.length, 3);
+  assert.equal(kit.read.guest({ guest: { name: "Ana Silva", email: "ana@example.com" } }).name, "Ana Silva");
 });
 
 test("a booking link carries its own target, connection and end; nobody else can make one", () => {

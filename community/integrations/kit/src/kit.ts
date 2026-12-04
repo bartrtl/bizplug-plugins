@@ -4,6 +4,7 @@
  *   tokens   a connection is sealed inside its own connection token. BizPlug keeps the token and cannot read it;
  *            the adapter holds the key and keeps no copy. A token alone opens nothing where BizPlug's signature is
  *            required (config.ts: requireSignedReads), and what was never stored cannot leak from a store.
+ *   read     a stay, a calendar range and a guest, checked as stay/1 defines them (stay.ts).
  *   offers   an offer id carries, sealed, the connection it was made for and whatever the adapter needs again at
  *            /v1/book, so a quote made by one instance is booked by any other.
  *   links    a /go link carries its own target, end time and connection, sealed: it cannot be made by anyone else,
@@ -19,6 +20,7 @@ import { b64u, fromB64u } from "./b64.ts";
 import { AdapterError, bad } from "./errors.ts";
 import { signJws, verifyJws } from "./jws.ts";
 import { SignatureVerifier, type FetchLike } from "./signature.ts";
+import { isoSeconds, readCalendar, readGuest, readStay, type Stay } from "./stay.ts";
 import { MemoryKv, scoped, type Kv } from "./store.ts";
 import { MAC_BYTES, Vault } from "./vault.ts";
 import type { KitConfig } from "./config.ts";
@@ -30,6 +32,8 @@ export type Conn<T> = T & { readonly id: string };
 export const MAX_TOKEN = 2048;
 /** stay/1 §7.1: a booking id is at most this long. */
 export const MAX_BOOKING_ID = 128;
+/** stay/1 §6.1: an offer is valid at most this long. */
+const MAX_OFFER_MS = 15 * 60_000;
 /** How long this process trusts its last look at whether a connection was disconnected. */
 const REVOKED_CHECK_MS = 60_000;
 const MAX_REMEMBERED = 20_000;
@@ -116,6 +120,16 @@ export function createKit<T extends object>(cfg: KitConfig, deps: KitDeps = {}) 
     return conn;
   }
 
+  /** What BizPlug asks about, checked as stay/1 defines it; each throws a 400 that names the field (stay.ts). */
+  const read = {
+    /** The stay of POST /v1/quote and POST /v1/book. */
+    stay: (body: Record<string, unknown>) => readStay(body, now()),
+    /** The unit and the days of GET /v1/calendar, at most 62. */
+    calendar: (url: URL) => readCalendar(url),
+    /** The guest of POST /v1/book. */
+    guest: (body: Record<string, unknown>) => readGuest(body),
+  };
+
   const offers = {
     /**
      * A new offer id for a quote made for `conn`. `keep` is whatever the adapter needs again at /v1/book (the booking
@@ -125,14 +139,34 @@ export function createKit<T extends object>(cfg: KitConfig, deps: KitDeps = {}) 
       return vault.sealText("offer", JSON.stringify([conn.id, keep]));
     },
 
+    /**
+     * The part of an offer that stay/1 fixes (§6.1), for the stay asked: who signs it, for which listing, from when
+     * until when (ten minutes unless `validMs` says otherwise, never more than fifteen), and a new offer id for this
+     * connection (`keep`: see `id`). The adapter adds `property`, `availability`, `price`, `rules` and `booking`.
+     */
+    draft(conn: Conn<T>, stay: Stay, options: { keep?: unknown; validMs?: number } = {}): Record<string, unknown> {
+      const made = now();
+      return {
+        kind: "verified_stay_offer",
+        protocol_version: "0.1",
+        canonical_domain: cfg.baseUrl.hostname,
+        node_id: cfg.listingId,
+        offer_id: offers.id(conn, options.keep ?? null),
+        generated_at: isoSeconds(made),
+        valid_until: isoSeconds(made + Math.min(Math.max(options.validMs ?? 10 * 60_000, 1000), MAX_OFFER_MS)),
+        request: { check_in: stay.check_in, check_out: stay.check_out, guests: stay.adults + stay.children, unit: stay.unit, adults: stay.adults, children: stay.children },
+        agent_permission: { may_quote_as_official_direct_offer: true },
+      };
+    },
+
     /** The envelope stay/1 §6.1 asks for: the offer and its compact JWS, signed with the adapter's key. */
     sign(offer: Record<string, unknown>): SignedOffer {
       return { kind: "signed_verified_stay_offer", protocol_version: "0.1", offer, signature: { jws: signJws(offer, cfg.signingKey, cfg.publicKey.kid!) } };
     },
 
     /**
-     * At /v1/book: the offer BizPlug sent back, when this adapter signed it and made it for this connection, with
-     * what `id` kept. Throws 400 otherwise.
+     * At /v1/book: the offer BizPlug sent back, when this adapter signed it, made it for this connection and signed
+     * that the stay is available, with what `id` kept. Throws 400 otherwise.
      */
     read<K = unknown>(conn: Conn<T>, jws: unknown): { offer: Record<string, unknown>; kept: K; key: string } {
       const v = verifyJws(jws, { keys: [cfg.publicKey] });
@@ -145,6 +179,8 @@ export function createKit<T extends object>(cfg: KitConfig, deps: KitDeps = {}) 
         inside = null;
       }
       if (!Array.isArray(inside) || inside[0] !== conn.id) throw bad("offer is not a quote for this connection.");
+      // An offer that signs "not available" carries no price to book.
+      if ((v.payload.availability as { available?: unknown } | undefined)?.available !== true) throw bad("offer is not a quote that can be booked.");
       return { offer: v.payload, kept: inside[1] as K, key: offers.key(v.payload.offer_id as string) };
     },
 
@@ -237,6 +273,7 @@ export function createKit<T extends object>(cfg: KitConfig, deps: KitDeps = {}) 
     connection,
     revoke,
     revoked,
+    read,
     offers,
     links,
     refs,

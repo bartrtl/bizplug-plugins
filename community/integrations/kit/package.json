@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "keys": "node bin/keys.ts",
     "example": "node example/server.ts --dev",
-    "play": "node bin/play.ts"
+    "play": "node bin/play.ts",
+    "new": "node bin/new.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
