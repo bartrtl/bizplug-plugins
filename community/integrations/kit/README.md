@@ -7,6 +7,10 @@ Everything a [`stay/1`](../../../integrations/stay-1.md) adapter needs that is n
 - **No account needed to develop.** Not with BizPlug, not with a host, not with a database. Development mode makes its own keys, and a script plays BizPlug's part with real signatures.
 - **Secure without choosing to be.** BizPlug's signature is required on every call, a token alone opens nothing, and every secret an adapter touches is sealed with a key derived for that one use.
 
+![A stay/1 adapter between BizPlug and a booking system: BizPlug calls the adapter with a connection token and a signature, the adapter calls the booking system's API with the business's own credentials and answers; a quote is a signed offer. A connection lives in its token, a quote in its offer, a booking in its id.](architecture.svg)
+
+**Building an adapter for another booking system?** `node bin/new.ts <id>` makes one that already passes its tests, and the [implementation guide](GUIDE.md) walks through making it yours.
+
 ## Try it
 
 ```bash
@@ -42,7 +46,16 @@ An adapter that answers under a path, as each does when several run in one proce
 
 ## Write your own adapter
 
-[`example/adapter.ts`](example/adapter.ts) is a complete adapter for an imaginary booking system, in one file. Copy it, replace [`example/harbour.ts`](example/harbour.ts) with your booking system's API, and keep the shape:
+```bash
+node bin/new.ts acme --name "Acme PMS"     # in this folder: makes ../acme
+cd ../acme
+npm run demo                               # the new adapter, with BizPlug's part played against it
+npm test                                   # its 19 tests
+```
+
+The command copies the [starter](starter/) under your booking system's name: a complete adapter with its tests, a demo, a draft listing and a README. It answers from a stand-in until you give it the real API, so you start from something that passes. It installs nothing and fetches nothing. The [implementation guide](GUIDE.md) takes it from there: the three files to make yours, what the contract asks of each call, BizPlug's conformance test, deploying and listing.
+
+The shape of every adapter, in short. [`example/adapter.ts`](example/adapter.ts) is a whole one in a single file, for reading; this kit's own tests run against it.
 
 ```ts
 import { createKit, createStayApp, json, loadKitConfig, main, type AdapterModule } from "../kit/src/index.ts";
@@ -61,9 +74,9 @@ export const acme: AdapterModule = {
       },
       async status(conn) { /* conn.apiKey is back, opened from the token */ },
       async units(conn) { /* ... */ },
-      async calendar(conn, url) { /* ... */ },
-      async quote(conn, body) { /* kit.offers.sign({ ..., offer_id: kit.offers.id(conn) }) */ },
-      async book(conn, body) { /* kit.offers.read(conn, body.offer) */ },
+      async calendar(conn, url) { /* kit.read.calendar(url); a price with toMinor */ },
+      async quote(conn, body) { /* kit.offers.sign({ ...kit.offers.draft(conn, kit.read.stay(body)), availability, price, booking }) */ },
+      async book(conn, body) { /* kit.offers.read(conn, body.offer); kit.store.add, so one quote makes one booking */ },
     });
     return { handle, cfg };
   },
@@ -78,9 +91,11 @@ What the kit does, so you do not have to:
 |---|---|
 | One function per `stay/1` call, talking to your booking system | The routes, the path under `base_url`, body limits and the error format |
 | What a connection holds | Sealing it into the token, opening it on each call, ending it on disconnect |
-| The offer's content | Signing it, serving your key set, reading it back at `/v1/book` and checking it is this connection's |
+| The offer's content | The part the contract fixes (`kit.offers.draft`), signing it, serving your key set, reading it back at `/v1/book` and checking it is this connection's and says "available" |
+| What a stay costs, as your booking system says it | Money in the contract's minor units, or no amount at all where one cannot be passed on exactly (`toMinor`, `asMinor`, `priceable`) |
 | Where a booking link leads | `/go` links only you can make, which end with the quote and with the connection |
 | | BizPlug's signature on every call: issuer, audience, method, address, body, age, and each one used once |
+| | Reading what BizPlug asks: a stay, a calendar range and a guest, checked as the contract defines them (`kit.read`) |
 | | Answering before BizPlug stops waiting (7.5 s for reads, 18 s for connect and book) |
 | | Development mode, the demo, the server, several adapters in one process |
 
@@ -140,7 +155,9 @@ While a store cannot be reached the adapter answers 503: it never falls back to 
 
 **One quote, one booking.** `kit.store.add` is true for exactly one caller. The example claims a quote before it books, keeps the claim longer than the quote is valid, and gives it back only when the booking system certainly made nothing. An adapter that stops halfway leaves a claim behind, never a second booking.
 
-**Money comes from what the adapter signed.** At `/v1/book` the example reads the total from its own signed offer, and at confirm from the booking id it tagged. A payment that says another amount confirms nothing.
+**Money comes from what the adapter signed.** At `/v1/book` the example reads the total from its own signed offer, and at confirm from the booking id it tagged. A payment that says another amount confirms nothing. An offer that signs "not available" carries no price, and `kit.offers.read` refuses to book it.
+
+**No amount is rounded.** `toMinor` answers no amount rather than round one. It answers none for a currency whose minor unit is not the same in every runtime either (HUF, COP, IDR, PKR, RSD and others), so an adapter and BizPlug can never read one signed total a hundred times apart. With no amount, the starter leaves a day without a price and answers a quote with `unknown`, as the contract asks.
 
 **Nothing leaks in an error or a log.** Messages name variables, never their values. A store's address, which carries a password, is never printed. An unexpected error is logged by its type only.
 
@@ -210,8 +227,8 @@ Changing `ADAPTER_SIGNING_KEY` ends the quotes that are out, which last minutes,
 ## Tests
 
 ```bash
-npm test            # the vault, the signature checks, the routes, the stores, the server
+npm test            # the vault, the signature checks, the routes, money, the stores, the server, the generator
 npm run typecheck   # after npm install, which brings TypeScript and Node's types and nothing else
 ```
 
-The store tests run against memory and a SQLite file always, against a real Redis when `redis-server` is installed (over TCP, and over TLS with a certificate made for the run when `openssl` is there too), and against a real MongoDB when `TEST_MONGODB_URI` names one and the `mongodb` package is installed. Every store passes the same suite, including "exactly one of many callers at the same moment".
+The store tests run against memory and a SQLite file always, against a real Redis when `redis-server` is installed (over TCP, and over TLS with a certificate made for the run when `openssl` is there too), and against a real MongoDB when `TEST_MONGODB_URI` names one and the `mongodb` package is installed. Every store passes the same suite, including "exactly one of many callers at the same moment". The generator's test makes an adapter in a temporary folder, runs that adapter's own tests and its demo, and removes it again.
