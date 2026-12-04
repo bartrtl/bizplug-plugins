@@ -1,19 +1,19 @@
 {
   "name": "bizplug-lodgify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An open-source adapter that serves a host's Lodgify rentals, calendar and quotes to BizPlug plug-ins, by BizPlug's stay/1 contract.",
   "license": "MIT",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
+    "dev": "node src/server.ts --dev",
     "start": "node src/server.ts",
+    "demo": "node scripts/demo.ts",
+    "play": "node ../kit/bin/play.ts",
+    "keys": "node ../kit/bin/keys.ts",
     "test": "node --test test/*.test.ts",
-    "typecheck": "tsc --noEmit",
-    "key": "node scripts/gen-key.ts"
-  },
-  "dependencies": {
-    "mongodb": "^6.22.0"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -1,14 +1,14 @@
-/** One test per defect an independent review reproduced. The numbers are the review's. */
+/**
+ * One test per defect an independent review reproduced. The numbers are the review's. Where the defect was in how
+ * connections, quotes and bookings were stored, the test now says what holds with nothing stored.
+ */
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { connect as tcp } from "node:net";
 import { test } from "node:test";
+import { KEYS_MAX_AGE_MS, listener, type Kv } from "../../kit/src/index.ts";
 import { priceable } from "../src/money.ts";
-import { MongoStore } from "../src/mongo-store.ts";
-import { listener } from "../src/server.ts";
-import { KEYS_MAX_AGE_MS } from "../src/signature.ts";
-import { auth, bizplugSignature, fakeLodgify, KEY, lodgifyError, makeApp, PROPERTIES, QUOTE, STAY, UNIT, type Period } from "./helpers.ts";
+import { auth, bizplugSignature, fakeLodgify, KEY, lodgifyError, makeApp, PROPERTIES, QUOTE, secrets, STAY, UNIT, type Period } from "./helpers.ts";
 
 const free = (from: string, to: string): Period => ({ period_start: from, period_end: to, is_available: true, available: 1 });
 const GUEST = { name: "Ana Silva", email: "ana@example.com" };
@@ -102,32 +102,36 @@ test("7. a refused key or a rate limit on the enquiry gives the quote back at on
     let refuse = true;
     const lodgify = fakeLodgify({ on: (c) => (refuse && c.method === "POST" && c.path === "/v1/reservation/enquiry" ? answer() : undefined) });
     const app = makeApp(lodgify);
-    const { token, jws, offerId } = await quoted(app);
+    const { token, jws } = await quoted(app);
     const first = await app.call("POST", "/v1/book", bookBody(jws), auth(token));
     assert.ok(first.status === 401 || first.status === 503);
     refuse = false;
-    assert.deepEqual((await app.call("POST", "/v1/book", bookBody(jws), auth(token))).json, { state: "requested", id: offerId });
+    assert.equal((await app.call("POST", "/v1/book", bookBody(jws), auth(token))).json.state, "requested");
     assert.equal(posts(lodgify), 2);
   }
 });
 
-test("8. when the booking record cannot be written, the enquiry is not made twice and its id is not lost", async () => {
+test("8. when the store cannot record that the enquiry was made, it is not made twice and its id is not lost", async () => {
   const lodgify = fakeLodgify();
+  let failing = false;
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
-  const put = app.store.putBooking.bind(app.store);
-  app.store.putBooking = async () => {
-    throw new Error("database down");
-  };
-  const first = await app.call("POST", "/v1/book", bookBody(jws), auth(token));
-  assert.deepEqual(first.json, { state: "requested", id: offerId });
-  assert.equal((await app.store.offer(offerId))!.enquiryId, 7001);
-  app.advance(5 * 60_000);
-  app.store.putBooking = put;
-  assert.deepEqual((await app.call("POST", "/v1/book", bookBody(jws), auth(token))).json, { state: "requested", id: offerId });
+  const inner = app.store;
+  const flaky: Kv = { ...inner, set: (k, v, ttl) => (failing && !k.includes("jti:") ? Promise.reject(new Error("store down")) : inner.set(k, v, ttl)) };
+  // The same deployment on a store whose writes start failing right after the enquiry was claimed.
+  const deployment = secrets();
+  const a = makeApp(lodgify, deployment, undefined, { store: flaky });
+  const { token, jws } = await quoted(a);
+  failing = true;
+  const first = await a.call("POST", "/v1/book", bookBody(jws), auth(token));
+  // BizPlug is told the request's id, and the id alone answers for the request: no record is needed.
+  assert.equal(first.json.state, "requested");
+  assert.deepEqual((await a.call("GET", `/v1/book/${first.json.id}`, undefined, auth(token))).json, { state: "requested", id: first.json.id });
+  // The quote stays claimed, on every instance: asked again within its ten minutes, it makes no second enquiry.
+  failing = false;
+  a.advance(5 * 60_000);
+  const b = makeApp(lodgify, deployment, undefined, { store: flaky, now: a.clock });
+  for (const instance of [a, b]) assert.equal((await instance.call("POST", "/v1/book", bookBody(jws), auth(token))).status, 503);
   assert.equal(posts(lodgify), 1);
-  assert.equal((await app.store.booking(offerId))!.enquiryId, 7001);
-  assert.deepEqual((await app.call("GET", `/v1/book/${offerId}`, undefined, auth(token))).json, { state: "requested", id: offerId });
 });
 
 test("9. the enquiry gets a longer timeout than a read", async () => {
@@ -170,9 +174,9 @@ test("10. two businesses whose Lodgify accounts use the same enquiry number do n
 test("11. an enquiry or a booking in the trash is not requested or confirmed", async () => {
   const lodgify = fakeLodgify();
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
-  await app.call("POST", "/v1/book", bookBody(jws), auth(token));
-  const state = async () => (await app.call("GET", `/v1/book/${offerId}`, undefined, auth(token))).json.state;
+  const { token, jws } = await quoted(app);
+  const { id } = (await app.call("POST", "/v1/book", bookBody(jws), auth(token))).json;
+  const state = async () => (await app.call("GET", `/v1/book/${id}`, undefined, auth(token))).json.state;
   lodgify.enquiries[7001] = { status: "Open", is_deleted: true };
   assert.equal(await state(), "declined");
   lodgify.enquiries[7001] = { status: "Open", upgraded_booking_id: 8800 };
@@ -226,20 +230,17 @@ test("4. a call that takes longer than BizPlug waits is answered 503 in time", a
   assert.equal(r.headers.get("retry-after"), "5");
 });
 
-test("12. a key sealed with another secret answers 401, not 'did not answer in time'", async () => {
+test("12. a token sealed with another secret answers 401 at once, not 'did not answer in time'", async () => {
   const lodgify = fakeLodgify();
   const app = makeApp(lodgify);
-  const token = await app.connect();
-  await app.call("GET", "/v1/status", undefined, auth(token));
-  const conn = (await app.store.connectionByTokenHash(createHash("sha256").update(token).digest("hex")))!;
-  await app.store.updateConnection(conn.id, { apiKey: `${conn.apiKey.slice(0, -6)}AAAAAA` });
-  app.advance(61 * 60_000);
+  const token = await makeApp(lodgify).connect();
   lodgify.calls.length = 0;
+  const started = Date.now();
   const r = await app.call("GET", "/v1/status", undefined, auth(token));
   assert.equal(r.status, 401);
   assert.equal(r.json.error.code, "unauthorized");
-  assert.match(r.json.error.message, /cannot be read/);
-  assert.equal(lodgify.calls.length, 0);
+  assert.equal(lodgify.calls.length, 0, "Lodgify is never asked with a key that could not be read");
+  assert.ok(Date.now() - started < 1000);
 });
 
 test("13. BizPlug's key set is not trusted forever, and is not fetched on every call", async () => {
@@ -327,14 +328,13 @@ test("16. connect refuses an inventory BizPlug cannot use, and says which rental
   assert.equal((await app.call("GET", "/v1/status", undefined, auth(token))).json.label, "Lodgify: 1 rental in EUR (2 left out: another currency or none)");
 });
 
-test("17. a connection whose token was never used is removed, and connect answers within its deadline", async () => {
+test("17. a token nobody received leaves nothing behind, and connect answers within its deadline", async () => {
   const app = makeApp();
-  const unused = await app.connect();
+  // Connected twice, the first token never used: there is no record of either to clean up.
+  await app.connect();
   const used = await app.connect();
   assert.equal((await app.call("GET", "/v1/status", undefined, auth(used))).status, 200);
-  app.advance(16 * 60_000);
-  assert.equal((await app.call("GET", "/v1/status", undefined, auth(unused))).status, 401, "never used: gone after 15 minutes");
-  assert.equal((await app.call("GET", "/v1/status", undefined, auth(used))).status, 200);
+  assert.deepEqual(app.watched.keys(), []);
 
   const slow = fakeLodgify({ on: async (c) => (c.path === "/v2/properties" ? (await new Promise((r) => setTimeout(r, 300)), undefined) : undefined) });
   const late = makeApp(slow, {}, { read: 50, write: 100 });
@@ -342,25 +342,21 @@ test("17. a connection whose token was never used is removed, and connect answer
   const r = await late.call("POST", "/v1/connect", { fields: { api_key: KEY } });
   assert.equal(r.status, 503);
   assert.ok(Date.now() - started < 250);
-  // The check that was still running makes no token nobody will receive, and leaves no connection behind.
+  // The check that was still running ends on its own, and what it made is kept nowhere.
   await new Promise((r) => setTimeout(r, 400));
-  const kept = (late.store as unknown as { connections: Map<string, unknown> }).connections;
-  assert.equal(kept.size, 0);
+  assert.deepEqual(late.watched.keys(), []);
 });
 
-test("18. a database that is down at start is tried again, not left failing until a restart", async () => {
-  const store = new MongoStore("mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200&connectTimeoutMS=200", "bizplug_lodgify_test");
-  const s = store as unknown as { db(): Promise<unknown>; ready: unknown; failedAt: number };
-  await assert.rejects(store.connection("x"));
-  assert.equal(s.ready, null, "the failed start is not kept");
-  // Straight after a failure it does not hammer the database...
-  await assert.rejects(store.connection("x"), /not reachable/);
-  // ...and once the wait is over it connects again (and here fails again, on its own account).
-  s.failedAt = Date.now() - 6_000;
-  const again = s.db();
-  assert.notEqual(s.ready, null, "a new attempt was started");
-  await assert.rejects(again);
-  await store.close();
+test("18. no database is needed to start: the adapter runs with the store it is given, or none", async () => {
+  const lodgify = fakeLodgify();
+  // No store at all: memory. Everything stay/1 asks of the adapter works.
+  const { createLodgify } = await import("../src/app.ts");
+  const made = createLodgify({ ADAPTER_BASE_URL: "http://localhost:8787", ...secrets(), ADAPTER_TEST_MODE: "on" }, { fetch: lodgify.fetch as never });
+  const post = (path: string, body: unknown, token?: string) => made.handle(new Request(`http://localhost${path}`, { method: "POST", headers: { "bizplug-signature": "test", ...(token ? auth(token) : {}) }, body: JSON.stringify(body) }));
+  const token = (await (await post("/v1/connect", { fields: { api_key: KEY } })).json()).connection_token;
+  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  const q = await (await post("/v1/quote", { unit: UNIT, check_in: day(20), check_out: day(22), adults: 2, children: 0 }, token)).json();
+  assert.equal(q.state, "quoteable");
 });
 
 test("19. (see adapter.test.ts) the calendar has one rule for missing rates", () => undefined);
@@ -376,7 +372,8 @@ test("20. a 403 that is not Lodgify's own error is not 'connect again'", async (
 });
 
 test("21. only a plain path under the base path is served", async () => {
-  const app = makeApp();
+  // Reads without a signature here, so that what is refused is refused for its path alone.
+  const app = makeApp(fakeLodgify(), { REQUIRE_SIGNED_READS: "off" });
   const token = await app.connect();
   for (const target of ["//", "//evil.example/v1/units", "/v1//units", "//v1/units", "/\\evil.example/v1/units"]) {
     const res = await app.handle(new Request(`http://localhost${target}`, { headers: auth(token) }));

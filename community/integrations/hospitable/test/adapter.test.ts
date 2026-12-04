@@ -1,23 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash, createPublicKey, verify } from "node:crypto";
-import { auth, bizplugSignature, day, fakeHospitable, fixture, makeApp, NO_CAPACITY, taken, UNIT, UNLISTED } from "./helpers.ts";
+import { createHash, createPublicKey, randomBytes, randomUUID, verify } from "node:crypto";
+import { loadConfig } from "../src/config.ts";
+import { auth, bizplugSignature, day, fakeHospitable, fixture, makeApp, NO_CAPACITY, PAT, payloadOf, secrets, taken, UNIT, UNLISTED } from "./helpers.ts";
 
 const STAY = { unit: UNIT, check_in: "2027-03-12", check_out: "2027-03-15", adults: 2, children: 1 };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+const GO = /^https:\/\/hospitable\.adapter\.example\/go\/[A-Za-z0-9_-]{40,}$/;
 
-test("connect: checks the token with Hospitable, keeps only a hash of the connection token and the access token sealed", async () => {
+test("connect: checks the token with Hospitable and keeps nothing; the connection is the token, with the access token sealed in it", async () => {
   const a = makeApp();
-  const r = await a.call("POST", "/v1/connect", { fields: { access_token: "pat-good" } });
+  const r = await a.call("POST", "/v1/connect", { fields: { access_token: PAT } });
   assert.equal(r.status, 200);
-  assert.match(r.json.connection_token, /^hsp_/);
+  const token = r.json.connection_token as string;
+  assert.match(token, /^hsp_[\w-]{40,}$/);
+  assert.ok(token.length <= 2048);
   assert.equal(r.json.label, "Hospitable: 1 property");
-  const conn = await a.store.connectionByTokenHash(sha(r.json.connection_token));
-  const stored = JSON.stringify(conn);
-  assert.ok(conn && conn.pendingUntil === undefined, "connected, no longer pending");
-  assert.ok(!stored.includes("pat-good"), "the access token is sealed");
-  assert.ok(!stored.includes(r.json.connection_token), "the connection token is not stored");
-  assert.equal(a.hospitable.to("/v2/properties")[0].auth, "Bearer pat-good");
+  assert.equal(a.hospitable.to("/v2/properties")[0].auth, `Bearer ${PAT}`);
+  // Nothing was written for the connection: no record, no access token, no connection token and no hash of one.
+  assert.deepEqual(a.watched.keys(), []);
+  const stored = a.watched.text();
+  assert.ok(!stored.includes(PAT), "the access token is not stored");
+  assert.ok(!stored.includes(token) && !stored.includes(sha(token)), "the connection token is not stored, nor a hash of it");
+  // The access token is sealed in the token: not readable as text or as base64.
+  assert.ok(!token.includes(PAT) && !token.includes(Buffer.from(PAT).toString("base64url")) && !Buffer.from(token.slice(4), "base64url").includes(PAT));
+  // Connected at once: there is no step after this one.
+  assert.equal((await a.call("GET", "/v1/status", undefined, auth(token))).status, 200);
 });
 
 test("connect: a refused token, an unknown property and an account with nothing to offer are a 400 and keep nothing; unsigned is a 401", async () => {
@@ -25,20 +33,94 @@ test("connect: a refused token, an unknown property and an account with nothing 
   const refused = await a.call("POST", "/v1/connect", { fields: { access_token: "pat-bad" } });
   assert.equal(refused.status, 400);
   assert.match(refused.json.error.message, /refused this access/);
-  const unknown = await a.call("POST", "/v1/connect", { fields: { access_token: "pat-good", property_ids: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } });
+  const unknown = await a.call("POST", "/v1/connect", { fields: { access_token: PAT, property_ids: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } });
   assert.equal(unknown.status, 400);
   assert.match(unknown.json.error.message, /no property/);
-  assert.equal((await a.call("POST", "/v1/connect", { fields: { access_token: "pat-good", property_ids: "not-a-uuid" } })).status, 400);
-  assert.equal((await a.call("POST", "/v1/connect", { fields: { access_token: "pat-good", property_ids: NO_CAPACITY } })).status, 400, "a chosen property without a capacity cannot be offered");
+  assert.equal((await a.call("POST", "/v1/connect", { fields: { access_token: PAT, property_ids: "not-a-uuid" } })).status, 400);
+  assert.equal((await a.call("POST", "/v1/connect", { fields: { access_token: PAT, property_ids: NO_CAPACITY } })).status, 400, "a chosen property without a capacity cannot be offered");
   assert.equal((await a.call("POST", "/v1/connect", { fields: {} })).status, 400);
+  assert.equal((await a.call("POST", "/v1/connect", { fields: [] })).status, 400);
+  assert.equal((await a.call("POST", "/v1/connect", { nothing: 1 })).status, 400);
   const empty = makeApp(fakeHospitable({ properties: [] }));
-  assert.match((await empty.call("POST", "/v1/connect", { fields: { access_token: "pat-good" } })).json.error.message, /no listed property/);
+  assert.match((await empty.call("POST", "/v1/connect", { fields: { access_token: PAT } })).json.error.message, /no listed property/);
   const scope = makeApp(fakeHospitable({ on: (c) => (c.url.includes("/v2/properties") ? new Response(JSON.stringify({ status_code: "403", reason_phrase: "This action is unauthorized." }), { status: 403 }) : undefined) }));
-  assert.match((await scope.call("POST", "/v1/connect", { fields: { access_token: "pat-good" } })).json.error.message, /property:read/);
-  const unsigned = await a.call("POST", "/v1/connect", { fields: { access_token: "pat-good" } }, { "bizplug-signature": "" });
+  assert.match((await scope.call("POST", "/v1/connect", { fields: { access_token: PAT } })).json.error.message, /property:read/);
+  const unsigned = await a.call("POST", "/v1/connect", { fields: { access_token: PAT } }, { "bizplug-signature": "" });
   assert.equal(unsigned.status, 401);
   assert.equal(unsigned.json.error.code, "unauthorized");
-  for (const app of [a, empty, scope]) assert.equal((app.store as unknown as { connections: Map<string, unknown> }).connections.size, 0, "no connection is left behind");
+  for (const app of [a, empty, scope]) assert.deepEqual(app.watched.keys(), [], "nothing is left behind");
+});
+
+test("a connection is kept nowhere: the token carries it sealed, and any instance of the deployment opens it", async () => {
+  const hospitable = fakeHospitable();
+  const deployment = secrets();
+  const a = makeApp(hospitable, deployment);
+  const token = await a.connect({ property_ids: `${UNLISTED}, ${UNIT}` });
+  // Nothing was written for the connection: no record, no access token, no token.
+  assert.deepEqual(a.watched.keys(), []);
+  // Nothing in the token can be read without the adapter's secret key.
+  const inside = Buffer.from(token.slice(4), "base64url").toString("latin1");
+  for (const text of [PAT, UNIT, UNLISTED, "propertyIds"]) assert.ok(!token.includes(text) && !inside.includes(text), text);
+  // Another instance of the same deployment, with its own memory and its own store, serves the token at once.
+  const b = makeApp(hospitable, deployment);
+  assert.deepEqual((await b.call("GET", "/v1/units", undefined, auth(token))).json.units.map((u: { id: string }) => u.id), [UNLISTED, UNIT]);
+  assert.deepEqual(b.watched.keys(), []);
+  // Another deployment (another secret key) does not, and neither does a token with one character changed.
+  const stranger = makeApp(hospitable);
+  assert.equal((await stranger.call("GET", "/v1/units", undefined, auth(token))).status, 401);
+  const last = token.at(-1) === "A" ? "B" : "A";
+  assert.equal((await a.call("GET", "/v1/units", undefined, auth(token.slice(0, -1) + last))).status, 401);
+  assert.equal((await a.call("GET", "/v1/units", undefined, auth(`ldg_${token.slice(4)}`))).status, 401);
+  // A token nobody received leaves nothing to clean up: there is no record of it.
+  await a.connect();
+  assert.deepEqual(a.watched.keys(), []);
+});
+
+test("a long access token and many chosen properties: what does not fit in a connection token is refused with what to do", async () => {
+  // A token is at most 2,048 characters (stay/1). Text like a real access token's: it does not get shorter when packed.
+  const noise = (n: number) => randomBytes(n).toString("base64url").slice(0, n);
+  const one = fixture("properties.json").data[0];
+  const ids = Array.from({ length: 50 }, () => randomUUID());
+  const long = noise(1100);
+  const longest = noise(1700);
+  const whole = noise(4096);
+  const app = makeApp(fakeHospitable({ properties: ids.map((id, i) => ({ ...one, id, public_name: `Home ${i}` })), validTokens: [long, longest, whole] }));
+  const connect = (access_token: string, chosen = 0) => app.call("POST", "/v1/connect", { fields: { access_token, ...(chosen ? { property_ids: ids.slice(0, chosen).join(",") } : {}) } });
+  const some = await connect(long, 15);
+  assert.equal(some.status, 200);
+  assert.ok(some.json.connection_token.length <= 2048);
+  assert.equal((await app.call("GET", "/v1/units", undefined, auth(some.json.connection_token))).json.units.length, 15);
+  const all = await connect(long, 50);
+  assert.equal(all.status, 400);
+  assert.match(all.json.error.message, /do not fit in a connection token: give fewer ids/);
+  // Without a list, every listed property is offered, and a much longer access token fits.
+  const listed = await connect(longest);
+  assert.equal(listed.status, 200);
+  assert.ok(listed.json.connection_token.length <= 2048);
+  assert.equal((await app.call("GET", "/v1/units", undefined, auth(listed.json.connection_token))).json.units.length, 50);
+  assert.match((await connect(whole)).json.error.message, /do not fit in a connection token/);
+  assert.match((await connect(noise(4097))).json.error.message, /access token is required/);
+  assert.deepEqual(app.watched.keys(), []);
+});
+
+test("disconnect revokes the token, on every instance that shares the store", async () => {
+  const hospitable = fakeHospitable();
+  const deployment = secrets();
+  const a = makeApp(hospitable, deployment);
+  const b = makeApp(hospitable, deployment, undefined, { store: a.store });
+  const t = await a.connect();
+  assert.equal((await b.call("GET", "/v1/status", undefined, auth(t))).status, 200);
+  assert.deepEqual((await a.call("DELETE", "/v1/connect", undefined, auth(t))).json, { ok: true });
+  assert.equal((await a.call("GET", "/v1/status", undefined, auth(t))).status, 401);
+  // The other instance saw the connection work a moment ago: it asks the store again within a minute.
+  b.advance(61_000);
+  assert.equal((await b.call("GET", "/v1/status", undefined, auth(t))).status, 401);
+  // All that is kept of the connection is that it ended: its id, never its access token.
+  assert.deepEqual(a.watched.keys().map((k) => k.replace(/:.*/, "")), ["revoked"]);
+  assert.ok(!a.watched.text().includes(PAT) && !a.watched.text().includes(t));
+  // Another connection of the same account is not touched.
+  const other = await a.connect();
+  assert.equal((await b.call("GET", "/v1/status", undefined, auth(other))).status, 200);
 });
 
 test("units: listed properties with a capacity only, plain text, https photo; chosen ids replace the listed rule", async () => {
@@ -69,7 +151,7 @@ test("units: every page of properties is read, and at most 50 are offered", asyn
   const one = fixture("properties.json").data[0];
   const many = Array.from({ length: 150 }, (_, i) => ({ ...one, id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, public_name: `Home ${String(i).padStart(3, "0")}` }));
   const a = makeApp(fakeHospitable({ properties: many }));
-  const r = await a.call("POST", "/v1/connect", { fields: { access_token: "pat-good" } });
+  const r = await a.call("POST", "/v1/connect", { fields: { access_token: PAT } });
   assert.equal(r.json.label, "Hospitable: 50 properties (first 50 offered)");
   assert.equal(a.hospitable.to("/v2/properties?").length, 2, "two pages of 100");
   const units = (await a.call("GET", "/v1/units", undefined, auth(r.json.connection_token))).json.units;
@@ -167,7 +249,7 @@ test("quote: a signed VRP offer with Hospitable's own total, verifiable with the
   });
   assert.deepEqual(payload.rules, { check_in_time: "15:00", check_out_time: "11:00" }, "pets are not quoted, so 'allowed' is not said");
   assert.deepEqual(payload.booking.checkout, ["partner_link"]);
-  assert.match(payload.booking.direct_booking_url, /^https:\/\/hospitable\.adapter\.example\/go\/[0-9a-f-]{36}$/);
+  assert.match(payload.booking.direct_booking_url, GO);
   assert.equal(payload.agent_permission.may_quote_as_official_direct_offer, true);
   // Hospitable was asked for exactly this stay, with no guest details.
   const q = a.hospitable.to("/quote")[0];
@@ -177,6 +259,32 @@ test("quote: a signed VRP offer with Hospitable's own total, verifiable with the
   const res = await a.browse(new URL(payload.booking.direct_booking_url).pathname);
   assert.equal(res.status, 302);
   assert.equal(res.location, fixture("quote.json").data.booking_url);
+});
+
+test("a quote is kept nowhere: the store holds nothing of the stay, the price or the link, and any instance books it or forwards the guest", async () => {
+  const hospitable = fakeHospitable();
+  const deployment = secrets();
+  const a = makeApp(hospitable, deployment);
+  const t = await a.connect();
+  const quoted = (await a.call("POST", "/v1/quote", STAY, auth(t))).json.offer;
+  const offer = quoted.offer;
+  // Only the used request signatures were written, and they say nothing.
+  assert.deepEqual(a.watched.keys(), []);
+  const stored = a.watched.text();
+  const quote = fixture("quote.json").data;
+  for (const text of [STAY.check_in, STAY.check_out, UNIT, "42912", quote.quote_id, "booking.hospitable.com", offer.offer_id, PAT]) assert.ok(!stored.includes(text), `${text} is not in the store`);
+  for (const [key, value] of a.watched.kept) assert.ok(/^hospitable:jti:[A-Za-z0-9_-]{43}$/.test(key) && value === "1", key);
+  // The offer's id and the link say nothing either: Hospitable's quote id and link travel sealed.
+  for (const text of [quote.quote_id, "booking.hospitable.com", "hospitable.com", UNIT]) {
+    assert.ok(!offer.offer_id.includes(text), text);
+    assert.ok(!new URL(offer.booking.direct_booking_url).pathname.includes(text), text);
+  }
+  // A second instance of the deployment, which never saw the quote and shares no store, books it and forwards the guest.
+  const b = makeApp(hospitable, deployment);
+  const booked = await b.call("POST", "/v1/book", { method: "partner_link", offer: quoted.signature.jws, ...STAY }, auth(t));
+  assert.deepEqual(booked.json, { state: "redirect", url: offer.booking.direct_booking_url });
+  assert.equal((await b.browse(offer.booking.direct_booking_url)).location, quote.booking_url);
+  assert.deepEqual(b.watched.keys(), []);
 });
 
 test("quote: a stay the calendar forbids is a signed unavailable with nearby dates, and Hospitable is not asked to quote", async () => {
@@ -287,7 +395,7 @@ test("errors: unknown token 401, Hospitable 429 is a 503 with Retry-After, 5xx a
 test("a Personal Access Token Hospitable no longer accepts is a 401 that asks to reconnect, after one retry", async () => {
   const a = makeApp();
   const t = await a.connect();
-  a.hospitable.revoke("pat-good");
+  a.hospitable.revoke(PAT);
   a.advance(6 * 60_000);
   const before = a.hospitable.to("/v2/properties").length;
   const r = await a.call("GET", "/v1/status", undefined, auth(t));
@@ -299,7 +407,7 @@ test("a Personal Access Token Hospitable no longer accepts is a 401 that asks to
 
 test("BizPlug signature: replay, wrong body, audience, listing, type, key and test mode", async () => {
   const a = makeApp();
-  const body = JSON.stringify({ fields: { access_token: "pat-good" } });
+  const body = JSON.stringify({ fields: { access_token: PAT } });
   const send = (s: string, b = body) => a.handle(new Request("http://localhost/v1/connect", { method: "POST", headers: { "bizplug-signature": s }, body: b }));
   const sig = bizplugSignature("POST", "/v1/connect", body);
   assert.equal((await send(sig)).status, 200);
@@ -310,33 +418,35 @@ test("BizPlug signature: replay, wrong body, audience, listing, type, key and te
   assert.equal((await send(bizplugSignature("GET", "/v1/connect", body))).status, 401, "method");
   assert.equal((await send(bizplugSignature("POST", "/v1/connect/token", body))).status, 401, "URL");
   assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, {}, Date.parse("2027-03-01T11:58:00Z")))).status, 401, "expired");
-  assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, {}, undefined, "bizplug-connect+jwt"))).status, 401, "a connect state is not a request signature");
-  assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, {}, undefined, ""))).status, 401, "no typ");
+  assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, {}, undefined, { typ: "bizplug-connect+jwt" }))).status, 401, "a connect state is not a request signature");
+  assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, {}, undefined, { typ: "" }))).status, 401, "no typ");
+  assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, {}, undefined, { byStranger: true }))).status, 401, "not BizPlug's key");
   const why = async (s: string) => (await (await send(s)).json()).error.message.replace(/^.*refused: |\.$/g, "");
   assert.equal(await why(bizplugSignature("POST", "/v1/connect", body, { iss: "https://evil.example" })), "iss");
   assert.equal(await why(bizplugSignature("POST", "/v1/connect", body, { iat: Math.floor(Date.parse("2027-03-01T12:02:00Z") / 1000), exp: Math.floor(Date.parse("2027-03-01T12:03:00Z") / 1000) })), "iat");
   assert.equal(await why(bizplugSignature("POST", "/v1/connect", body, { exp: Math.floor(Date.parse("2027-03-01T13:00:00Z") / 1000) })), "lifetime", "a signature that would outlive the memory of its jti");
   assert.equal(await why(bizplugSignature("POST", "/v1/connect", body, { jti: "short" })), "jti");
   assert.equal(await why(bizplugSignature("POST", "/v1/connect", body, { aud: "https://other.example" })), "aud");
+  assert.equal(await why(sig), "replayed");
   assert.equal((await send(bizplugSignature("POST", "/v1/connect", body, { aud: "https://hospitable.adapter.example/" }))).status, 200, "base_url written with a closing slash");
   for (const malformed of ["bnVsbA.e30.AA", "e30.bnVsbA.AA", "a.b", "....", "ey.ey.ey"]) assert.equal((await send(malformed)).status, 401, `malformed: ${malformed}`);
   assert.equal((await send("test")).status, 401, "test signatures are off by default");
   assert.throws(() => makeApp(fakeHospitable(), { ADAPTER_TEST_MODE: "on" }), /refused/, "not on a public address, whatever NODE_ENV says");
   const testMode = makeApp(fakeHospitable(), { ADAPTER_TEST_MODE: "on", ADAPTER_TEST_MODE_FORCE: "on" });
   assert.equal((await testMode.handle(new Request("http://localhost/v1/connect", { method: "POST", headers: { "bizplug-signature": "test" }, body }))).status, 200);
-  const { loadConfig } = await import("../src/config.ts");
-  const env = { ADAPTER_BASE_URL: "https://x.example", ADAPTER_SIGNING_KEY: testMode.cfg.signingKey.export({ format: "pem", type: "pkcs8" }).toString(), CONNECTION_SECRET_KEY: Buffer.alloc(32).toString("base64") };
+  const env = { ADAPTER_BASE_URL: "https://x.example", ...secrets() };
   assert.throws(() => loadConfig({ ...env, ADAPTER_TEST_MODE: "on", NODE_ENV: "production" }), /refused/);
   assert.throws(() => loadConfig({ ...env, ADAPTER_TEST_MODE: "on" }), /refused/);
   assert.throws(() => loadConfig({ ...env, ADAPTER_BASE_URL: "http://localhost:8787", ADAPTER_TEST_MODE: "on", NODE_ENV: "production" }), /refused/);
   assert.equal(loadConfig({ ...env, ADAPTER_BASE_URL: "http://localhost:8787", ADAPTER_TEST_MODE: "on" }).testMode, true, "a developer's machine");
   assert.throws(() => loadConfig({ ...env, HOSPITABLE_CLIENT_ID: "only-one" }), /both/);
   assert.throws(() => loadConfig({ ...env, HOSPITABLE_BOOKING_HOSTS: "https://booking.hospitable.com" }), /not a host name/);
-  // With REQUIRE_SIGNED_READS, a read call needs the signature too.
-  const strict = makeApp(fakeHospitable(), { REQUIRE_SIGNED_READS: "on" });
-  const t = await strict.connect();
-  assert.equal((await strict.call("GET", "/v1/units", undefined, auth(t))).status, 401);
-  assert.equal((await strict.call("GET", "/v1/units", undefined, { ...auth(t), "bizplug-signature": bizplugSignature("GET", "/v1/units") })).status, 200);
+  // A read call needs the signature too, unless REQUIRE_SIGNED_READS is off (guards.test.ts).
+  for (const strict of [makeApp(), makeApp(fakeHospitable(), { REQUIRE_SIGNED_READS: "on" })]) {
+    const t = await strict.connect();
+    assert.equal((await strict.call("GET", "/v1/units", undefined, { ...auth(t), "bizplug-signature": "" })).status, 401);
+    assert.equal((await strict.call("GET", "/v1/units", undefined, { ...auth(t), "bizplug-signature": bizplugSignature("GET", "/v1/units") })).status, 200);
+  }
 });
 
 test("book: partner_link answers the quote's link; nothing else is offered; stale, altered and foreign quotes are refused", async () => {
@@ -345,14 +455,20 @@ test("book: partner_link answers the quote's link; nothing else is offered; stal
   const quote = async () => (await a.call("POST", "/v1/quote", STAY, auth(t))).json.offer.signature.jws as string;
   const guest = { name: "Ana Maria Silva", email: "ana@example.com" };
   const before = a.hospitable.calls.length;
-  const link = await a.call("POST", "/v1/book", { method: "partner_link", offer: await quote(), ...STAY, guest }, auth(t));
+  const offer = await quote();
+  const link = await a.call("POST", "/v1/book", { method: "partner_link", offer, ...STAY, guest }, auth(t));
   assert.equal(link.json.state, "redirect");
-  assert.match(link.json.url, /^https:\/\/hospitable\.adapter\.example\/go\/[0-9a-f-]{36}$/);
+  assert.match(link.json.url, GO);
+  assert.equal(link.json.url, payloadOf(offer).booking.direct_booking_url, "the link the signed offer carries");
   for (const method of ["bizplug_checkout", "host_confirms", "other"]) assert.equal((await a.call("POST", "/v1/book", { method, offer: await quote(), ...STAY, guest }, auth(t))).status, 400);
   assert.equal((await a.call("POST", "/v1/book", { method: "partner_link", offer: await quote(), ...STAY, adults: 1 }, auth(t))).status, 400, "another stay than the one quoted");
   assert.equal((await a.call("POST", "/v1/book", { method: "partner_link", offer: "a.b.c", ...STAY }, auth(t))).status, 400);
+  const altered = (await quote()).split(".");
+  altered[1] = Buffer.from(JSON.stringify({ ...payloadOf(altered.join(".")), price: { currency: "USD", agent_total: 1, minor_unit: true, exact: true, adjustments: [] } })).toString("base64url");
+  assert.equal((await a.call("POST", "/v1/book", { method: "partner_link", offer: altered.join("."), ...STAY }, auth(t))).status, 400, "an offer changed after it was signed");
   assert.equal((await a.call("POST", "/v1/book", { method: "partner_link", offer: await quote(), ...STAY }, { ...auth(t), "bizplug-signature": "" })).status, 401, "booking calls are always signed");
   assert.ok(!JSON.stringify(a.hospitable.calls.slice(before)).includes("ana@example.com"), "a guest's details never reach Hospitable from here");
+  assert.ok(!a.watched.text().includes("ana@example.com") && !a.watched.text().includes("Ana Maria"), "and are kept nowhere");
   const stale = await quote();
   a.advance(11 * 60_000);
   assert.equal((await a.call("POST", "/v1/book", { method: "partner_link", offer: stale, ...STAY }, auth(t))).status, 400);
@@ -364,25 +480,51 @@ test("book: partner_link answers the quote's link; nothing else is offered; stal
   for (const [m, p] of [["GET", "/v1/book/abc"], ["DELETE", "/v1/book/abc"], ["POST", "/v1/book/abc/confirm"]]) assert.equal((await a.call(m, p, m === "POST" ? {} : undefined, auth(t))).status, 404, "no holds in this adapter");
 });
 
-test("/go: only to Hospitable's booking link of a stored quote, and not after the business disconnects", async () => {
-  const a = makeApp();
+test("/go: only to Hospitable's booking link of a quote this adapter made, for a day, and not after the business disconnects", async () => {
+  const hospitable = fakeHospitable();
+  const deployment = secrets();
+  const a = makeApp(hospitable, deployment);
   const t = await a.connect();
   const q = (await a.call("POST", "/v1/quote", STAY, auth(t))).json.offer.offer;
   const go = new URL(q.booking.direct_booking_url).pathname;
   assert.equal((await a.browse(go)).status, 302);
   assert.equal((await a.browse("/go/00000000-0000-4000-8000-000000000000")).status, 404);
+  assert.equal((await a.browse(`/go/${"A".repeat(120)}`)).status, 404);
   assert.equal((await a.browse(`${go}?next=https://evil.example`)).location, fixture("quote.json").data.booking_url, "nothing in the address decides where");
-  const o = (await a.store.offer(q.offer_id))!;
-  await a.store.putOffer({ ...o, bookingUrl: "https://evil.example/phish" });
-  assert.equal((await a.browse(go)).status, 404, "a stored URL on another host is refused");
-  await a.store.putOffer(o);
-  a.advance(25 * 3600_000);
-  assert.equal((await a.browse(go)).status, 404, "kept one day");
+  // Nobody else can make a link: one character changed is not a link, and neither is the offer's id.
+  const id = go.slice(go.lastIndexOf("/") + 1);
+  for (const at of [0, 8, Math.floor(id.length / 2), id.length - 1]) {
+    const changed = id.slice(0, at) + (id[at] === "A" ? "B" : "A") + id.slice(at + 1);
+    assert.equal((await a.browse(`/go/${changed}`)).status, 404, String(at));
+  }
+  assert.equal((await a.browse(`/go/${q.offer_id}`)).status, 404);
+  // Another deployment's link is not this one's.
+  const stranger = makeApp(hospitable);
+  assert.equal((await stranger.browse(go)).status, 404);
+  // Even a link this adapter sealed is looked at again when the guest opens it: only on to a host it forwards to now.
+  const conn = a.kit.tokens.open(t)!;
+  const elsewhere = a.kit.links.mint(conn, "https://evil.example/phish", a.clock() + 3600_000);
+  assert.equal((await a.browse(elsewhere)).status, 404, "a link to another host is refused");
+  assert.equal((await a.browse(a.kit.links.mint(conn, "http://booking.hospitable.com/book/1", a.clock() + 3600_000))).status, 404, "http");
+  assert.equal((await a.browse(a.kit.links.mint(conn, "https://booking.hospitable.com:8443/book/1", a.clock() + 3600_000))).status, 404, "a port");
+  assert.equal((await a.browse(a.kit.links.mint(conn, "https://booking.hospitable.com/book/1", a.clock() + 3600_000))).status, 302);
+  // A host taken out of HOSPITABLE_BOOKING_HOSTS is not forwarded to any more, also for links made before.
+  const wide = makeApp(fakeHospitable({ quote: { data: { ...fixture("quote.json").data, booking_url: "https://stays.example/book/1" } } }), { ...deployment, HOSPITABLE_BOOKING_HOSTS: "booking.hospitable.com stays.example" });
+  const theirs = (await wide.call("POST", "/v1/quote", STAY, auth(t))).json.offer.offer.booking.direct_booking_url as string;
+  assert.equal((await wide.browse(theirs)).location, "https://stays.example/book/1");
+  assert.equal((await a.browse(theirs)).status, 404);
+
+  a.advance(23 * 3600_000);
+  assert.equal((await a.browse(go)).status, 302, "still answers after the 10-minute offer");
+  a.advance(2 * 3600_000);
+  assert.equal((await a.browse(go)).status, 404, "for one day");
   const fresh = (await a.call("POST", "/v1/quote", { ...STAY, check_in: "2027-03-22", check_out: "2027-03-25" }, auth(t))).json.offer.offer;
   const go2 = new URL(fresh.booking.direct_booking_url).pathname;
   assert.equal((await a.browse(go2)).status, 302);
   assert.deepEqual((await a.call("DELETE", "/v1/connect", undefined, auth(t))).json, { ok: true });
-  assert.equal((await a.browse(go2)).status, 404, "after disconnecting, the link is dead");
+  const gone = await a.browse(go2);
+  assert.equal(gone.status, 404, "after disconnecting, the link is dead");
+  assert.match(gone.text, /expired/);
   assert.equal((await a.call("GET", "/v1/units", undefined, auth(t))).status, 401, "and so is the token");
 });
 
@@ -403,14 +545,19 @@ test("properties are cached 5 minutes per connection; status reads them again", 
 
 test("the adapter under a path: base_url with a path serves the same calls there and nowhere else", async () => {
   const a = makeApp(fakeHospitable(), { ADAPTER_BASE_URL: "https://stay.example/hospitable" });
-  const body = JSON.stringify({ fields: { access_token: "pat-good" } });
+  const body = JSON.stringify({ fields: { access_token: PAT } });
   const sig = bizplugSignature("POST", "/v1/connect", body, { aud: "https://stay.example/hospitable", htu: "https://stay.example/hospitable/v1/connect" });
   const r = await a.handle(new Request("http://localhost/hospitable/v1/connect", { method: "POST", headers: { "bizplug-signature": sig }, body }));
   assert.equal(r.status, 200);
   const t = (await r.json()).connection_token;
-  assert.equal((await a.handle(new Request("http://localhost/hospitable/v1/units", { headers: auth(t) }))).status, 200);
-  assert.equal((await a.handle(new Request("http://localhost/v1/units", { headers: auth(t) }))).status, 404);
-  assert.equal((await a.handle(new Request("http://localhost/hospitablex/v1/units", { headers: auth(t) }))).status, 404);
+  const units = (path: string) => a.handle(new Request(`http://localhost${path}`, { headers: { ...auth(t), "bizplug-signature": bizplugSignature("GET", "/v1/units", "", {}, undefined, { base: "https://stay.example/hospitable" }) } }));
+  assert.equal((await units("/hospitable/v1/units")).status, 200);
+  assert.equal((await units("/v1/units")).status, 404);
+  assert.equal((await units("/hospitablex/v1/units")).status, 404);
   assert.equal((await a.handle(new Request("http://localhost/hospitable/.well-known/jwks.json"))).status, 200);
   assert.equal((await a.handle(new Request("http://localhost/other/.well-known/jwks.json"))).status, 404);
+  // A quote's link is under the path too.
+  const q = await a.call("POST", "/v1/quote", STAY, auth(t));
+  assert.match(q.json.offer.offer.booking.direct_booking_url, /^https:\/\/stay\.example\/hospitable\/go\/[A-Za-z0-9_-]{40,}$/);
+  assert.equal((await a.browse(q.json.offer.offer.booking.direct_booking_url)).status, 302);
 });

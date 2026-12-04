@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { auth, BASE, fakeLodgify, lodgifyError, makeApp, STAY, type Period } from "./helpers.ts";
+import { auth, BASE, fakeLodgify, lodgifyError, makeApp, secrets, STAY, type Period } from "./helpers.ts";
 
 const GUEST = { name: "Ana Maria Silva", email: "ana@example.com", phone: "+351 912 345 678" };
 const PAGE = "https://casa.example/book?in={check_in}&out={check_out}&g={guests}&u={unit}&p={property_id}";
@@ -10,62 +10,82 @@ async function quoted(app: ReturnType<typeof makeApp>, fields: Record<string, st
   const token = await app.connect(fields);
   const q = await app.call("POST", "/v1/quote", STAY, auth(token));
   assert.equal(q.json.state, "quoteable");
-  return { token, jws: q.json.offer.signature.jws as string, offerId: q.json.offer.offer.offer_id as string };
+  return { token, jws: q.json.offer.signature.jws as string, offerId: q.json.offer.offer.offer_id as string, link: q.json.offer.offer.booking.direct_booking_url as string };
 }
+const REQUEST_ID = /^[A-Za-z0-9_-]{23,128}$/;
+const enquiriesSent = (l: ReturnType<typeof fakeLodgify>) => l.calls.filter((x) => x.method === "POST" && x.path === "/v1/reservation/enquiry").length;
 const bookBody = (jws: string, method: string, over: Record<string, unknown> = {}) => ({ method, offer: jws, ...STAY, guest: GUEST, ...over });
 
 // ---------------------------------------------------------------- partner_link
 
 test("partner_link answers the adapter's own link, which forwards to the business's page", async () => {
   const app = makeApp();
-  const { token, jws, offerId } = await quoted(app, { booking_url: PAGE });
+  const { token, jws, link } = await quoted(app, { booking_url: PAGE });
   const r = await app.call("POST", "/v1/book", bookBody(jws, "partner_link", { guest: undefined }), auth(token));
-  assert.deepEqual(r.json, { state: "redirect", url: `${BASE}/go/${offerId}` });
-  const go = await app.browse(`/go/${offerId}`);
+  // The link is the one the signed offer carries: on the adapter's own address, so BizPlug accepts it.
+  assert.deepEqual(r.json, { state: "redirect", url: link });
+  assert.ok(link.startsWith(`${BASE}/go/`));
+  const go = await app.browse(link);
   assert.equal(go.status, 302);
   assert.equal(go.location, "https://casa.example/book?in=2027-03-12&out=2027-03-14&g=3&u=501-901&p=501");
   assert.equal(app.lodgify.to("/v1/reservation/").length, 0, "nothing is created in Lodgify");
+  assert.deepEqual(app.watched.keys(), [], "and nothing is kept by the adapter");
 });
 
 test("a booking page without placeholders is opened as it is", async () => {
   const app = makeApp();
-  const { offerId } = await quoted(app, { booking_url: "https://casa.example/reserve" });
-  assert.equal((await app.browse(`/go/${offerId}`)).location, "https://casa.example/reserve");
+  const { link } = await quoted(app, { booking_url: "https://casa.example/reserve" });
+  assert.equal((await app.browse(link)).location, "https://casa.example/reserve");
 });
 
-test("the link stops when the business disconnects, when the offer is unknown, and after a day", async () => {
+test("the link stops when the business disconnects, when it is not the adapter's own, and after a day", async () => {
   const app = makeApp();
-  const { token, offerId } = await quoted(app, { booking_url: PAGE });
+  const { token, link } = await quoted(app, { booking_url: PAGE });
   assert.equal((await app.browse("/go/00000000-0000-4000-8000-000000000000")).status, 404);
   assert.equal((await app.browse("/go/not-an-id")).status, 404);
+  assert.equal((await app.browse(`/go/${"A".repeat(120)}`)).status, 404);
   app.advance(23 * 3600_000);
-  assert.equal((await app.browse(`/go/${offerId}`)).status, 302, "still answers after the 10-minute offer");
+  assert.equal((await app.browse(link)).status, 302, "still answers after the 10-minute offer");
   app.advance(2 * 3600_000);
-  assert.equal((await app.browse(`/go/${offerId}`)).status, 404);
+  assert.equal((await app.browse(link)).status, 404);
+  assert.ok(token);
 
   const other = makeApp();
   const b = await quoted(other, { booking_url: PAGE });
   await other.call("DELETE", "/v1/connect", undefined, auth(b.token));
-  const gone = await other.browse(`/go/${b.offerId}`);
+  const gone = await other.browse(b.link);
   assert.equal(gone.status, 404);
   assert.match(gone.text, /expired/);
 });
 
-test("the link never leaves the host the business saved", async () => {
-  const app = makeApp();
-  const { offerId } = await quoted(app, { booking_url: PAGE });
-  const o = (await app.store.offer(offerId))!;
-  await app.store.putOffer({ ...o, bookingUrl: "https://evil.example/phish" });
+test("only the adapter can make a link, and a link made by any instance is forwarded by any other", async () => {
+  const lodgify = fakeLodgify();
+  const deployment = secrets();
+  const app = makeApp(lodgify, deployment);
+  const { link, offerId } = await quoted(app, { booking_url: PAGE });
+  // A second instance of the deployment, which never saw the quote and shares no store, forwards the guest.
+  const elsewhere = makeApp(lodgify, deployment);
+  assert.equal((await elsewhere.browse(link)).location, "https://casa.example/book?in=2027-03-12&out=2027-03-14&g=3&u=501-901&p=501");
+  // One character changed, anywhere in it: not a link.
+  const id = link.slice(link.lastIndexOf("/") + 1);
+  for (const at of [0, 8, Math.floor(id.length / 2), id.length - 1]) {
+    const changed = id.slice(0, at) + (id[at] === "A" ? "B" : "A") + id.slice(at + 1);
+    assert.equal((await app.browse(`/go/${changed}`)).status, 404, String(at));
+  }
+  // Something else the adapter sealed (the offer's id) is not a link either: each use has its own key.
   assert.equal((await app.browse(`/go/${offerId}`)).status, 404);
-  await app.store.putOffer({ ...o, bookingUrl: "http://casa.example/book" });
-  assert.equal((await app.browse(`/go/${offerId}`)).status, 404);
+  // Another deployment's link is not this one's.
+  const stranger = makeApp(lodgify);
+  assert.equal((await stranger.browse(link)).status, 404);
+  const theirs = await quoted(stranger, { booking_url: "https://evil.example/phish" });
+  assert.equal((await app.browse(theirs.link)).status, 404);
 });
 
 test("a placeholder cannot change the address: values are encoded", async () => {
   const app = makeApp();
   const token = await app.connect({ booking_url: "https://casa.example/{unit}/book#{check_in}" });
   const q = await app.call("POST", "/v1/quote", STAY, auth(token));
-  const go = await app.browse(`/go/${q.json.offer.offer.offer_id}`);
+  const go = await app.browse(q.json.offer.offer.booking.direct_booking_url);
   assert.equal(go.location, "https://casa.example/501-901/book#2027-03-12");
 });
 
@@ -82,10 +102,12 @@ test("partner_link is refused when the business gave no booking page", async () 
 test("host_confirms puts one enquiry in the host's Lodgify inbox", async () => {
   const lodgify = fakeLodgify();
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
+  const { token, jws } = await quoted(app);
   const r = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
-  // The request's id is the adapter's own (the offer's), not Lodgify's enquiry number.
-  assert.deepEqual(r.json, { state: "requested", id: offerId });
+  assert.equal(r.json.state, "requested");
+  // The request's id is the adapter's own: Lodgify's enquiry number with a tag made for this connection.
+  assert.match(r.json.id, REQUEST_ID);
+  assert.notEqual(r.json.id, "7001");
   const sent = lodgify.calls.filter((c) => c.method === "POST" && c.path === "/v1/reservation/enquiry");
   assert.equal(sent.length, 1);
   assert.deepEqual(sent[0].body, {
@@ -97,22 +119,56 @@ test("host_confirms puts one enquiry in the host's Lodgify inbox", async () => {
     guest: { guest_name: { first_name: "Ana Maria", last_name: "Silva" }, email: "ana@example.com", phone: "+351 912 345 678" },
     source_text: "BizPlug plug-in: booking request. Quoted 293.05 EUR for 2027-03-12 to 2027-03-14.",
   });
-  // Nothing of the guest is kept by the adapter.
-  const kept = JSON.stringify(await app.store.booking(offerId));
-  assert.equal((await app.store.booking(offerId))!.enquiryId, 7001);
-  assert.ok(!kept.includes("Ana") && !kept.includes("ana@example.com") && !kept.includes("912"));
+  // All the adapter keeps is that this quote became that request: nothing of the guest, the stay or the price.
+  const kept = app.watched.keys();
+  assert.equal(kept.length, 1);
+  assert.match(kept[0], /^request:[A-Za-z0-9_-]{22}$/);
+  assert.deepEqual([...app.watched.kept.values()].filter((v) => v !== "1"), [r.json.id]);
+  const text = app.watched.text();
+  for (const word of ["Ana", "ana@example.com", "912", "2027-03-12", "29305", "lodgify-key"]) assert.ok(!text.includes(word), word);
+});
+
+test("a request made by one instance is answered by any other, with nothing kept about it", async () => {
+  const lodgify = fakeLodgify();
+  const deployment = secrets();
+  const a = makeApp(lodgify, deployment);
+  const { token, jws } = await quoted(a);
+  // The quote came from one instance; another one, with its own memory and an empty store, books it.
+  const b = makeApp(lodgify, deployment);
+  const r = await b.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
+  assert.equal(r.json.state, "requested");
+  // And a third, which saw neither the quote nor the booking, says how the request stands.
+  const c = makeApp(lodgify, deployment);
+  assert.deepEqual((await c.call("GET", `/v1/book/${r.json.id}`, undefined, auth(token))).json, { state: "requested", id: r.json.id });
+  assert.equal(enquiriesSent(lodgify), 1);
+});
+
+test("with a shared store, the same quote sent to two instances makes one enquiry", async () => {
+  const lodgify = fakeLodgify();
+  const deployment = secrets();
+  const a = makeApp(lodgify, deployment);
+  const b = makeApp(lodgify, deployment, undefined, { store: a.store });
+  const { token, jws } = await quoted(a);
+  const [ra, rb] = await Promise.all([a.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token)), b.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))]);
+  // One made it; the other is told to come back, and then gets the same request.
+  assert.deepEqual([ra.status, rb.status].sort(), [200, 503]);
+  const id = (ra.status === 200 ? ra : rb).json.id;
+  assert.deepEqual((await b.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json, { state: "requested", id });
+  assert.deepEqual((await a.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json, { state: "requested", id });
+  assert.equal(enquiriesSent(lodgify), 1);
 });
 
 test("the same quote booked twice makes one enquiry, also after the quote's ten minutes", async () => {
   const lodgify = fakeLodgify();
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
+  const { token, jws } = await quoted(app);
   const a = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
   const b = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
   app.advance(30 * 60_000);
   const c = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
-  assert.deepEqual([a.json.id, b.json.id, c.json.id], [offerId, offerId, offerId]);
-  assert.equal(lodgify.calls.filter((x) => x.method === "POST" && x.path === "/v1/reservation/enquiry").length, 1);
+  assert.match(a.json.id, REQUEST_ID);
+  assert.deepEqual([b.json, c.json], [a.json, a.json]);
+  assert.equal(enquiriesSent(lodgify), 1);
 });
 
 test("two calls at the same moment make one enquiry", async () => {
@@ -120,16 +176,17 @@ test("two calls at the same moment make one enquiry", async () => {
   const gate = new Promise<void>((r) => (release = r));
   const lodgify = fakeLodgify({ on: async (c) => { if (c.method === "POST" && c.path === "/v1/reservation/enquiry") await gate; return undefined; } });
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
+  const { token, jws } = await quoted(app);
   const first = app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
   await new Promise((r) => setTimeout(r, 20));
   const second = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
   assert.equal(second.status, 503);
   assert.equal(second.headers.get("retry-after"), "5");
   release();
-  assert.deepEqual((await first).json, { state: "requested", id: offerId });
-  assert.deepEqual((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json, { state: "requested", id: offerId });
-  assert.equal(lodgify.calls.filter((x) => x.method === "POST" && x.path === "/v1/reservation/enquiry").length, 1);
+  const made = (await first).json;
+  assert.equal(made.state, "requested");
+  assert.deepEqual((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json, made);
+  assert.equal(enquiriesSent(lodgify), 1);
 });
 
 test("a one-word name is sent as a first name, and the phone is optional", async () => {
@@ -160,7 +217,7 @@ test("Lodgify refusing the enquiry answers 503 or 409, and the quote can be trie
   let refuse: number | string | null = 940;
   const lodgify = fakeLodgify({ on: (c) => (c.method === "POST" && c.path === "/v1/reservation/enquiry" && refuse !== null ? lodgifyError(400, refuse) : undefined) });
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
+  const { token, jws } = await quoted(app);
   const a = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
   assert.equal(a.status, 503);
   refuse = "PropertyNotAvailable";
@@ -168,21 +225,23 @@ test("Lodgify refusing the enquiry answers 503 or 409, and the quote can be trie
   assert.equal(b.status, 409);
   refuse = null;
   const c = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
-  assert.deepEqual(c.json, { state: "requested", id: offerId });
+  assert.equal(c.json.state, "requested");
+  assert.match(c.json.id, REQUEST_ID);
 });
 
 test("when Lodgify does not answer, the quote waits two minutes before it may be sent again", async () => {
   let down = true;
   const lodgify = fakeLodgify({ on: (c) => { if (down && c.method === "POST" && c.path === "/v1/reservation/enquiry") throw new Error("timeout"); return undefined; } });
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
+  const { token, jws } = await quoted(app);
   assert.equal((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).status, 503);
   down = false;
   const soon = await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token));
   assert.equal(soon.status, 503, "the first request may have reached Lodgify");
   assert.equal(lodgify.calls.filter((x) => x.method === "POST").length, 1);
   app.advance(2 * 60_000 + 1000);
-  assert.deepEqual((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json, { state: "requested", id: offerId });
+  assert.equal((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json.state, "requested");
+  assert.equal(lodgify.calls.filter((x) => x.method === "POST").length, 2);
 });
 
 test("an answer that does not say whether the enquiry exists keeps the quote from being sent twice", async () => {
@@ -202,10 +261,10 @@ test("when the availability check fails before anything was sent, the quote can 
   let down = true;
   const lodgify = fakeLodgify({ on: (c) => { if (down && c.path.startsWith("/v1/availability/") && c.query.get("periodEnd") === "2027-03-14") throw new Error("timeout"); return undefined; } });
   const app = makeApp(lodgify);
-  const { token, jws, offerId } = await quoted(app);
+  const { token, jws } = await quoted(app);
   assert.equal((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).status, 503);
   down = false;
-  assert.deepEqual((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json, { state: "requested", id: offerId });
+  assert.equal((await app.call("POST", "/v1/book", bookBody(jws, "host_confirms"), auth(token))).json.state, "requested");
 });
 
 test("book checks the offer, the stay, the guest and the signature", async () => {
@@ -229,9 +288,21 @@ test("book checks the offer, the stay, the guest and the signature", async () =>
   const unsigned = await app.handle(new Request("http://localhost/v1/book", { method: "POST", headers: auth(token), body: JSON.stringify(bookBody(jws, "host_confirms")) }));
   assert.equal(unsigned.status, 401);
 
-  // Another business's token cannot use this quote.
+  // Another business's token cannot use this quote: the offer names, sealed, the connection it was made for.
   const other = await app.connect();
-  assert.equal((await book({}, auth(other))).status, 400);
+  const theirs = await book({}, auth(other));
+  assert.equal(theirs.status, 400);
+  assert.match(theirs.json.error.message, /not a quote for this connection/);
+  // A signed answer that is not a quote (the stay was unavailable) cannot be booked.
+  const full = makeApp(fakeLodgify({ periods: (from, to) => [closed(from, to)] }));
+  const t2 = await full.connect();
+  const no = await full.call("POST", "/v1/quote", STAY, auth(t2));
+  assert.equal(no.json.state, "unavailable");
+  assert.equal((await full.call("POST", "/v1/book", bookBody(no.json.offer.signature.jws, "host_confirms"), auth(t2))).status, 400);
+  // An offer signed by another deployment's key is nobody's quote here.
+  const stranger = makeApp();
+  const s = await quoted(stranger);
+  assert.equal((await book({ offer: s.jws })).status, 400);
 
   app.advance(11 * 60_000);
   const late = await book({});

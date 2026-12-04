@@ -1,4 +1,4 @@
-/** Pure transforms from Guesty's shapes to stay/1's (docs/stay-contract.md §4 to §6). No I/O here. */
+/** Pure transforms from Guesty's shapes to stay/1's (integrations/stay-1.md §4 to §6). No I/O here. */
 import { toMinor } from "./money.ts";
 import type { GuestyDay, GuestyListing, GuestyMoney, GuestyQuote } from "./guesty.ts";
 
@@ -6,8 +6,12 @@ const DAY_MS = 86_400_000;
 export const UNIT_ID = /^[A-Za-z0-9._-]{1,64}$/;
 export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export const dayNo = (s: string) => (DATE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) ? Date.parse(`${s}T00:00:00Z`) / DAY_MS : NaN);
 export const isoDay = (n: number) => new Date(n * DAY_MS).toISOString().slice(0, 10);
+/** The day's number, or NaN for anything that is not a date: 2027-02-30 is read by some runtimes as 2 March. */
+export const dayNo = (s: string) => {
+  const n = DATE.test(s) ? Date.parse(`${s}T00:00:00Z`) / DAY_MS : NaN;
+  return !Number.isNaN(n) && isoDay(n) === s ? n : NaN;
+};
 
 /** Plain text, one paragraph, no markup: BizPlug draws it as text anyway. */
 const text = (v: unknown, max: number) =>
@@ -22,14 +26,18 @@ const httpsUrl = (v: unknown) => {
   }
 };
 
+/** A list from Guesty, or nothing when it is not one: one odd value in one listing must not stop the others. */
+const listOf = <T>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
+
 export function toUnit(l: GuestyListing) {
-  const photos = (l.pictures ?? []).map((p) => httpsUrl(p.original ?? p.large ?? p.regular)).filter((u): u is string => !!u).slice(0, 10);
-  const amenities = (l.amenities ?? []).map((a) => text(a, 40)).filter(Boolean).slice(0, 40);
+  const photos = listOf(l.pictures).map((p) => httpsUrl(p?.original ?? p?.large ?? p?.regular)).filter((u): u is string => !!u).slice(0, 10);
+  const amenities = listOf(l.amenities).map((a) => text(a, 40)).filter(Boolean).slice(0, 40);
   const description = text(l.publicDescription?.summary, 1000);
+  const sleeps = Number(l.accommodates);
   return {
     id: l._id,
     name: text(l.title, 120) || text(l.nickname, 120) || "Listing",
-    max_guests: Math.max(1, Math.floor(l.accommodates ?? 1)),
+    max_guests: Math.max(1, Math.floor(Number.isFinite(sleeps) ? sleeps : 1)),
     ...(Number.isInteger(l.bedrooms) && l.bedrooms! >= 0 ? { bedrooms: l.bedrooms } : {}),
     ...(typeof l.bathrooms === "number" && l.bathrooms >= 0 ? { bathrooms: l.bathrooms } : {}),
     ...(description ? { description } : {}),
@@ -123,7 +131,7 @@ export function pickRatePlan(q: GuestyQuote) {
 
 /** Listing terms as VRP rules, only what Guesty states. No refund schedule: Guesty names a policy, not its rows. */
 export function rulesOf(l: GuestyListing) {
-  const lower = (xs: string[] | undefined) => (xs ?? []).map((x) => x.toLowerCase());
+  const lower = (xs: string[] | undefined) => listOf(xs).filter((x) => typeof x === "string").map((x) => x.toLowerCase());
   const pets = lower(l.amenities).some((a) => /pets? (allowed|friendly)|pet-friendly/.test(a)) ? "allowed" : lower(l.amenitiesNotIncluded).some((a) => /pets?/.test(a)) ? "not allowed" : undefined;
   const time = (v: unknown) => (typeof v === "string" && /^\d{1,2}:\d{2}$/.test(v) ? v : undefined);
   const r = { check_in_time: time(l.defaultCheckInTime), check_out_time: time(l.defaultCheckOutTime), pets };

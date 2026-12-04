@@ -1,22 +1,17 @@
 /**
- * Guesty Open API client (https://open-api-docs.guesty.com), one per connection.
+ * Guesty Open API client (https://open-api-docs.guesty.com), and the keeping of its access tokens.
  *
  * Tokens: OAuth2 client credentials at /oauth2/token, scope open-api. A token lives 24 hours and Guesty issues at
- * most five per client id per 24 hours, so the token is kept in the store (shared by every instance of the
- * adapter), reused until 5 minutes before it expires, and concurrent refreshes in one process share one request.
- * A 401 that is about the token is retried once with a new token, and never more than once every 10 minutes, so a
- * misbehaving account cannot burn the day's tokens. (msg2ai-server's Guesty sync read a stored token with no expiry
- * check and failed silently once it lapsed: PMS_INTEGRATIONS_SUMMARY.md §7.1. Not repeated here.)
+ * most five per client id per 24 hours. So a connection's token is asked for once and kept: sealed in the store that
+ * every instance of the adapter shares, reused until 5 minutes before it ends, and renewed by one instance at a
+ * time, with one request however many calls wait for it. A 401 that is about the token is retried once with a new
+ * token, and never more than once every 10 minutes, so a misbehaving account cannot burn the day's tokens.
+ * A process reads the store for a connection once, then uses what it holds until that token ends or is refused.
  *
  * Guesty answers 401 for some business refusals too (a quote for dates the calendar does not allow), so a 401 is
  * treated as a token problem only when its body says so (isTokenError).
  */
-import { AdapterError } from "./errors.ts";
-import { open, seal } from "./seal.ts";
-import type { Config } from "./config.ts";
-import type { Connection, Store } from "./store.ts";
-
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal; redirect?: "manual" }) => Promise<Response>;
+import { AdapterError, type FetchLike } from "../../kit/src/index.ts";
 
 export class GuestyError extends Error {
   readonly status: number;
@@ -30,10 +25,31 @@ export class GuestyError extends Error {
   }
 }
 
+/** Guesty's rate limit (429): it did nothing with the request. */
+export class GuestyRateLimited extends AdapterError {
+  constructor(retryAfter: number) {
+    super("upstream_unavailable", "Guesty's rate limit was reached; try again shortly.", retryAfter);
+  }
+}
+
+/** A call that failed before anything was sent to Guesty's API: there was no access token to send it with. */
+export class NotSent extends AdapterError {}
+
 const REFRESH_EARLY_MS = 5 * 60_000;
 const MIN_FORCED_REFRESH_MS = 10 * 60_000;
 const READ_TIMEOUT_MS = 7_000;
 const WRITE_TIMEOUT_MS = 15_000;
+/** How long one instance may take to ask Guesty for a token before another may try. */
+const RENEW_CLAIM_MS = 15_000;
+/** How long a call waits for another instance's new token before it answers "try again". */
+const RENEW_WAIT_MS = 5_000;
+const RENEW_POLL_MS = 250;
+/** Tokens held in this process, at most. */
+const MAX_CACHED = 5_000;
+/** A reservation id that fits in a booking id: Guesty's are 24 letters and digits. */
+const RESERVATION_ID = /^[A-Za-z0-9_-]{1,40}$/;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const retryAfterOf = (res: Response) => {
   const v = res.headers.get("retry-after");
@@ -61,10 +77,10 @@ export function isTokenError(body: unknown): boolean {
 }
 
 /** Exchanges a client id and secret for a token. Each call counts against Guesty's five tokens a day. */
-export async function requestToken(fetchImpl: FetchLike, cfg: Config, clientId: string, clientSecret: string): Promise<{ token: string; expiresIn: number }> {
+export async function requestToken(fetchImpl: FetchLike, tokenUrl: string, clientId: string, clientSecret: string): Promise<{ token: string; expiresIn: number }> {
   let res: Response;
   try {
-    res = await fetchImpl(cfg.guestyTokenUrl, {
+    res = await fetchImpl(tokenUrl, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
       body: new URLSearchParams({ grant_type: "client_credentials", scope: "open-api", client_id: clientId, client_secret: clientSecret }).toString(),
@@ -77,72 +93,202 @@ export async function requestToken(fetchImpl: FetchLike, cfg: Config, clientId: 
   if (res.status === 429) throw new AdapterError("upstream_unavailable", "Guesty's limit of new access tokens for this client id is reached; it resets within 24 hours.", retryAfterOf(res) ?? 3600);
   if (res.status === 400 || res.status === 401 || res.status === 403) throw new GuestyError(res.status, await bodyOf(res));
   if (!res.ok) throw new AdapterError("upstream_unavailable", `Guesty's token service answered ${res.status}.`, retryAfterOf(res));
-  const json = (await res.json()) as { access_token?: string; expires_in?: number };
-  if (!json.access_token) throw new AdapterError("upstream_unavailable", "Guesty's token answer had no token.");
-  return { token: json.access_token, expiresIn: json.expires_in ?? 86_400 };
+  const json = (await res.json().catch(() => null)) as { access_token?: string; expires_in?: number } | null;
+  if (typeof json?.access_token !== "string" || !json.access_token) throw new AdapterError("upstream_unavailable", "Guesty's token answer had no token.");
+  const expiresIn = typeof json.expires_in === "number" && json.expires_in > 0 ? json.expires_in : 86_400;
+  return { token: json.access_token, expiresIn };
 }
 
-const inflight = new Map<string, Promise<string>>();
+/** An access token as it is kept: the token, when it ends and when Guesty gave it (ms). */
+export type Access = { token: string; expiresAt: number; at: number };
 
-export type GuestyDeps = { cfg: Config; store: Store; fetch: FetchLike; now?: () => number };
+/** What the keeping of tokens needs from the store. app.ts gives it: the token sealed, under the connection's id. */
+export type TokenShelf = {
+  read(connectionId: string): Promise<Access | null>;
+  write(connectionId: string, access: Access, ttlMs: number): Promise<void>;
+  /** True for one caller among every instance, for `ms`: the one that may ask Guesty for a token. */
+  claim(connectionId: string, ms: number): Promise<boolean>;
+  release(connectionId: string): Promise<void>;
+  forget(connectionId: string): Promise<void>;
+  /** The connection was disconnected, as the store says it right now. */
+  removed(connectionId: string): Promise<boolean>;
+};
 
+/** Whose token: the connection's id and the credentials the business gave. */
+export type Credentials = { id: string; clientId: string; clientSecret: string };
+
+export type TokenDeps = {
+  tokenUrl: string;
+  fetch: FetchLike;
+  now: () => number;
+  shelf: TokenShelf;
+  /** For the log. */
+  name: string;
+  /** The wait between two looks at the store while another instance renews. Real time unless a test gives its own. */
+  sleep?: (ms: number) => Promise<void>;
+};
+
+/** The access tokens of every connection this process serves. */
+export class GuestyTokens {
+  private readonly deps: TokenDeps;
+  /** The token each connection last used here: no look at the store while it is good. */
+  private readonly cache = new Map<string, Access>();
+  /** The renewals under way in this process, by connection id and the token that was refused. */
+  private readonly renewing = new Map<string, Promise<Access>>();
+
+  constructor(deps: TokenDeps) {
+    this.deps = deps;
+  }
+
+  private usable(a: Access, refused: string | undefined) {
+    return a.token !== refused && a.expiresAt - REFRESH_EARLY_MS > this.deps.now();
+  }
+
+  /** Holds a token in this process only (the one connecting was checked with, before there is a connection). */
+  hold(connectionId: string, access: Access): Access {
+    // Oldest out first: the map never holds more than MAX_CACHED.
+    this.cache.delete(connectionId);
+    if (this.cache.size >= MAX_CACHED) this.cache.delete(this.cache.keys().next().value!);
+    this.cache.set(connectionId, access);
+    return access;
+  }
+
+  /** Drops what this process holds for a connection. */
+  drop(connectionId: string) {
+    this.cache.delete(connectionId);
+  }
+
+  /** Keeps a token Guesty just gave: in this process, and sealed in the store for every instance. */
+  async keep(connectionId: string, access: Access): Promise<Access> {
+    this.hold(connectionId, access);
+    const ttl = Math.max(1_000, access.expiresAt - this.deps.now());
+    for (let tries = 0; tries < 2; tries++) {
+      try {
+        await this.deps.shelf.write(connectionId, access, ttl);
+        return access;
+      } catch {
+        // Tried once more below.
+      }
+    }
+    // Never the token itself. This process still holds it; another instance will ask Guesty for one of its own.
+    console.error(`${this.deps.name}: Guesty's access token could not be written to the store`);
+    return access;
+  }
+
+  /** Forgets a connection's token everywhere (the business disconnected). */
+  async forget(connectionId: string): Promise<void> {
+    this.drop(connectionId);
+    await this.deps.shelf.forget(connectionId);
+  }
+
+  /** A token to call Guesty with. `refused` is the one Guesty just answered 401 to: another one is needed. */
+  async token(conn: Credentials, refused?: string): Promise<string> {
+    const held = this.cache.get(conn.id);
+    if (held && this.usable(held, refused)) return held.token;
+    // One renewal per connection in this process, however many calls wait for it.
+    const key = `${conn.id}|${refused ?? ""}`;
+    let running = this.renewing.get(key);
+    if (!running) {
+      running = this.renew(conn, refused).finally(() => this.renewing.delete(key));
+      this.renewing.set(key, running);
+    }
+    try {
+      return (await running).token;
+    } catch (e) {
+      if (e instanceof AdapterError) throw e;
+      // The store did not answer. No new token is asked for without it: that would spend the day's five unseen.
+      console.error(`${this.deps.name}: the store failed while Guesty's access token was looked up`, e instanceof Error ? e.name : typeof e);
+      throw new AdapterError("upstream_unavailable", "The adapter could not answer.");
+    }
+  }
+
+  /**
+   * A usable token: the one in the store, or a new one from Guesty. Among the instances that share the store one
+   * asks at a time, so a token that ends is replaced by one new token, not by one per instance.
+   */
+  private async renew(conn: Credentials, refused: string | undefined): Promise<Access> {
+    const { shelf } = this.deps;
+    const pause = this.deps.sleep ?? sleep;
+    // The store first: a process that starts, or one whose token another instance renewed, finds a good one there
+    // and writes nothing.
+    const found = await shelf.read(conn.id);
+    if (found && this.usable(found, refused)) return this.hold(conn.id, found);
+    for (let waited = 0; ; waited += RENEW_POLL_MS) {
+      if (await shelf.claim(conn.id, RENEW_CLAIM_MS)) {
+        try {
+          // Another instance may have renewed it meanwhile.
+          const kept = await shelf.read(conn.id);
+          if (kept && this.usable(kept, refused)) return this.hold(conn.id, kept);
+          return await this.ask(conn, kept, refused);
+        } finally {
+          await shelf.release(conn.id).catch(() => undefined);
+        }
+      }
+      // Another instance is asking Guesty: wait for what it saves.
+      if (waited >= RENEW_WAIT_MS) throw new AdapterError("upstream_unavailable", "Guesty's access for this connection is being renewed; try again shortly.", 5);
+      await pause(RENEW_POLL_MS);
+      const theirs = await shelf.read(conn.id);
+      if (theirs && this.usable(theirs, refused)) return this.hold(conn.id, theirs);
+    }
+  }
+
+  /** One new token from Guesty, kept. Only ever called by the one instance that holds the claim. */
+  private async ask(conn: Credentials, kept: Access | null, refused: string | undefined): Promise<Access> {
+    const { shelf, now } = this.deps;
+    if (refused !== undefined) {
+      // A token Guesty refuses although it is minutes old will not be cured by another one.
+      const last = Math.max(kept?.at ?? 0, this.cache.get(conn.id)?.at ?? 0);
+      if (last && now() - last < MIN_FORCED_REFRESH_MS) throw new AdapterError("unauthorized", "Guesty refused the saved access; reconnect the Guesty account.");
+    }
+    // Not for a connection that is gone: nobody would forget that token again, and it would cost one of the day's five.
+    if (await shelf.removed(conn.id)) throw new AdapterError("unauthorized", "This connection was removed.");
+    let t: { token: string; expiresIn: number };
+    try {
+      t = await requestToken(this.deps.fetch, this.deps.tokenUrl, conn.clientId, conn.clientSecret);
+    } catch (e) {
+      if (e instanceof GuestyError) throw new AdapterError("unauthorized", "Guesty refused the saved client id and secret; reconnect the Guesty account.");
+      throw e;
+    }
+    const access = await this.keep(conn.id, { token: t.token, expiresAt: now() + t.expiresIn * 1000, at: now() });
+    // Disconnected while Guesty was answering: written first and looked at after, so whichever instance came
+    // second removes it, and nothing of the connection stays.
+    if (await shelf.removed(conn.id).catch(() => false)) {
+      await this.forget(conn.id).catch(() => undefined);
+      throw new AdapterError("unauthorized", "This connection was removed.");
+    }
+    return access;
+  }
+}
+
+export type GuestyDeps = { api: string; fetch: FetchLike };
+
+/** One connection's calls to Guesty. `access` gives the token to call with; given a refused one, another. */
 export class GuestyClient {
   private readonly deps: GuestyDeps;
-  private conn: Connection;
-  constructor(deps: GuestyDeps, conn: Connection) {
+  private readonly access: (refused?: string) => Promise<string>;
+  private readonly listingIds: string[];
+
+  constructor(deps: GuestyDeps, access: (refused?: string) => Promise<string>, listingIds: string[]) {
     this.deps = deps;
-    this.conn = conn;
-  }
-
-  private now() {
-    return (this.deps.now ?? Date.now)();
-  }
-
-  /** A valid token: the stored one, else one new one shared by concurrent callers. */
-  async token(force = false): Promise<string> {
-    const { sealKey } = this.deps.cfg;
-    const stored = this.conn.guestyToken;
-    if (!force && stored && stored.expiresAt - REFRESH_EARLY_MS > this.now()) return open(stored.sealed, sealKey);
-    if (force && this.conn.lastTokenAt && this.now() - this.conn.lastTokenAt < MIN_FORCED_REFRESH_MS)
-      throw new AdapterError("unauthorized", "Guesty refused the saved access; reconnect the Guesty account.");
-    const running = inflight.get(this.conn.id);
-    if (running) return running;
-    const p = (async () => {
-      // Another instance may have refreshed it meanwhile.
-      const fresh = await this.deps.store.connection(this.conn.id);
-      if (!fresh) throw new AdapterError("unauthorized", "This connection was removed.");
-      if (!force && fresh.guestyToken && fresh.guestyToken.expiresAt - REFRESH_EARLY_MS > this.now()) {
-        this.conn = fresh;
-        return open(fresh.guestyToken.sealed, sealKey);
-      }
-      let t: { token: string; expiresIn: number };
-      try {
-        t = await requestToken(this.deps.fetch, this.deps.cfg, fresh.clientId, open(fresh.clientSecret, sealKey));
-      } catch (e) {
-        if (e instanceof GuestyError) throw new AdapterError("unauthorized", "Guesty refused the saved client id and secret; reconnect the Guesty account.");
-        throw e;
-      }
-      const patch = { guestyToken: { sealed: seal(t.token, sealKey), expiresAt: this.now() + t.expiresIn * 1000 }, lastTokenAt: this.now() };
-      await this.deps.store.updateConnection(this.conn.id, patch);
-      this.conn = { ...fresh, ...patch };
-      return t.token;
-    })();
-    inflight.set(this.conn.id, p);
-    try {
-      return await p;
-    } finally {
-      inflight.delete(this.conn.id);
-    }
+    this.access = access;
+    this.listingIds = listingIds;
   }
 
   /** One API call. Throws GuestyError for an answer Guesty refused, AdapterError for anything stay/1 can say. */
   async call<T>(method: string, path: string, body?: unknown, write = false): Promise<T> {
-    let retried = false;
+    /** The token Guesty refused on the first try. */
+    let refused: string | undefined;
     for (;;) {
-      const token = await this.token(retried);
+      let token: string;
+      try {
+        token = await this.access(refused);
+      } catch (e) {
+        // No token, so this try sent nothing, and a try before it was refused: Guesty did nothing with the call.
+        throw e instanceof AdapterError ? new NotSent(e.code, e.message, e.retryAfter) : e;
+      }
       let res: Response;
       try {
-        res = await this.deps.fetch(`${this.deps.cfg.guestyApi}/v1${path}`, {
+        res = await this.deps.fetch(`${this.deps.api}/v1${path}`, {
           method,
           headers: { authorization: `Bearer ${token}`, accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
           body: body === undefined ? undefined : JSON.stringify(body),
@@ -152,13 +298,21 @@ export class GuestyClient {
       } catch {
         throw new AdapterError("upstream_unavailable", "Guesty did not answer in time.");
       }
-      if (res.ok) return (res.status === 204 ? null : await res.json()) as T;
+      if (res.ok) {
+        if (res.status === 204) return null as T;
+        try {
+          return (await res.json()) as T;
+        } catch {
+          // Guesty took the call and what it said cannot be read: for a write, something may have been made.
+          throw new AdapterError("upstream_unavailable", "Guesty's answer could not be read.");
+        }
+      }
       const errBody = await bodyOf(res);
-      if (res.status === 401 && !retried && isTokenError(errBody)) {
-        retried = true;
+      if (res.status === 401 && refused === undefined && isTokenError(errBody)) {
+        refused = token;
         continue;
       }
-      if (res.status === 429) throw new AdapterError("upstream_unavailable", "Guesty's rate limit was reached; try again shortly.", retryAfterOf(res) ?? 60);
+      if (res.status === 429) throw new GuestyRateLimited(retryAfterOf(res) ?? 60);
       if (res.status >= 500) throw new AdapterError("upstream_unavailable", `Guesty answered ${res.status}.`, retryAfterOf(res));
       if ((res.status === 401 || res.status === 403) && isTokenError(errBody)) throw new AdapterError("unauthorized", "Guesty refused the saved access; reconnect the Guesty account.");
       throw new GuestyError(res.status, errBody);
@@ -171,7 +325,7 @@ export class GuestyClient {
     const out: GuestyListing[] = [];
     for (let skip = 0; skip < 500; skip += 100) {
       const q = new URLSearchParams({ limit: "100", skip: String(skip), fields });
-      if (this.conn.listingIds.length) q.set("ids", this.conn.listingIds.join(",")); // [verify] comma-separated ids
+      if (this.listingIds.length) q.set("ids", this.listingIds.join(",")); // [verify] comma-separated ids
       const page = await this.call<unknown>("GET", `/listings?${q}`);
       const results = Array.isArray(page) ? page : ((page as { results?: GuestyListing[] })?.results ?? []);
       out.push(...(results as GuestyListing[]));
@@ -231,8 +385,10 @@ export class GuestyClient {
       },
       true,
     );
-    const id = res.reservationId ?? res._id;
+    const id = res?.reservationId ?? res?._id;
     if (!id) throw new AdapterError("upstream_unavailable", "Guesty created no reservation id.");
+    // The booking id BizPlug is given carries this id: it must be short, plain text.
+    if (typeof id !== "string" || !RESERVATION_ID.test(id)) throw new AdapterError("upstream_unavailable", "Guesty's reservation id is not in a form this adapter can pass on.");
     return { reservationId: id, confirmationCode: res.confirmationCode, status: res.status };
   }
 

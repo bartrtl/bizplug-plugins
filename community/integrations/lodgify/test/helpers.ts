@@ -1,8 +1,6 @@
 import { createHash, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
-import { createApp } from "../src/app.ts";
-import { loadConfig } from "../src/config.ts";
-import { publicJwk, signJws } from "../src/jws.ts";
-import { MemoryStore } from "../src/store.ts";
+import { MemoryKv, publicJwk, signJws, type Env, type Kv } from "../../kit/src/index.ts";
+import { createLodgify } from "../src/app.ts";
 
 export const NOW = Date.parse("2027-03-01T12:00:00Z");
 export const BASE = "https://lodgify.adapter.example";
@@ -133,38 +131,63 @@ export function fakeLodgify(
   return { fetch, calls, to, enquiries, bookings, revoke: (k: string) => keys.delete(k) };
 }
 
-export function makeApp(lodgify = fakeLodgify(), env: Record<string, string> = {}, deadlines?: { read: number; write: number }) {
-  const key = generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }).toString();
-  const cfg = loadConfig({ ADAPTER_BASE_URL: BASE, ADAPTER_SIGNING_KEY: key, CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"), ...env });
+/** One deployment's two secrets. Instances given the same ones are one deployment, as several machines would be. */
+export const secrets = (): Env => ({
+  ADAPTER_SIGNING_KEY: generateKeyPairSync("ed25519").privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+  CONNECTION_SECRET_KEY: randomBytes(32).toString("base64"),
+});
+
+/** A store that also shows what it holds, so a test can say what the adapter kept. */
+export function watchedStore(now: () => number) {
+  const kept = new Map<string, string>();
+  const inner = new MemoryKv(now);
+  const store: Kv = {
+    durable: false,
+    kind: "memory",
+    get: (k) => inner.get(k),
+    set: (k, v, ttl) => (kept.set(k, v), inner.set(k, v, ttl)),
+    add: async (k, v, ttl) => {
+      const added = await inner.add(k, v, ttl);
+      if (added) kept.set(k, v);
+      return added;
+    },
+    delete: (k) => (kept.delete(k), inner.delete(k)),
+  };
+  /** Every key and value ever written and not deleted, as one text. */
+  const text = () => JSON.stringify([...kept]);
+  /** The keys written, without the adapter's own prefix and without the used request signatures. */
+  const keys = () => [...kept.keys()].map((k) => k.replace(/^lodgify:/, "")).filter((k) => !k.startsWith("jti:"));
+  return { store, kept, text, keys };
+}
+
+export function makeApp(lodgify = fakeLodgify(), env: Env = {}, deadlines?: { read: number; write: number }, share: { store?: Kv; now?: () => number } = {}) {
   let now = NOW;
-  const clock = () => now;
-  const store = new MemoryStore(clock);
-  const handle = createApp({ cfg, store, fetch: lodgify.fetch as never, now: clock, ...(deadlines ? { deadlines } : {}) });
+  const clock = share.now ?? (() => now);
+  const watched = watchedStore(clock);
+  const store = share.store ?? watched.store;
+  const { handle, cfg, kit } = createLodgify({ ADAPTER_BASE_URL: BASE, ...secrets(), ...env }, { store, fetch: lodgify.fetch as never, now: clock, ...(deadlines ? { deadlines } : {}) });
   const base = cfg.baseUrl.toString().replace(/\/$/, "");
   const prefix = cfg.baseUrl.pathname.replace(/\/$/, "");
+  /** One call as BizPlug makes it: every one signed. `headers` may replace the signature, or take it away with "". */
   const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
     const text = body === undefined ? "" : JSON.stringify(body);
-    const signed = path.startsWith("/v1/connect") || path.startsWith("/v1/book");
-    const res = await handle(
-      new Request(`http://localhost${prefix}${path}`, {
-        method,
-        headers: { "content-type": "application/json", ...(signed ? { "bizplug-signature": bizplugSignature(method, path, text, {}, now, { base }) } : {}), ...headers },
-        body: text || undefined,
-      }),
-    );
+    const all: Record<string, string> = { "content-type": "application/json", "bizplug-signature": bizplugSignature(method, path, text, {}, clock(), { base }), ...headers };
+    if (!all["bizplug-signature"]) delete all["bizplug-signature"];
+    const res = await handle(new Request(`http://localhost${prefix}${path}`, { method, headers: all, body: text || undefined }));
     return { status: res.status, headers: res.headers, json: res.headers.get("content-type")?.includes("json") ? await res.json() : null };
   };
   /** A connection made with an API key. */
   const connect = async (fields: Record<string, string> = {}) => {
     const r = await call("POST", "/v1/connect", { fields: { api_key: KEY, ...fields } });
+    if (r.status !== 200) throw new Error(`connect answered ${r.status}: ${JSON.stringify(r.json)}`);
     return r.json.connection_token as string;
   };
-  /** A browser GET: status, where it is sent and the page's text. */
+  /** A browser GET: status, where it is sent and the page's text. `path` may be a whole address on this adapter. */
   const browse = async (path: string) => {
-    const res = await handle(new Request(`http://localhost${prefix}${path}`));
+    const res = await handle(new Request(`http://localhost${prefix}${path.startsWith(base) ? path.slice(base.length) : path}`));
     return { status: res.status, location: res.headers.get("location"), text: await res.text() };
   };
-  return { cfg, store, handle, call, connect, browse, lodgify, clock, advance: (ms: number) => (now += ms) };
+  return { cfg, kit, store, watched, handle, call, connect, browse, lodgify, clock, advance: (ms: number) => (now += ms) };
 }
 
 export const auth = (token: string) => ({ authorization: `Bearer ${token}` });

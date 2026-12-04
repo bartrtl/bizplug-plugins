@@ -1,0 +1,17 @@
+# The image is built from the sources the Dockerfile names; nothing else is sent to the builder.
+**/node_modules
+**/.dev
+**/test
+**/scripts
+**/listing
+**/docs
+**/example
+**/bin
+**/*.md
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/.env*
+**/*.pem
+**/.vercel
+*.json

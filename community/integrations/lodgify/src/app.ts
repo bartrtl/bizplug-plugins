@@ -1,22 +1,37 @@
 /**
  * The stay/1 adapter for Lodgify (integrations/stay-1.md and stay-1.openapi.json in msg2ai/bizplug-plugins).
- * `createApp` returns a fetch-style handler: Request in, Response out. server.ts runs it on node:http.
+ *
+ * It keeps no connection, no quote and no booking: a connection travels sealed in its own token, a quote in its
+ * signed offer, a booking request in its id (../kit). The only thing remembered is that a quote already became an
+ * enquiry, so one quote makes one. `createLodgify` builds a fetch-style handler; server.ts runs it on node:http.
  */
-import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { AdapterError, bad } from "./errors.ts";
-import { LodgifyClient, LodgifyError, LodgifyRateLimited, type FetchLike, type LodgifyProperty } from "./lodgify.ts";
-import { signJws, verifyJws } from "./jws.ts";
+import { AdapterError, bad, cap, createKit, createStayApp, json, type AdapterModule, type Conn, type Env, type FetchLike, type Kv } from "../../kit/src/index.ts";
+import { loadConfig } from "./config.ts";
+import { LodgifyClient, LodgifyError, LodgifyRateLimited, type LodgifyProperty } from "./lodgify.ts";
 import { isoDigits, priceable } from "./money.ts";
-import { seal } from "./seal.ts";
-import { SignatureVerifier } from "./signature.ts";
 import { alternatives, bookingHost, bookingPage, calendarDays, covered, DATE, dayNo, daysOf, isoDay, isoSeconds, minNights, nightsOf, ratesOf, readQuote, refusalOf, rulesOf, text, toUnit, UNIT_ID, unitsOf, type Unit } from "./mapping.ts";
-import type { Config } from "./config.ts";
-import type { Booking, Connection, OfferRecord, Store } from "./store.ts";
 
-export type AppDeps = { cfg: Config; store: Store; fetch: FetchLike; now?: () => number; deadlines?: { read: number; write: number } };
+/**
+ * A connection: what the business gave when it connected. It is sealed inside the connection token BizPlug holds
+ * and kept nowhere else, so there is nothing here to store, back up or leak.
+ */
+export type Connection = {
+  /** The business's Lodgify API key. */
+  apiKey: string;
+  /** The Lodgify properties this connection offers; empty is every active property of the account. */
+  propertyIds: number[];
+  /** The business's own booking page, with placeholders (README: Connect a business). Unset: no booking link. */
+  bookingUrl?: string;
+  /** The one currency this connection's rentals are in (BizPlug takes one currency per inventory). */
+  currency: string;
+};
+type Connected = Conn<Connection>;
+
+export type Deps = { store?: Kv; fetch?: FetchLike; now?: () => number; deadlines?: { read: number; write: number } };
 
 const OFFER_MINUTES = 10;
-const MAX_BODY = 64 * 1024;
+/** A booking link forwards for this long after its quote, so it still answers after the 10-minute offer. */
+const LINK_MS = 24 * 3600_000;
 /** /v1/units answers from memory this long. */
 const UNITS_TTL_MS = 5 * 60_000;
 /** A quote or a calendar uses what it knows of its unit (guests, currency, name) for this long. */
@@ -30,48 +45,18 @@ const CALENDAR_DAYS = 62;
 /** No stay and no calendar further ahead than this (three years), or further back than a year. */
 const HORIZON_DAYS = 1100;
 const PAST_DAYS = 366;
-/** BizPlug waits 8 seconds for a read call and 20 for connect and book: the adapter answers before that, whatever Lodgify does. */
-const READ_DEADLINE_MS = 7_500;
-const WRITE_DEADLINE_MS = 18_000;
-/** A connection still being checked is removed after this long. */
-const PENDING_MS = 10 * 60_000;
-/** A connection whose token was handed out and never used is removed after this long. */
-const UNUSED_MS = 15 * 60_000;
-/** A booking request that was started and never finished may be tried again after this long. */
-const CLAIM_MS = 2 * 60_000;
+/** That a quote became an enquiry, or is becoming one, is remembered this long: far past the quote's own ten minutes. */
+const MADE_MS = 24 * 3600_000;
+/** After an enquiry that may or may not have reached Lodgify, the same quote may be sent again after this long. */
+const RETRY_MS = 2 * 60_000;
 /** Lodgify room calls made at once while listing an account's rentals. */
 const ROOMS_AT_ONCE = 8;
 const DAY_MS = 86_400_000;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
-
-const page = (status: number, message: string) =>
-  new Response(message, { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
-
-/** A text no longer than the contract allows for its field. */
-const cap = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`);
-
-const errorResponse = (e: AdapterError) =>
-  json(e.status, { error: { code: e.code, message: cap(e.message, 300) } }, e.retryAfter ? { "retry-after": String(e.retryAfter) } : {});
-
-const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const int = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 const settled = <T>(r: PromiseSettledResult<T>) => (r.status === "fulfilled" ? { ok: true as const, value: r.value } : { ok: false as const, error: r.reason as unknown });
 /** A few of many, for a message: "501, 502, 503, 504, 505 and 12 more". */
 const some = (ids: (number | string)[]) => (ids.length <= 5 ? ids.join(", ") : `${ids.slice(0, 5).join(", ")} and ${ids.length - 5} more`);
-
-/** `work`, or a 503 when it has not answered in `ms`. The work itself goes on; only the answer stops waiting. */
-function within<T>(ms: number, work: Promise<T>): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new AdapterError("upstream_unavailable", "The adapter could not answer in time; try again.", 5)), ms);
-    work.then(
-      (v) => (clearTimeout(timer), resolve(v)),
-      (e) => (clearTimeout(timer), reject(e)),
-    );
-  });
-}
 
 /** Three tries at a write that must not be lost. False when all failed. */
 async function persisted(write: () => Promise<void>): Promise<boolean> {
@@ -88,31 +73,17 @@ async function persisted(write: () => Promise<void>): Promise<boolean> {
 
 type Listing = { list: Unit[]; leftOut: number };
 
-export function createApp(deps: AppDeps) {
-  const { cfg, store } = deps;
-  const now = deps.now ?? Date.now;
-  const readDeadline = deps.deadlines?.read ?? READ_DEADLINE_MS;
-  const writeDeadline = deps.deadlines?.write ?? WRITE_DEADLINE_MS;
-  const signatures = new SignatureVerifier(cfg, deps.fetch, store, now);
+export function createLodgify(env: Env, deps: Deps = {}) {
+  const cfg = loadConfig(env);
+  const kit = createKit<Connection>(cfg, deps);
+  const { now } = kit;
   /** What /v1/units answered, per connection. */
   const listings = new Map<string, Listing & { at: number }>();
   const listing = new Map<string, Promise<Listing>>();
   /** Units looked up one at a time, by `<connection id>:<unit id>`. */
   const single = new Map<string, { at: number; unit: Unit }>();
   const lookingUp = new Map<string, Promise<Unit>>();
-  const basePath = cfg.baseUrl.pathname.replace(/\/$/, "");
-  const base = cfg.baseUrl.toString().replace(/\/$/, "");
-  const host = cfg.baseUrl.hostname;
-  const clientOf = (conn: Connection) => new LodgifyClient(deps, conn);
-
-  async function connectionOf(req: Request): Promise<Connection> {
-    const m = /^Bearer (\S{16,2048})$/.exec(req.headers.get("authorization") ?? "");
-    const conn = m ? await store.connectionByTokenHash(sha256(m[1])) : null;
-    if (!conn) throw new AdapterError("unauthorized", "Unknown or revoked connection token.");
-    // The first call with the token shows BizPlug received it: the connection stays.
-    if (conn.pendingUntil !== undefined) await store.updateConnection(conn.id, { pendingUntil: undefined });
-    return conn;
-  }
+  const clientOf = (conn: Pick<Connection, "apiKey">) => new LodgifyClient({ api: cfg.lodgifyApi, fetch: kit.fetch }, conn.apiKey);
 
   /** A Lodgify refusal on a read, in stay/1's words. 403 is access that no longer covers the call; 404 a rental that is gone. */
   const upstream = (e: unknown) => {
@@ -158,7 +129,7 @@ export function createApp(deps: AppDeps) {
    * one currency are offered; `leftOut` counts the others. Calls that arrive while the account is being read wait for
    * that one reading instead of starting their own.
    */
-  async function listingOf(conn: Connection, maxAge = UNITS_TTL_MS): Promise<Listing> {
+  async function listingOf(conn: Connected, maxAge = UNITS_TTL_MS): Promise<Listing> {
     const hit = listings.get(conn.id);
     if (hit && now() - hit.at < maxAge) return hit;
     let reading = listing.get(conn.id);
@@ -181,7 +152,7 @@ export function createApp(deps: AppDeps) {
    * property the unit id names is read (two Lodgify calls at once), because listing a whole account is one call per
    * property and does not fit in the time BizPlug waits. The unit must be one this connection may offer.
    */
-  async function unitOf(conn: Connection, unit: unknown): Promise<Unit> {
+  async function unitOf(conn: Connected, unit: unknown): Promise<Unit> {
     if (typeof unit !== "string" || !UNIT_ID.test(unit)) throw bad("unit must be a unit id from /v1/units.");
     const none = () => new AdapterError("not_found", "No such unit on this connection.");
     const ids = /^([1-9]\d{0,11})-([1-9]\d{0,11})$/.exec(unit);
@@ -242,23 +213,23 @@ export function createApp(deps: AppDeps) {
   /** "Lodgify: 3 rentals in EUR (2 left out: another currency or none)", never longer than the contract's 120. */
   const labelOf = (count: number, currency: string, leftOut: number, more = false) =>
     cap(`Lodgify: ${count} rental${count === 1 ? "" : "s"} in ${currency}${more ? ` (first ${MAX_UNITS} offered)` : ""}${leftOut ? ` (${leftOut} left out: another currency or none)` : ""}`, 120);
-  const methodsOf = (conn: Connection) => [...(conn.bookingUrl ? ["partner_link"] : []), "host_confirms"];
+  const methodsOf = (conn: Connected) => [...(conn.bookingUrl ? ["partner_link"] : []), "host_confirms"];
 
   // ---------- handlers ----------
 
-  async function status(conn: Connection) {
+  async function status(conn: Connected) {
     const { list, leftOut } = await listingOf(conn, STATUS_TTL_MS).catch((e) => Promise.reject(upstream(e)));
     // Nothing to offer is not a working connection: BizPlug shows the label, which says why.
     if (!list.length) return json(200, { ok: false, label: cap(`Lodgify: no rental in ${conn.currency} to offer now. Check the properties in Lodgify, or connect again.`, 120), units: 0, billing: { state: "free" } });
     return json(200, { ok: true, label: labelOf(list.length, conn.currency, leftOut), units: list.length, billing: { state: "free" } });
   }
 
-  async function units(conn: Connection) {
+  async function units(conn: Connected) {
     const { list } = await listingOf(conn).catch((e) => Promise.reject(upstream(e)));
     return json(200, { units: list.map(toUnit) });
   }
 
-  async function calendar(conn: Connection, url: URL) {
+  async function calendar(conn: Connected, url: URL) {
     const unit = url.searchParams.get("unit");
     const from = url.searchParams.get("from") ?? "";
     const to = url.searchParams.get("to") ?? "";
@@ -277,7 +248,7 @@ export function createApp(deps: AppDeps) {
     }
   }
 
-  async function quote(conn: Connection, body: Record<string, unknown>) {
+  async function quote(conn: Connected, body: Record<string, unknown>) {
     const client = clientOf(conn);
     const s = stayOf(body);
     const u = await unitOf(conn, body.unit).catch((e) => Promise.reject(upstream(e)));
@@ -288,14 +259,14 @@ export function createApp(deps: AppDeps) {
     const baseOffer = {
       kind: "verified_stay_offer",
       protocol_version: "0.1",
-      canonical_domain: host,
+      canonical_domain: kit.host,
       node_id: cfg.listingId,
       generated_at: isoSeconds(generated),
       valid_until: isoSeconds(generated + OFFER_MINUTES * 60_000),
       request: { check_in: s.check_in, check_out: s.check_out, guests, unit, adults: s.adults, children: s.children },
       property: { property_id: unit, name: u.name },
     };
-    const sign = (offer: Record<string, unknown>) => ({ kind: "signed_verified_stay_offer", protocol_version: "0.1", offer, signature: { jws: signJws(offer, cfg.signingKey, cfg.publicKey.kid!) } });
+    const sign = kit.offers.sign;
     const unknown = (reason: string) => json(200, { state: "unknown", reason: cap(reason, 200) });
     const unavailable = (reason: string, alt: { check_in: string; check_out: string }[] = []) =>
       json(200, {
@@ -359,76 +330,61 @@ export function createApp(deps: AppDeps) {
     if (co - ci < min) return unknown("Lodgify quoted a stay shorter than the shortest stay its rates list.");
     if (price.currency !== conn.currency) return unknown(`Lodgify quoted in ${price.currency}, this connection's rentals are in ${conn.currency}.`);
 
-    const offerId = randomUUID();
-    const target = conn.bookingUrl ? bookingPage(conn.bookingUrl, { unit: u, ...s }) : undefined;
+    // Nothing about this quote is written anywhere. Its id carries the connection it was made for, sealed, and the
+    // booking link carries its own target: whichever instance is asked to book it, or to forward the guest, can.
+    const target = linkTarget(conn, u, s);
     const offer = {
       ...baseOffer,
-      offer_id: offerId,
+      offer_id: kit.offers.id(conn),
       availability: { available: true },
       price: { currency: price.currency, agent_total: price.total, minor_unit: true, exact: true, ...(price.adjustments.length ? { adjustments: price.adjustments } : {}) },
       rules: rulesOf(u, st.ok ? st.value : null),
-      booking: { checkout, ...(target ? { direct_booking_url: `${base}/go/${offerId}` } : {}) },
+      booking: { checkout, ...(target ? { direct_booking_url: kit.links.mint(conn, target, generated + LINK_MS) } : {}) },
       agent_permission: { may_quote_as_official_direct_offer: true },
     };
-    const record: OfferRecord = {
-      id: offerId,
-      connectionId: conn.id,
-      unit,
-      propertyId: u.propertyId,
-      roomTypeId: u.roomTypeId,
-      checkIn: s.check_in,
-      checkOut: s.check_out,
-      adults: s.adults,
-      children: s.children,
-      total: price.total,
-      currency: price.currency,
-      validUntil: generated + OFFER_MINUTES * 60_000,
-      checkout,
-      ...(target ? { bookingUrl: target } : {}),
-      expiresAt: generated + 24 * 3600_000,
-    };
-    await store.putOffer(record);
     return json(200, { state: "quoteable", offer: sign(offer) });
   }
 
-  const requestOf = (conn: Connection, o: OfferRecord, enquiryId: number): Booking => ({
-    id: o.id,
-    connectionId: conn.id,
-    enquiryId,
-    total: o.total,
-    currency: o.currency,
-    createdAt: new Date(now()).toISOString(),
-    expiresAt: (dayNo(o.checkOut) + 30) * DAY_MS,
-  });
+  /**
+   * The business's booking page for one stay, or nothing when it has none. Only ever on the host of the page the
+   * business saved: an address that would lead anywhere else is not linked to.
+   */
+  function linkTarget(conn: Connected, u: Unit, s: { check_in: string; check_out: string; adults: number; children: number }): string | undefined {
+    const saved = conn.bookingUrl ? bookingHost(conn.bookingUrl) : null;
+    if (!conn.bookingUrl || !saved) return undefined;
+    try {
+      const target = new URL(bookingPage(conn.bookingUrl, { unit: u, ...s }));
+      return target.protocol === "https:" && !target.username && !target.password && !target.port && target.hostname === saved ? target.toString() : undefined;
+    } catch {
+      return undefined;
+    }
+  }
 
-  /** The request already made for an offer, if any: its own record, or one rebuilt from the enquiry id on the offer. */
-  async function requestMade(conn: Connection, offerId: string): Promise<Booking | null> {
-    const b = await store.booking(offerId);
-    if (b) return b.connectionId === conn.id ? b : null;
-    const o = await store.offer(offerId);
-    if (!o || o.connectionId !== conn.id || o.enquiryId === undefined) return null;
-    const rebuilt = requestOf(conn, o, o.enquiryId);
-    await store.putBooking(rebuilt).catch(() => undefined);
-    return rebuilt;
+  /** What a quote this adapter signed says, read back from the signed offer itself. */
+  function quoted(offer: Record<string, unknown>) {
+    const request = offer.request as { unit: string; check_in: string; check_out: string; adults: number; children: number };
+    const price = offer.price as { agent_total: number; currency: string };
+    const booking = offer.booking as { checkout: string[]; direct_booking_url?: string };
+    const ids = /^(\d+)-(\d+)$/.exec(request.unit)!;
+    return { ...request, propertyId: Number(ids[1]), roomTypeId: Number(ids[2]), total: price.agent_total, currency: price.currency, checkout: booking.checkout, link: booking.direct_booking_url, validUntil: kit.offers.validUntil(offer) };
   }
 
   /**
    * stay/1 §7.1. `partner_link` answers the link of a quote this adapter signed. `host_confirms` puts an enquiry in
    * the host's Lodgify inbox, once per quote, and answers the request's id; nothing is held and nothing is paid.
    */
-  async function book(conn: Connection, body: Record<string, unknown>) {
+  async function book(conn: Connected, body: Record<string, unknown>) {
     const method = body.method;
     if (method !== "partner_link" && method !== "host_confirms") throw bad("method must be partner_link or host_confirms.");
     const s = stayOf(body);
-    const v = verifyJws(body.offer, { keys: [cfg.publicKey] });
-    if (!v.ok || typeof v.payload.offer_id !== "string" || !UUID.test(v.payload.offer_id)) throw bad("offer is not a quote this adapter signed.");
-    const o = await store.offer(v.payload.offer_id);
-    if (!o || o.connectionId !== conn.id) throw bad("offer is not a quote for this connection.");
-    if (o.unit !== body.unit || o.checkIn !== s.check_in || o.checkOut !== s.check_out || o.adults !== s.adults || o.children !== s.children) throw bad("The stay is not the one quoted.");
+    // Throws unless the offer carries this adapter's signature and was made for this very connection.
+    const read = kit.offers.read(conn, body.offer);
+    const o = quoted(read.offer);
+    if (!kit.offers.sameStay(read.offer, { unit: body.unit, ...s })) throw bad("The stay is not the one quoted.");
     if (!o.checkout.includes(method)) throw bad("This quote does not allow that method.");
     if (method === "partner_link") {
-      if (o.validUntil <= now()) throw bad("The quote has expired; ask for a new one.");
-      return json(200, { state: "redirect", url: `${base}/go/${o.id}` });
+      if (o.validUntil <= now() || !o.link) throw bad("The quote has expired; ask for a new one.");
+      return json(200, { state: "redirect", url: o.link });
     }
 
     const g = body.guest as Record<string, unknown> | undefined;
@@ -439,13 +395,19 @@ export function createApp(deps: AppDeps) {
     if (!name) throw bad("guest.name is required.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad("guest.email must be an email address.");
 
+    // The one thing this adapter remembers, under the quote's own name: "" while its enquiry is being made, then
+    // the request's id. Nothing of the guest, the stay or the price.
+    const made = `request:${read.key}`;
+    const requested = (id: string) => json(200, { state: "requested", id });
     // The same quote asked again answers the request already made, also after the quote's ten minutes.
-    const before = await requestMade(conn, o.id);
-    if (before) return json(200, { state: "requested", id: before.id });
+    const before = await kit.store.get(made);
+    if (before) return requested(before);
     if (o.validUntil <= now()) throw bad("The quote has expired; ask for a new one.");
-    if (!(await store.claimOffer(o.id, now(), now() - CLAIM_MS))) {
-      const made = await requestMade(conn, o.id);
-      if (made) return json(200, { state: "requested", id: made.id });
+    // True for exactly one caller, on whichever instance: one quote makes one enquiry. The claim outlives the
+    // quote, so a claim nobody finished (a crash, a store that stopped answering) can never become a second enquiry.
+    if (!(await kit.store.add(made, "", MADE_MS))) {
+      const meanwhile = await kit.store.get(made);
+      if (meanwhile) return requested(meanwhile);
       throw new AdapterError("upstream_unavailable", "This request is already being sent to Lodgify; try again shortly.", 5);
     }
 
@@ -455,49 +417,51 @@ export function createApp(deps: AppDeps) {
     try {
       // Taken since the quote? Only a night Lodgify certainly marks taken says so. Read through the day of
       // departure, so the last night is not the last day of what Lodgify answers.
-      const periods = await client.availability(o.propertyId, o.roomTypeId, o.checkIn, o.checkOut);
-      if (nightsOf(daysOf(periods, dayNo(o.checkIn), dayNo(o.checkOut)), o.checkIn, o.checkOut) === "taken") throw new AdapterError("unavailable", "The stay was taken since the quote.");
+      const periods = await client.availability(o.propertyId, o.roomTypeId, o.check_in, o.check_out);
+      if (nightsOf(daysOf(periods, dayNo(o.check_in), dayNo(o.check_out)), o.check_in, o.check_out) === "taken") throw new AdapterError("unavailable", "The stay was taken since the quote.");
       const words = name.split(" ");
       const digits = isoDigits(o.currency);
       sending = true;
       enquiryId = await client.createEnquiry({
-        arrival: o.checkIn,
-        departure: o.checkOut,
+        arrival: o.check_in,
+        departure: o.check_out,
         property_id: o.propertyId,
         room_type_id: o.roomTypeId,
         guest_breakdown: { adults: o.adults, children: o.children },
         guest: { guest_name: { first_name: words.length > 1 ? words.slice(0, -1).join(" ") : name, ...(words.length > 1 ? { last_name: words.at(-1) } : {}) }, email, ...(phone ? { phone } : {}) },
-        source_text: `BizPlug plug-in: booking request. Quoted ${(o.total / 10 ** digits).toFixed(digits)} ${o.currency} for ${o.checkIn} to ${o.checkOut}.`,
+        source_text: `BizPlug plug-in: booking request. Quoted ${(o.total / 10 ** digits).toFixed(digits)} ${o.currency} for ${o.check_in} to ${o.check_out}.`,
       });
     } catch (e) {
       // Lodgify clearly made nothing when it refused the request (4xx), the key (401) or the rate (429), and when
       // the enquiry was never sent: the claim is given back. After anything else (no answer, a 5xx, an answer
-      // without an id) the enquiry may exist, so the claim stays and this quote waits two minutes.
+      // without an id) the enquiry may exist, so this quote waits two minutes before it may be sent again.
       const nothingMade = !sending || e instanceof LodgifyError || e instanceof LodgifyRateLimited || (e instanceof AdapterError && e.code === "unauthorized");
-      if (nothingMade) await store.releaseOffer(o.id).catch(() => undefined);
+      await (nothingMade ? kit.store.delete(made) : kit.store.set(made, "", RETRY_MS)).catch(() => undefined);
       if (e instanceof LodgifyError) {
         if (refusalOf(e.code) === "dates_unavailable") throw new AdapterError("unavailable", "The stay was taken since the quote.");
         throw upstream(e);
       }
       throw e;
     }
-    // The enquiry exists. Its id goes onto the offer first, in one write, so that any later call for this quote
-    // finds it even if the booking record below could not be written.
-    const onOffer = await persisted(() => store.setOfferEnquiry(o.id, enquiryId));
-    const kept = await persisted(() => store.putBooking(requestOf(conn, o, enquiryId)));
-    if (!onOffer && !kept) console.error("bizplug-lodgify: an enquiry was made but could not be recorded");
-    return json(200, { state: "requested", id: o.id });
+    // The enquiry exists. The request's id is Lodgify's own enquiry number with a tag only this adapter can make
+    // for this connection: asking about it later needs no record. What is written is "this quote is done", so the
+    // same quote asked again answers the same id. If even that cannot be written, the claim stays: no second enquiry.
+    const id = kit.refs.mint(conn, "enquiry", [enquiryId]);
+    if (!(await persisted(() => kit.store.set(made, id, MADE_MS)))) console.error(`${cfg.name}: an enquiry was made but could not be recorded`);
+    return requested(id);
   }
 
-  async function bookingOf(conn: Connection, id: string) {
-    const b = await requestMade(conn, id);
-    if (!b) throw new AdapterError("not_found", "No such booking request on this connection.");
-    return b;
+  /** The Lodgify enquiry a request id names. Only an id this adapter made for this connection opens. */
+  function enquiryOf(conn: Connected, id: string): number {
+    const parts = kit.refs.open(conn, "enquiry", id);
+    const enquiryId = parts ? Number(parts[0]) : NaN;
+    if (!Number.isSafeInteger(enquiryId) || enquiryId <= 0) throw new AdapterError("not_found", "No such booking request on this connection.");
+    return enquiryId;
   }
 
   /** stay/1 §7.2, GET: what the host did with the request, as Lodgify says it. */
-  async function bookingState(conn: Connection, id: string) {
-    const b = await bookingOf(conn, id);
+  async function bookingState(conn: Connected, id: string) {
+    const b = { id, enquiryId: enquiryOf(conn, id) };
     const client = clientOf(conn);
     const is = (v: unknown, word: string) => typeof v === "string" && v.toLowerCase() === word;
     try {
@@ -516,28 +480,10 @@ export function createApp(deps: AppDeps) {
     }
   }
 
-  /** Only ever to the host of the booking page the connected business saved; nothing in the request decides it. */
-  async function goTo(offerId: string) {
-    const gone = () => page(404, "This booking link has expired. Ask for the price again.");
-    const o = await store.offer(offerId);
-    const conn = o?.bookingUrl ? await store.connection(o.connectionId) : null;
-    const saved = conn?.bookingUrl ? bookingHost(conn.bookingUrl) : null;
-    if (!o?.bookingUrl || !saved) return gone();
-    let target: URL;
-    try {
-      target = new URL(o.bookingUrl);
-    } catch {
-      return gone();
-    }
-    if (target.protocol !== "https:" || target.username || target.password || target.port || target.hostname !== saved) return gone();
-    return new Response(null, { status: 302, headers: { location: target.toString(), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
-  }
-
   // ---------- connecting ----------
 
   /** stay/1 §10, `fields`: the business's Lodgify API key, checked with Lodgify before a token is handed out. */
   async function connect(body: Record<string, unknown>) {
-    const started = performance.now();
     const f = body.fields as Record<string, unknown> | undefined;
     if (!f || typeof f !== "object" || Array.isArray(f)) throw bad("fields is required.");
     const key = typeof f.api_key === "string" ? f.api_key.trim() : "";
@@ -559,106 +505,61 @@ export function createApp(deps: AppDeps) {
       if (sample.protocol !== "https:" || sample.username || sample.password || sample.port || sample.hostname !== saved) throw bad("booking_url must be an https address without a port, a user name or a password.");
     }
 
-    const id = randomUUID();
-    const conn: Connection = { id, tokenHash: `pending-${id}`, apiKey: seal(key, cfg.sealKey), propertyIds, ...(bookingUrl ? { bookingUrl } : {}), currency: "", label: "Lodgify", createdAt: new Date(now()).toISOString(), pendingUntil: now() + PENDING_MS };
-    await store.putConnection(conn);
+    const client = clientOf({ apiKey: key });
+    let all: Unit[];
     try {
-      const client = clientOf(conn);
-      let all: Unit[];
-      try {
-        const properties = await client.properties();
-        const missing = propertyIds.filter((x) => !properties.some((p) => p.id === x));
-        if (missing.length) throw bad(`Lodgify has no property ${some(missing)} among this account's first 1,000.`);
-        all = await unitsFrom(client, chosen(properties, propertyIds));
-      } catch (e) {
-        if (e instanceof AdapterError && e.code === "unauthorized") throw bad("Lodgify refused this API key.");
-        if (e instanceof LodgifyError) throw bad(`Lodgify refused to list this account's properties (${e.status}).`);
-        throw e;
-      }
-      const noRoom = propertyIds.filter((x) => !all.some((u) => u.propertyId === x));
-      if (noRoom.length) throw bad(`These properties have no room type with a number of guests in Lodgify, so they cannot be offered: ${some(noRoom)}.`);
-      // BizPlug takes one currency per plug-in and needs prices it can read: only such rentals can be offered.
-      const good = all.filter(usable);
-      const noMoney = propertyIds.filter((x) => !good.some((u) => u.propertyId === x));
-      if (noMoney.length) throw bad(`These properties have no currency in Lodgify, or one whose amounts this adapter cannot pass on safely (see its README), so they cannot be offered: ${some(noMoney)}.`);
-      if (!good.length)
-        throw bad(all.length ? "None of this account's rentals has a currency whose amounts this adapter can pass on safely (see its README)." : "This Lodgify account has no active property with a room type that states its number of guests.");
-      const currencies = [...new Set(good.map((u) => u.currency as string))].sort();
-      if (currencies.length > 1) throw bad(`These rentals are in more than one currency (${some(currencies)}). A BizPlug plug-in takes one: give the property ids of the rentals in one currency.`);
-      const currency = currencies[0];
-      const label = labelOf(Math.min(good.length, MAX_UNITS), currency, all.length - good.length, good.length > MAX_UNITS);
-      // BizPlug stops waiting after 20 seconds: a token it will never receive is not made.
-      if (performance.now() - started > writeDeadline || !(await store.connection(id))) throw new AdapterError("upstream_unavailable", "The connection took too long to check; connect again.");
-      const connectionToken = `ldg_${randomBytes(32).toString("base64url")}`;
-      // Kept only if BizPlug uses the token: its first call makes the connection last.
-      await store.updateConnection(id, { label, currency, tokenHash: sha256(connectionToken), pendingUntil: now() + UNUSED_MS });
-      remember(listings, id, { list: good.slice(0, MAX_UNITS), leftOut: all.length - good.length, at: now() }, MAX_CACHED);
-      return json(200, { connection_token: connectionToken, label });
+      const properties = await client.properties();
+      const missing = propertyIds.filter((x) => !properties.some((p) => p.id === x));
+      if (missing.length) throw bad(`Lodgify has no property ${some(missing)} among this account's first 1,000.`);
+      all = await unitsFrom(client, chosen(properties, propertyIds));
     } catch (e) {
-      forget(id);
-      await store.deleteConnection(id).catch(() => undefined);
+      if (e instanceof AdapterError && e.code === "unauthorized") throw bad("Lodgify refused this API key.");
+      if (e instanceof LodgifyError) throw bad(`Lodgify refused to list this account's properties (${e.status}).`);
       throw e;
     }
+    const noRoom = propertyIds.filter((x) => !all.some((u) => u.propertyId === x));
+    if (noRoom.length) throw bad(`These properties have no room type with a number of guests in Lodgify, so they cannot be offered: ${some(noRoom)}.`);
+    // BizPlug takes one currency per plug-in and needs prices it can read: only such rentals can be offered.
+    const good = all.filter(usable);
+    const noMoney = propertyIds.filter((x) => !good.some((u) => u.propertyId === x));
+    if (noMoney.length) throw bad(`These properties have no currency in Lodgify, or one whose amounts this adapter cannot pass on safely (see its README), so they cannot be offered: ${some(noMoney)}.`);
+    if (!good.length)
+      throw bad(all.length ? "None of this account's rentals has a currency whose amounts this adapter can pass on safely (see its README)." : "This Lodgify account has no active property with a room type that states its number of guests.");
+    const currencies = [...new Set(good.map((u) => u.currency as string))].sort();
+    if (currencies.length > 1) throw bad(`These rentals are in more than one currency (${some(currencies)}). A BizPlug plug-in takes one: give the property ids of the rentals in one currency.`);
+    const currency = currencies[0];
+    const label = labelOf(Math.min(good.length, MAX_UNITS), currency, all.length - good.length, good.length > MAX_UNITS);
+    // The connection is the token: everything in it sealed with this adapter's key, and no copy kept. A token
+    // that never reaches BizPlug is simply never used.
+    const conn: Connected = { id: kit.tokens.newId(), apiKey: key, propertyIds, ...(bookingUrl ? { bookingUrl } : {}), currency };
+    const connectionToken = kit.tokens.issue(conn);
+    remember(listings, conn.id, { list: good.slice(0, MAX_UNITS), leftOut: all.length - good.length, at: now() }, MAX_CACHED);
+    return json(200, { connection_token: connectionToken, label });
   }
 
-  // ---------- routing ----------
+  // ---------- stay/1 ----------
 
-  return async function handle(req: Request): Promise<Response> {
-    try {
-      const incoming = new URL(req.url);
-      // Only a plain path: "//host/..." would be read as another host, and is nobody's stay/1 call.
-      if (!incoming.pathname.startsWith("/") || incoming.pathname.includes("//") || incoming.pathname.includes("\\")) throw new AdapterError("not_found", "Not a stay/1 call.");
-      // The URL BizPlug called: this adapter's public origin, with the path and query as received.
-      const url = new URL(cfg.baseUrl.origin + incoming.pathname + incoming.search);
-      const inBase = !basePath || url.pathname === basePath || url.pathname.startsWith(`${basePath}/`);
-      const path = inBase ? url.pathname.slice(basePath.length) || "/" : "";
-      const m = req.method;
-      if (!inBase) throw new AdapterError("not_found", "Not a stay/1 call.");
-      if (m === "GET" && path === "/.well-known/jwks.json") return json(200, { keys: [cfg.publicKey] }, { "cache-control": "public, max-age=3600" });
-      const go = /^\/go\/([0-9a-f-]{36})$/.exec(path);
-      if (m === "GET" && go) return await goTo(go[1]);
-      if (!path.startsWith("/v1/")) throw new AdapterError("not_found", "Not a stay/1 call.");
-
-      const raw = m === "GET" || m === "DELETE" ? Buffer.alloc(0) : Buffer.from(await req.arrayBuffer());
-      if (raw.length > MAX_BODY) throw bad("The body is too large.");
-      let body: Record<string, unknown> = {};
-      if (raw.length) {
-        try {
-          body = JSON.parse(raw.toString("utf8"));
-        } catch {
-          throw bad("The body must be JSON.");
-        }
-        if (!body || typeof body !== "object" || Array.isArray(body)) throw bad("The body must be a JSON object.");
-      }
-      const signed = path.startsWith("/v1/connect") || path.startsWith("/v1/book");
-      if (signed || cfg.requireSignedReads) await signatures.verify(m, url, req.headers.get("bizplug-signature"), raw);
-
-      if (path === "/v1/connect" && m === "POST") return await within(writeDeadline, connect(body));
-      const conn = await connectionOf(req);
-      if (path === "/v1/connect" && m === "DELETE") {
-        await store.deleteConnection(conn.id);
-        forget(conn.id);
-        return json(200, { ok: true });
-      }
-      if (path === "/v1/status" && m === "GET") return await within(readDeadline, status(conn));
-      if (path === "/v1/units" && m === "GET") return await within(readDeadline, units(conn));
-      if (path === "/v1/calendar" && m === "GET") return await within(readDeadline, calendar(conn, url));
-      if (path === "/v1/quote" && m === "POST") return await within(readDeadline, quote(conn, body));
-      if (path === "/v1/book" && m === "POST") return await within(writeDeadline, book(conn, body));
-      const one = /^\/v1\/book\/([0-9a-f-]{36})(\/confirm)?$/.exec(path);
-      if (one && UUID.test(one[1])) {
-        if (!one[2] && m === "GET") return await within(readDeadline, bookingState(conn, one[1]));
-        if ((one[2] && m === "POST") || (!one[2] && m === "DELETE")) {
-          await bookingOf(conn, one[1]);
-          throw bad("This is a request in the host's Lodgify inbox, not a hold: there is nothing to confirm or release here. The host accepts or declines it in Lodgify.");
-        }
-      }
-      throw new AdapterError("not_found", "Not a stay/1 call.");
-    } catch (e) {
-      if (e instanceof AdapterError) return errorResponse(e);
-      // Never the error's text: it may carry one of Lodgify's answers.
-      console.error("bizplug-lodgify: unexpected error", e instanceof Error ? e.name : typeof e);
-      return errorResponse(new AdapterError("upstream_unavailable", "The adapter could not answer."));
-    }
+  /** A request in the host's inbox is not a hold: there is nothing to confirm or release. */
+  const notAHold = async (conn: Connected, id: string): Promise<Response> => {
+    enquiryOf(conn, id);
+    throw bad("This is a request in the host's Lodgify inbox, not a hold: there is nothing to confirm or release here. The host accepts or declines it in Lodgify.");
   };
+
+  const handle = createStayApp<Connection>(kit, {
+    connect,
+    disconnected: (conn) => forget(conn.id),
+    status,
+    units,
+    calendar,
+    quote,
+    book,
+    bookingState,
+    confirm: notAHold,
+    release: notAHold,
+    ...(deps.deadlines ? { deadlines: deps.deadlines } : {}),
+  });
+  return { handle, cfg, kit };
 }
+
+/** The adapter as a server runs it, alone or beside others (../kit/src/server.ts). */
+export const lodgify: AdapterModule = { id: "lodgify", create: (env, deps) => createLodgify(env, deps) };

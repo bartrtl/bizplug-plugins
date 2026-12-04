@@ -1,24 +1,72 @@
 # bizplug-hospitable
 
-An open-source adapter that puts a vacation rental's **Hospitable** properties into its BizPlug plug-in in ChatGPT
-and Claude: the homes, the open nights and nightly prices and, for a business on Hospitable's Direct plan, a binding
-price for a stay, quoted by Hospitable itself and signed. It speaks BizPlug's **stay/1** contract
-(`integrations/stay-1.md` and `stay-1.openapi.json` in
-[msg2ai/bizplug-plugins](https://github.com/msg2ai/bizplug-plugins)), so BizPlug needs no Hospitable code of its own.
+An open-source adapter that puts a vacation rental's [Hospitable](https://hospitable.com) properties into its
+[BizPlug](https://www.bizplug.ai) plug-in in ChatGPT and Claude: the homes, the open nights and nightly prices and,
+for a business on Hospitable's Direct plan, a binding price for a stay, quoted by Hospitable itself and signed. It
+speaks BizPlug's `stay/1` contract (`integrations/stay-1.md` and `stay-1.openapi.json` in
+[msg2ai/bizplug-plugins](https://github.com/msg2ai/bizplug-plugins)) on one side and Hospitable's Public API v2 on
+the other, so BizPlug needs no Hospitable code of its own.
+
+**Not tested against a live Hospitable account.** Everything here is built from Hospitable's published documentation
+and tested against a stand-in made from its schemas. Read "Not verified against a live Hospitable account" before a
+business relies on it.
 
 BizPlug and this project are not affiliated with, endorsed by or sponsored by Hospitable. "Hospitable" is
 Hospitable's trademark, used here only to say which system the adapter reads.
+
+MIT licence. No database, no dependencies, no call to an AI. No guest data is kept, and none is sent to Hospitable.
+
+## Try it
+
+Node 22.18 or later, and nothing else: no install, no account, no database, no keys to make.
+
+```bash
+git clone https://github.com/msg2ai/bizplug-plugins
+cd bizplug-plugins/community/integrations/hospitable
+npm run demo
+```
+
+The demo starts the adapter on your machine with a stand-in for Hospitable, then plays BizPlug's part: it connects
+with an access token, lists the properties, reads a calendar, gets a signed quote and asks for its booking link.
+Every request is signed the way BizPlug signs, and the adapter checks it the way it checks BizPlug. Nothing leaves
+your machine, and what your shell sets for the real Hospitable (`HOSPITABLE_...`) is left out of this run.
+
+```
+  ok    a connect without BizPlug's signature is refused (401)
+  ok    connect: "Hospitable: 1 property". The token is 147 characters: the connection itself, sealed. The adapter kept nothing.
+  ok    the same signature a second time is refused (401)
+  ok    a changed token is refused (401)
+  ok    quote 0e8a6a53-9c1f-4b7e-a4a1-3f1d2c5b7a10, 2027-01-15 to 2027-01-17: 429.12 USD, signed and verified; pay by partner_link
+  ok    book (partner_link): redirect, http://127.0.0.1:34597/go/AQNenujiTHOep5hwPWrCUelNQKqYM8AbsJZI...
+```
+
+With a real Hospitable account, still on your machine:
+
+```bash
+npm run dev                                          # the adapter on http://127.0.0.1:8787, asking the real Hospitable
+npm run play -- access_token=<your access token>     # in another terminal: BizPlug's part
+```
+
+`play` ends with a connection token. BizPlug's own conformance test takes it:
+
+```bash
+npx @bizplug/cli integration test http://127.0.0.1:8787 --insecure-local --token <the token>
+```
+
+The adapter is built on the [adapter kit](../kit/README.md) next to it, which holds everything that is not about
+Hospitable: BizPlug's signature, the sealed tokens, the routes, the server.
 
 ## What it does
 
 | stay/1 call | Hospitable Public API v2 |
 | --- | --- |
-| `GET /v1/units` | `GET /properties` (100 a page, the account's first 1,000). Offered: the properties the business chose, else those Hospitable marks `listed`; always only those with a guest capacity (`capacity.max`); the first 50 by name |
-| `GET /v1/calendar` | `GET /properties/{uuid}/calendar`: a day is open only when `status.available` is true; `price.amount`, `min_stay`, `closed_for_checkin`, `closed_for_checkout`. A day Hospitable leaves out of its answer is shown closed |
-| `POST /v1/quote` | The calendar first (a taken night, a minimum stay, a day closed to arrival or departure and too many guests answer a signed `unavailable`, with up to three nearby stays), then `POST /properties/{uuid}/quote`. Its `financials.totals.total` becomes a VRP v0.1 offer signed with Ed25519, valid 10 minutes |
-| `POST /v1/book`, `partner_link` | No Hospitable call: the offer's `direct_booking_url` is `https://<adapter>/go/<offer id>`, which sends the guest to the quote's own `booking_url`, Hospitable's booking flow, where the guest books and pays |
+| `POST /v1/connect` or `POST /v1/connect/token` | A Personal Access Token, or Hospitable's sign-in (see "Two ways to connect"). Either way the access is checked by listing the account's properties before a connection token is answered |
 | `GET /v1/status` | Properties again; `billing.state` is always `free` |
-| `POST /v1/connect` or `POST /v1/connect/token` | A Personal Access Token, or Hospitable's OAuth sign-in (below) |
+| `GET /v1/units` | `GET /properties` (100 a page, the account's first 1,000). Offered: the properties the business chose, else those Hospitable marks `listed`; always only those with a guest capacity (`capacity.max`); the first 50 by name. Kept in memory five minutes |
+| `GET /v1/calendar` | `GET /properties/{uuid}/calendar`: a day is open only when `status.available` is true; `price.amount`, `min_stay`, `closed_for_checkin`, `closed_for_checkout`. A day Hospitable leaves out of its answer is shown closed |
+| `POST /v1/quote` | The calendar first (a taken night, a minimum stay, a day closed to arrival or departure and too many guests answer a signed `unavailable`, with up to three nearby stays), then `POST /properties/{uuid}/quote`. Its `financials.totals.total` becomes a VRP v0.1 offer signed with Ed25519, valid 10 minutes. Nothing is stored |
+| `POST /v1/book`, `partner_link` | No Hospitable call: the offer's `direct_booking_url` is `https://<adapter>/go/<sealed link>`, which sends the guest to the quote's own `booking_url`, Hospitable's booking flow, where the guest books and pays |
+| `DELETE /v1/connect` | Ends the connection: its token and its booking links stop working, and the tokens of a sign-in are deleted |
 
 Booking is `partner_link` only. The adapter does not offer `bizplug_checkout` or `host_confirms`, and answers `400`
 to them, because Hospitable's API has nothing to build them on without guessing: see "Not built, and why".
@@ -51,6 +99,10 @@ no pet fee in it. No refund schedule: Hospitable gives the cancellation policy a
 (`bookings.booking_policies.cancellation`), not as rows of hours and percent, and the adapter will not turn one into
 the other.
 
+**The booking link.** `https://<adapter>/go/<sealed link>` carries its own target, sealed, so only this adapter can
+make one. It forwards only to a host in `HOSPITABLE_BOOKING_HOSTS`, checked when the quote is made and again when the
+guest opens it, for a day after the quote, and stops when the business disconnects.
+
 ## What a business needs in Hospitable
 
 - **An active Direct plan, for prices that bind.** Hospitable's quote endpoint is for Direct properties ("An active
@@ -73,100 +125,168 @@ Access Tokens").
 | Set | `HOSPITABLE_CLIENT_ID` and `HOSPITABLE_CLIENT_SECRET` | Neither |
 | Listing | `connect.kind: "redirect"`, `connect.url: <base_url>/connect` (`listing/hospitable.json`) | `connect.kind: "fields"` (`listing/self-hosted/hospitable-self-hosted.json`) |
 | Needs | Hospitable's approval as a vendor, with the redirect URL `<base_url>/oauth/callback` and the three scopes above | A token made in Hospitable under Apps > API access |
+| What the adapter keeps | The access and refresh tokens Hospitable issued, sealed, in its store, until the business disconnects or they have gone 100 days without a renewal | Nothing: the access token travels sealed inside the connection token |
+| A store (`STORE_URL`) | Required, one that survives a restart | Not needed for one instance |
+
+**Personal Access Token.** The listing asks for:
+
+| Field | |
+| --- | --- |
+| `access_token` | Required. The Personal Access Token, with read and write |
+| `property_ids` | Optional. Hospitable property ids (UUIDs), separated by commas, at most 50. Empty offers every listed property with a guest capacity (the first 50 by name) |
+
+BizPlug sends them once, signed, to `POST /v1/connect` and does not keep them. The adapter checks them with
+Hospitable and answers a connection token that carries them, sealed (AES-256-GCM, with a key only the adapter has).
+BizPlug stores the token and cannot read it; the adapter stores nothing, not the access token, not the connection
+token and not a hash of it. A token Hospitable no longer accepts answers `401 unauthorized`, which BizPlug shows on
+the business's Integrations tile.
+
+A connection token may be 2,048 characters (stay/1), and a Hospitable access token is long text that does not get
+shorter when packed. In the tests a 1,100-character access token fits with 15 property ids and not with 50, and a
+1,700-character one fits without a list. What does not fit is refused at connect with a message that says so:
+give fewer ids, or leave the list empty to offer every listed property.
 
 **Hospitable sign-in.** BizPlug opens `<base_url>/connect?state=...&return_url=...`. The adapter checks BizPlug's
 signed state (its signature, `typ`, listing, expiry, and that the return URL is the one in the state and on
 BizPlug's site), accepts each state once, sets a cookie for this attempt in that browser and sends it to
 Hospitable's authorization page with a state of its own. Hospitable sends the browser back to
-`<base_url>/oauth/callback`; only the browser that started may finish. The adapter exchanges Hospitable's code for
-tokens, checks them by listing the properties, and sends the browser to BizPlug's return URL with BizPlug's state
-and a one-time code. BizPlug exchanges that code at `POST /v1/connect/token` within 10 minutes. A connection that is
-never handed over is removed after 10 minutes.
+`<base_url>/oauth/callback`; only the browser that started may finish, and an attempt works once. The adapter
+exchanges Hospitable's code for tokens, checks them by listing the properties, and sends the browser to BizPlug's
+return URL with BizPlug's state and a one-time code. BizPlug exchanges that code at `POST /v1/connect/token` within
+10 minutes, once. The tokens of a sign-in that is never handed over go by themselves after 11 minutes.
 
-Access tokens live 12 hours and are renewed 5 minutes early, once for concurrent calls in one process. Hospitable
-gives a new refresh token on each renewal and asks integrations to keep the one before as a fallback, so the adapter
-does. When several instances share one database and renew at the same moment, the one Hospitable refuses takes the
-tokens the other saved. A 401 on an API call renews once and retries, and never more than once in 10 minutes.
-Hospitable's refresh tokens expire after 90 days, so a connection whose tokens were not renewed for 90 days must be
-connected again.
-
-**Personal Access Token.** The business pastes the token and, if it wants, the property IDs to offer. A token
-Hospitable no longer accepts answers `401 unauthorized`, which BizPlug shows on the business's Integrations tile.
+Access tokens live 12 hours and are renewed 5 minutes early. Hospitable gives a new refresh token on each renewal
+and asks integrations to keep the one before as a fallback, so the adapter does. One instance renews at a time: one
+call in a process, and one process among those that share the store (a claim of 15 seconds); the others wait up to
+5 seconds for the tokens it saves, then answer `503` with `Retry-After`. A 401 on an API call renews once and
+retries, and never more than once in 10 minutes. Hospitable's refresh tokens expire after 90 days, so a connection
+whose tokens were not renewed for 90 days must be connected again. The adapter keeps a connection's tokens for 100
+days after they were last renewed, and every renewal starts those days again: a connection in use goes on, and
+tokens that could renew nothing any more do not stay in the store for good.
 
 ## Deploy
 
-Node 22.18 or later (TypeScript runs as is, with no build step) and MongoDB. Run it under something that restarts
-it (a container platform, systemd).
+Node 22.18 or later. TypeScript runs as it is: there is nothing to install and nothing to build. Run it under
+something that restarts it (a container platform, systemd).
 
 ```bash
-npm ci --omit=dev
-npm run key            # prints ADAPTER_SIGNING_KEY, ADAPTER_KEY_ID and CONNECTION_SECRET_KEY; keep them secret
+npm run keys           # prints ADAPTER_SIGNING_KEY and CONNECTION_SECRET_KEY; put them in your host's secret settings
 npm start              # PORT, default 8787
 ```
 
 | Variable | |
 | --- | --- |
 | `ADAPTER_BASE_URL` | Required. The public https address, exactly the listing's `base_url`. BizPlug signs requests for it |
-| `ADAPTER_SIGNING_KEY` | Required. Ed25519 private key, PKCS8 PEM (`\n` for line breaks) or a JWK. Signs the offers |
-| `ADAPTER_KEY_ID` | The `kid` in the key set; default is the key's thumbprint |
-| `CONNECTION_SECRET_KEY` | Required. 32 bytes, base64: seals Hospitable's tokens. Changing it makes every connection unreadable |
-| `MONGODB_URI`, `MONGODB_DB` | Required unless `ADAPTER_BASE_URL` is on localhost, where everything is kept in memory (`bizplug_hospitable` by default) |
-| `LISTING_ID` | The listing's `id`: the offers' `node_id`, and the listing BizPlug's signatures and states must name. Default `hospitable` |
+| `ADAPTER_SIGNING_KEY` | Required. Ed25519 private key, as `npm run keys` prints it (PKCS8, base64), or PEM, or a JWK. Signs the offers |
+| `CONNECTION_SECRET_KEY` | Required. 32 bytes, base64: seals the connection tokens, and so the access tokens in them, and what is kept of a sign-in |
+| `STORE_URL` | Required with Hospitable sign-in: `file:./data/adapters.db` for one machine, or `redis://...`, `rediss://...` or `mongodb://...` for several. With Personal Access Tokens, needed only for several instances. See below |
 | `HOSPITABLE_CLIENT_ID`, `HOSPITABLE_CLIENT_SECRET` | Vendor credentials from Hospitable's Partner Portal. Set both for Hospitable sign-in; set neither for Personal Access Tokens |
-| `HOSPITABLE_BOOKING_HOSTS` | Hosts `/go/<offer id>` may forward a guest to, separated by commas. Default `booking.hospitable.com` |
+| `HOSPITABLE_BOOKING_HOSTS` | Hosts a booking link may forward a guest to, separated by commas. Default `booking.hospitable.com` |
+| `CONNECTION_SECRET_KEY_PREVIOUS` | Older secret keys whose tokens still open, separated by commas ([changing the secret key](../kit/README.md#changing-the-secret-key)) |
+| `ADAPTER_KEY_ID` | The `kid` in the key set; default is the key's thumbprint |
+| `LISTING_ID` | The listing's `id`: the offers' `node_id`, and the listing BizPlug's signatures and states must name. Default `hospitable` |
+| `REQUIRE_SIGNED_READS` | `off` lets the read calls in with the connection token alone. On by default, see below |
 | `BIZPLUG_KEYS_URL`, `BIZPLUG_ISSUER` | BizPlug's key set and site. Default `https://www.bizplug.ai/.well-known/bizplug-keys.json` and `https://www.bizplug.ai` |
-| `REQUIRE_SIGNED_READS` | `on` also requires BizPlug's signature on the read calls (always required on connect and book) |
 | `ADAPTER_TEST_MODE` | `on` accepts `BizPlug-Signature: test`, for `bizplug integration test`. Accepted only when `ADAPTER_BASE_URL` is on localhost and `NODE_ENV` is not `production`; anywhere else it also needs `ADAPTER_TEST_MODE_FORCE=on` |
-| `HOSPITABLE_API_BASE`, `HOSPITABLE_AUTH_BASE` | Default `https://public.api.hospitable.com/v2` and `https://auth.hospitable.com` |
+| `HOSPITABLE_API_BASE`, `HOSPITABLE_AUTH_BASE` | Default `https://public.api.hospitable.com/v2` and `https://auth.hospitable.com`. Another address must be https; http is taken only for a stand-in on localhost, by an adapter that is on localhost itself |
 
-The key set is served at `<base_url>/.well-known/jwks.json` (the listing's `jwks_url`). `server.ts` is a thin
-`node:http` wrapper around `createApp` in `app.ts`, a fetch-style `Request → Response` handler.
+There is no `MONGODB_URI` any more, and no database to create. Where `MONGODB_URI` is still set and `STORE_URL` is
+not, it is read as the store's address (MongoDB then needs its driver, `npm install mongodb`); the collections of an
+earlier version are not used. Connection tokens made by an earlier version do not open: connect again.
 
-**The database.** Give each adapter a database of its own: the collections (`connections`, `jtis`, `offers`,
-`attempts`) have no prefix, so two adapters in one database would mix their records. It can be on a cluster that
-other things use. Use a database user that can read and write this database only, and let the cluster accept
-connections from where the adapter runs. MongoDB makes the database at the first write.
+The key set is served at `<base_url>/.well-known/jwks.json` (the listing's `jwks_url`). `src/server.ts` runs
+`createHospitable` in `src/app.ts`, a fetch-style `Request → Response` handler, on `node:http`. The adapter answers
+only plain paths under the path of `ADAPTER_BASE_URL` (`https://stays.adapters.bizplug.ai/hospitable/...`); any
+other path answers 404. `<base_url>/connect` answers 404 until both vendor credentials are set.
 
-**On Vercel.** `Dockerfile.vercel` runs the same server as a container image. The image listens on port 80; set
-`PORT` for another one. In this order:
+**The store.** With Personal Access Tokens this adapter needs none: a connection is in its token, a quote in its
+offer, a booking link in the link. What it remembers then is small and short-lived: which of BizPlug's signatures
+were used (three minutes) and which connections were disconnected. One instance keeps that in memory; several
+should share a store, so that a signature is accepted once whichever instance is asked. With Hospitable sign-in the
+store also holds each connection's tokens, which Hospitable replaces at every renewal: kept in memory, a restart
+would end every connection. So on any address that is not localhost the adapter refuses to start with vendor
+credentials and no store that survives a restart, and says which variable to set. One store serves every adapter
+you run, in one database with one user ([the store](../kit/README.md#the-store)).
 
-1. Create a project with this folder as its root directory, and set the variables above for Production before the
-   first deployment. Vercel makes a new project's first deployment its production one, whatever you asked for, and
-   without `MONGODB_URI` the server stops at start and every call answers 500.
-2. Add the host of `ADAPTER_BASE_URL` as the project's domain. When the domain's DNS is somewhere else, add the
-   record Vercel shows there, a CNAME to `cname.vercel-dns.com` or the project's own target.
-3. Deploy to production from this folder (`vercel deploy --prod`), not from the repository's root: there is no
-   image to build there. A variable changed later takes effect at the next deployment, so deploy again.
-4. Check it: `<base_url>/.well-known/jwks.json` answers the key set, and `<base_url>/v1/status` with any bearer
-   token answers 401 `unauthorized`, which it can only do after asking the database.
+**BizPlug's signature is required on every call.** `stay/1` demands it on connect and book; this adapter also
+requires it on the read calls (`/v1/status`, `/v1/units`, `/v1/calendar`, `/v1/quote`). A connection token alone
+then opens nothing, whoever holds it, and nobody but BizPlug can make the adapter ask Hospitable. Set
+`REQUIRE_SIGNED_READS=off` only when your own monitoring must call the read calls with the token alone.
 
-Vercel's standard deployment protection covers the project's `vercel.app` addresses, not its own domain, so it
-can stay on.
-`<base_url>/connect` answers 404 until both vendor credentials are set.
+**BizPlug's key set** (for checking its signatures) is read at the first signed call, again when it is a day old or
+names an unknown key, at most once a minute, and by one request however many calls wait. When it cannot be read
+again, the set the adapter has is used until it is 72 hours old; after that signed calls answer 503 until it can be
+read.
+
+**With the other adapters, in one process.** `node server.mts` in `community/integrations` runs Guesty, Hospitable
+and Lodgify together: one port, one pair of keys, one store. Each answers under its id, so `ADAPTER_BASE_URL` is the
+address above them (`https://stays.adapters.bizplug.ai`, for `.../hospitable`). `ADAPTERS=hospitable` runs this one
+alone at the same address. The [`Dockerfile`](../Dockerfile) there builds that server as a container image, with
+nothing installed in it but Node.
 
 The adapter has no rate limit of its own; put it behind a proxy that has one. Each Hospitable call is given 3.5
-seconds, because BizPlug waits 8 for a quote and a quote is a calendar and then a quote.
+seconds, because BizPlug waits 8 for a quote and a quote is a calendar and then a quote. Every read call answers
+within 7.5 seconds and connect within 18, with a 503 when Hospitable took longer.
+
+A store that cannot be reached at the start stops the start, with a message that never repeats its address. One
+that drops later makes calls answer 503 until it is back: no check is skipped, and the adapter does not have to be
+restarted.
+
+**Testing a deployment.** `bizplug integration test` needs a connection token, and the CLI does not connect. A
+deployment for Personal Access Tokens is tested as the kit says
+([BizPlug's conformance test on a deployment](../kit/README.md#deploy)): test mode forced on, a connect call of your
+own, the test, test mode off again. A deployment for Hospitable sign-in has no connect call to make by hand: a
+connection starts only in a browser that BizPlug sent with a signed state. So test it in two steps. First, before
+the vendor credentials are set, the same deployment takes Personal Access Tokens: run the conformance test then,
+with the token of a test account. Second, set the vendor credentials, take the test variables away and deploy
+again; the sign-in itself is then tried from the BizPlug portal with a test plug-in, once the listing is merged.
+`test/oauth.test.ts` walks through the whole sign-in against the stand-in, from BizPlug's state to the exchanged
+code.
 
 ## What it keeps
 
-The connection (Hospitable's tokens sealed with AES-256-GCM, the chosen property IDs, a label, when it was made, and
-only a SHA-256 of the connection token), each quote for a day (to answer `/go/<offer id>`), a connection attempt for
-at most 15 minutes, and BizPlug's signature ids for a few minutes. **No guest details:** BizPlug sends none on a
-quote and the adapter sends none to Hospitable. If a `POST /v1/book` for `partner_link` carries a guest, it is not
-read, stored or passed on. The log has a line at start and, for an error, its type, never its text.
+Nothing about a guest is written anywhere, and nothing about a guest is sent to Hospitable: BizPlug sends no guest
+details on a quote, and a `POST /v1/book` for `partner_link` that carries a guest is not read, stored or passed on.
+
+- **Connections made with a Personal Access Token**: not kept. The access token and the chosen property ids are in
+  the connection token, sealed, and BizPlug holds the token. Without `CONNECTION_SECRET_KEY` a token cannot be read;
+  without a token the key opens nothing.
+- **Connections made by signing in**: the connection token carries nothing secret, only the connection's id. The
+  access and refresh tokens Hospitable issued are in the store, sealed for that one entry (a sealed value copied to
+  another entry does not open). They are deleted when the business disconnects, and gone by themselves 100 days
+  after their last renewal. A copy of the store opens nothing without `CONNECTION_SECRET_KEY`. If the store cannot
+  delete them when the business disconnects, the connection is ended all the same and the call answers `503`, so
+  BizPlug tells the business to revoke the access in Hospitable too; the log names the entry, and it ends by itself.
+- **Quotes and booking links**: not kept. A quote is in its signed offer, a link carries its own target.
+- **In the store** (memory unless `STORE_URL` is set), under `hospitable:`:
+  - `jti:<hash>`, three minutes: an id of one of BizPlug's signatures, so a signed call works once.
+  - `revoked:<connection id>`, for good: a connection that was disconnected. The id is random and says nothing.
+  - With sign-in, while a business connects: `state:<hash>` and `returned:<attempt>`, bare markers (a link and an
+    attempt work once), and `attempt:<id>`, sealed (a hash of the browser's cookie, and where BizPlug wants the
+    browser back), all for the 15 minutes BizPlug's state lasts at most; then `code:<hash>`, sealed, and
+    `exchanged:<hash>`, a marker, ten minutes (the one-time code works once).
+  - With sign-in, per connection: `oauth:<connection id>`, the sealed tokens, until the business disconnects and
+    at most 100 days after their last renewal, and `renewing:<connection id>`, 15 seconds, while one instance
+    renews them.
+- **In memory only**, per connection: its list of properties, five minutes.
+
+The log has a line at start and, for an error, its type, never its text.
 
 ## Tests
 
 ```bash
-npm test         # node:test against a stand-in Hospitable built from its published reference; no network
+npm test               # against a stand-in Hospitable; never calls Hospitable, needs no network, no store and no install
+npm run demo           # the adapter and BizPlug's part, on your machine
+npm install            # only for the next line: TypeScript and Node's types
 npm run typecheck
-TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm test   # also runs the store's contract on MongoDB
 ```
 
-`npm test` alone does not touch MongoDB. With the stand-in Hospitable, BizPlug's own conformance run
-(`bizplug integration test --listing listing/hospitable.json --book`) passes its 16 checks, with two notes: it
-ran on localhost rather than at the listing's address, and the offer has no night-by-night `price.breakdown`, so
-the card shows less.
+With the stand-in Hospitable, BizPlug's own conformance run (`bizplug integration test`, `@bizplug/cli`) passes and
+marks one "to look at": the offer has no night-by-night `price.breakdown`, so BizPlug's card shows less.
+`npm run demo -- --keep` leaves the adapter serving for it. On localhost the offer's booking link is the adapter's
+own `http://127.0.0.1` address: `@bizplug/cli` 0.5.3 and later accept that with `--insecure-local`, and an earlier
+one reports `booking.direct_booking_url must be https` and, with `--book`, `url must be https`, two failures that
+only a local run has. Both listing files pass `bizplug integration check`.
 
 ## Not verified against a live Hospitable account
 
@@ -191,7 +311,7 @@ has a Direct plan before a business relies on it:
    adapter checks the calendar first and reads a refusal as `unknown`; a rule that is in neither (a maximum stay)
    would be quoted. Manual reservations skip some checks for Personal Access Tokens; whether quotes do is not said.
 4. **How long a quote and its `booking_url` live,** and whether the price can change before the guest books. The
-   signed offer lives 10 minutes; `/go/<offer id>` answers for a day.
+   signed offer lives 10 minutes; the adapter's link to `booking_url` forwards for a day.
 5. **Where `booking_url` is hosted.** The reference names `https://booking.hospitable.com/book/external/...` for a
    property on no site or several. For a property on exactly one Direct site "that site id is used", and the host
    is not stated. The adapter forwards to `booking.hospitable.com` only; a quote with a link elsewhere is `unknown`
@@ -217,14 +337,20 @@ has a Direct plan before a business relies on it:
     sends one, else 60 seconds.
 13. **Errors.** That a dead token answers 401 (not 403), that a missing Direct plan answers 4xx (not 5xx, which
     would be a `503` here rather than `unknown`), and that a refused OAuth client answers `invalid_client`.
-14. **Refresh tokens.** Whether one works once or for the 60 minutes Hospitable mentions, and so which pair is the
-    good one when two instances renew at the same moment. No endpoint to revoke a grant is published, so
-    disconnecting deletes the tokens here and leaves the grant in Hospitable until the host removes the app there.
+14. **Refresh tokens.** Whether a replaced one works once or for the 60 minutes Hospitable mentions. The adapter
+    lets one instance renew at a time and keeps the refresh token before the current one as the fallback Hospitable
+    asks for. No endpoint to revoke a grant is published, so disconnecting deletes the tokens here and leaves the
+    grant in Hospitable until the host removes the app there. That a refresh token lasts the 90 days Hospitable
+    documents: on that figure the adapter drops tokens that went 100 days without a renewal, so if a refresh token
+    lasts longer, a connection nobody used for 100 days must connect again where it otherwise would not.
 15. **Currencies.** That Hospitable's minor units follow ISO 4217 for every currency (its page names the moneyphp
     library); that a quote is in the calendar's currency (the calendar uses the lead listing's); and that property
     IDs are UUIDs, `per_page=100` works and `check-in` is a local `HH:MM`.
 16. **Parent and child properties** (`parent_child`). Each is offered as a unit of its own, on the assumption that
     Hospitable's calendar already closes one when the other is booked.
+17. **The length of an access token.** A Personal Access Token travels inside the connection token, which may be
+    2,048 characters. How long Hospitable's tokens are was not measured on a real account (see "Two ways to
+    connect" for what fits).
 
 ## Not built, and why
 
@@ -245,8 +371,9 @@ The listing (`listing/hospitable.json` here) is added by its own pull request on
 Hospitable has approved the vendor application: its `base_url`, `jwks_url`, `booking_hosts` and `connect.url` name
 the deployed host (`https://stays.adapters.bizplug.ai/hospitable`, so the redirect URL to give Hospitable is
 `https://stays.adapters.bizplug.ai/hospitable/oauth/callback`), and a merged listing is offered to businesses within
-minutes.
+minutes. `listing/self-hosted/hospitable-self-hosted.json` is an example for a host who runs the adapter for their
+own account.
 
 ## Licence
 
-MIT
+MIT. See `LICENSE`.

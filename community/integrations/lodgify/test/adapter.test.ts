@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { verifyJws } from "../src/jws.ts";
-import { auth, BASE, fakeLodgify, HOTEL_ROOM, KEY, lodgifyError, makeApp, payloadOf, QUOTE, STAY, UNIT, type Period } from "./helpers.ts";
+import { verifyJws } from "../../kit/src/index.ts";
+import { auth, BASE, fakeLodgify, HOTEL_ROOM, KEY, lodgifyError, makeApp, QUOTE, secrets, STAY, UNIT, type Period } from "./helpers.ts";
 
 const free = (from: string, to: string): Period => ({ period_start: `${from}T00:00:00`, period_end: `${to}T00:00:00`, is_available: true, available: 1 });
 const closed = (from: string, to: string): Period => ({ period_start: `${from}T00:00:00`, period_end: `${to}T00:00:00`, is_available: false, available: 0 });
@@ -28,11 +29,44 @@ test("connect checks the API key with Lodgify and answers a token and a label", 
   assert.deepEqual(s.json, { ok: true, label: "Lodgify: 3 rentals in EUR", units: 3, billing: { state: "free" } });
 });
 
-test("connect refuses a key Lodgify refuses, and keeps nothing", async () => {
+test("connect refuses a key Lodgify refuses", async () => {
   const app = makeApp();
   const r = await app.call("POST", "/v1/connect", { fields: { api_key: "wrong-key" } });
   assert.equal(r.status, 400);
   assert.match(r.json.error.message, /refused this API key/);
+});
+
+test("a connection is kept nowhere: the token carries it sealed, and any instance of the deployment opens it", async () => {
+  const lodgify = fakeLodgify();
+  const deployment = secrets();
+  const a = makeApp(lodgify, deployment);
+  const token = await a.connect({ property_ids: "501", booking_url: "https://casa.example/book" });
+  // Nothing was written for the connection: no record, no key, no token.
+  assert.deepEqual(a.watched.keys(), []);
+  // Nothing in the token can be read without the adapter's secret key.
+  const inside = Buffer.from(token.slice(4), "base64url").toString("latin1");
+  for (const text of [KEY, "casa.example", "501", "EUR"]) assert.ok(!token.includes(text) && !inside.includes(text), text);
+  // Another instance of the same deployment, with its own memory and its own store, serves the token at once.
+  const b = makeApp(lodgify, deployment);
+  assert.deepEqual((await b.call("GET", "/v1/units", undefined, auth(token))).json.units.map((u: { id: string }) => u.id), ["501-901"]);
+  // Another deployment (another secret key) does not, and neither does a token with one character changed.
+  const stranger = makeApp(lodgify);
+  assert.equal((await stranger.call("GET", "/v1/units", undefined, auth(token))).status, 401);
+  const last = token.at(-1) === "A" ? "B" : "A";
+  assert.equal((await a.call("GET", "/v1/units", undefined, auth(token.slice(0, -1) + last))).status, 401);
+  assert.equal((await a.call("GET", "/v1/units", undefined, auth(`gst_${token.slice(4)}`))).status, 401);
+});
+
+test("connection details that would not fit in a token are refused with what to do", async () => {
+  // A token is at most 2,048 characters (stay/1). The longest key and a very long page address do not fit in one.
+  const noise = (n: number) => randomBytes(n).toString("base64url").slice(0, n);
+  const longKey = noise(512);
+  const app = makeApp(fakeLodgify({ keys: [longKey] }));
+  const r = await app.call("POST", "/v1/connect", { fields: { api_key: longKey, booking_url: `https://casa.example/book?x=${noise(1900)}` } });
+  assert.equal(r.status, 400);
+  assert.match(r.json.error.message, /do not fit in a connection token/);
+  // The same key with an ordinary address does.
+  assert.equal((await app.call("POST", "/v1/connect", { fields: { api_key: longKey, booking_url: "https://casa.example/book?in={check_in}&out={check_out}" } })).status, 200);
 });
 
 test("connect needs BizPlug's signature and well-formed fields", async () => {
@@ -73,11 +107,21 @@ test("an account with nothing to offer cannot connect", async () => {
   assert.match(r.json.error.message, /no active property/);
 });
 
-test("disconnect revokes the token", async () => {
-  const app = makeApp();
-  const t = await app.connect();
-  assert.equal((await app.call("DELETE", "/v1/connect", undefined, auth(t))).status, 200);
-  assert.equal((await app.call("GET", "/v1/status", undefined, auth(t))).status, 401);
+test("disconnect revokes the token, on every instance that shares the store", async () => {
+  const lodgify = fakeLodgify();
+  const deployment = secrets();
+  const a = makeApp(lodgify, deployment);
+  const b = makeApp(lodgify, deployment, undefined, { store: a.store });
+  const t = await a.connect();
+  assert.equal((await b.call("GET", "/v1/status", undefined, auth(t))).status, 200);
+  assert.equal((await a.call("DELETE", "/v1/connect", undefined, auth(t))).status, 200);
+  assert.equal((await a.call("GET", "/v1/status", undefined, auth(t))).status, 401);
+  // The other instance saw the connection work a moment ago: it asks the store again within a minute.
+  b.advance(61_000);
+  assert.equal((await b.call("GET", "/v1/status", undefined, auth(t))).status, 401);
+  // All that is kept of the connection is that it ended: its id, never its key.
+  assert.deepEqual(a.watched.keys().map((k) => k.replace(/:.*/, "")), ["revoked"]);
+  assert.ok(!a.watched.text().includes(KEY));
 });
 
 test("a wrong or missing token answers 401", async () => {
@@ -272,9 +316,12 @@ test("with a booking page, the offer carries a link on the adapter's own host", 
   const app = makeApp();
   const t = await app.connect({ booking_url: "https://casa.example/book?arrival={check_in}&departure={check_out}&adults={adults}&kids={children}&room={room_type_id}" });
   const r = await app.call("POST", "/v1/quote", STAY, auth(t));
-  const { booking, offer_id } = r.json.offer.offer;
-  assert.deepEqual(booking, { checkout: ["partner_link", "host_confirms"], direct_booking_url: `${BASE}/go/${offer_id}` });
-  const go = await app.browse(`/go/${offer_id}`);
+  const { booking } = r.json.offer.offer;
+  assert.deepEqual(booking.checkout, ["partner_link", "host_confirms"]);
+  // The link is the adapter's own: its target travels sealed inside it, so the address shows nothing of the page.
+  assert.match(booking.direct_booking_url, new RegExp(`^${BASE}/go/[A-Za-z0-9_-]{40,}$`));
+  assert.ok(!booking.direct_booking_url.includes("casa"));
+  const go = await app.browse(booking.direct_booking_url);
   assert.equal(go.status, 302);
   assert.equal(go.location, "https://casa.example/book?arrival=2027-03-12&departure=2027-03-14&adults=2&kids=1&room=901");
 });
@@ -458,6 +505,9 @@ test("the quote refuses stays that cannot be", async () => {
   assert.equal(notJson.status, 400);
   const list = await app.handle(new Request("http://localhost/v1/quote", { method: "POST", headers: auth(t), body: "[1]" }));
   assert.equal(list.status, 400);
+  // A quote writes nothing: not the stay, not the price, not the link.
+  assert.equal((await q({})).json.state, "quoteable");
+  assert.deepEqual(app.watched.keys(), []);
 });
 
 test("yesterday's check-in is allowed and read from that day on", async () => {
@@ -528,9 +578,13 @@ test("a base URL with a path serves under it and nowhere else", async () => {
   const t = await app.connect({ booking_url: "https://casa.example/book" });
   const r = await app.call("POST", "/v1/quote", STAY, auth(t));
   assert.equal(r.json.offer.offer.canonical_domain, "stays.adapters.example");
-  assert.match(r.json.offer.offer.booking.direct_booking_url, /^https:\/\/stays\.adapters\.example\/lodgify\/go\/[0-9a-f-]{36}$/);
+  assert.match(r.json.offer.offer.booking.direct_booking_url, /^https:\/\/stays\.adapters\.example\/lodgify\/go\/[A-Za-z0-9_-]{40,}$/);
+  assert.equal((await app.browse(r.json.offer.offer.booking.direct_booking_url)).location, "https://casa.example/book");
   const outside = await app.handle(new Request("http://localhost/v1/status", { headers: auth(t) }));
   assert.equal(outside.status, 404);
   const other = await app.handle(new Request("http://localhost/lodgifyx/v1/status", { headers: auth(t) }));
   assert.equal(other.status, 404);
+  // Whoever opens the address sees what answers there, and nothing else.
+  const about = await app.call("GET", "/");
+  assert.deepEqual(about.json, { adapter: "lodgify", contract: "stay/1", jwks_url: "https://stays.adapters.example/lodgify/.well-known/jwks.json" });
 });
