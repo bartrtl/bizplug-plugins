@@ -21,7 +21,7 @@ npm run play -- key=demo-key --book bizplug_checkout   # in another terminal: Bi
 
 ```
   ok    a connect without BizPlug's signature is refused (401)
-  ok    connect: "Harbour: Casa Azul". The token is 104 characters: the connection itself, sealed. The adapter kept nothing.
+  ok    connect: "Harbour: Casa Azul". The token is 104 characters: the connection itself, sealed. The adapter kept no copy of it.
   ok    the same signature a second time is refused (401)
   ok    a changed token is refused (401)
   ok    quote villa, 2027-01-15 to 2027-01-17: 588.00 EUR, signed and verified; pay by bizplug_checkout or host_confirms

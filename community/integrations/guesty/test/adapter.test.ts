@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createPublicKey, randomBytes, verify } from "node:crypto";
 import { test } from "node:test";
 import { dayNo } from "../src/mapping.ts";
-import { auth, CLIENT, CLIENT_ID, CLIENT_SECRET, fakeGuesty, fixture, makeApp, secrets, STAY, UNIT } from "./helpers.ts";
+import { auth, CLIENT, CLIENT_ID, CLIENT_SECRET, fakeGuesty, fixture, makeApp, secrets, shows, STAY, UNIT } from "./helpers.ts";
 
 const PAGE = "https://book.azul.example/properties/{unit}?checkIn={check_in}&checkOut={check_out}&minOccupancy={guests}";
 const unauthorized = () => new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
@@ -40,24 +40,41 @@ test("connect: checks the credentials with Guesty; the connection is the token, 
   assert.ok(!stored.includes("tok-1"), "Guesty's token is sealed");
 });
 
-test("connect: refused credentials and unknown listing ids are a 400 and keep nothing; an unsigned connect is a 401", async () => {
+test("connect: credentials Guesty refuses are a 400 and keep nothing; an unsigned connect is a 401", async () => {
   const refused = makeApp(fakeGuesty({ tokenStatus: 401 }));
   assert.equal((await refused.call("POST", "/v1/connect", { fields: { client_id: "x", client_secret: "y" } })).status, 400);
   const wrong = makeApp();
   const w = await wrong.call("POST", "/v1/connect", { fields: { client_id: CLIENT_ID, client_secret: "not-the-secret" } });
   assert.equal(w.status, 400);
-  assert.match(w.json.error.message, /Guesty refused this client id and secret/);
-  const unknown = makeApp();
-  const r = await unknown.call("POST", "/v1/connect", { fields: { ...CLIENT, listing_ids: "aaaaaaaaaaaaaaaaaaaaaaaa" } });
+  assert.deepEqual(w.json, { error: { code: "invalid_request", message: "Guesty refused this client id and secret." } });
+  for (const app of [refused, wrong]) assert.deepEqual(app.watched.keys(), [], "nothing is written when Guesty refuses the credentials");
+  const unsigned = makeApp();
+  const u = await unsigned.call("POST", "/v1/connect", { fields: CLIENT }, { "bizplug-signature": "" });
+  assert.equal(u.status, 401);
+  assert.equal(u.json.error.code, "unauthorized");
+  assert.equal(unsigned.guesty.calls.length, 0, "Guesty was not asked for a token");
+});
+
+test("connect: listing ids Guesty does not have are a 400; the try keeps Guesty's token and nothing of the connection, so the next try costs none", async () => {
+  const a = makeApp();
+  const r = await a.call("POST", "/v1/connect", { fields: { ...CLIENT, listing_ids: "aaaaaaaaaaaaaaaaaaaaaaaa", booking_url: PAGE } });
   assert.equal(r.status, 400);
   assert.match(r.json.error.message, /no active listing aaaaaaaaaaaaaaaaaaaaaaaa on this account/);
   // A listing the account has but does not offer is no better.
-  const closed = await unknown.call("POST", "/v1/connect", { fields: { ...CLIENT, listing_ids: `${UNIT}, 66afac773445df0013074d3c` } });
+  const closed = await a.call("POST", "/v1/connect", { fields: { ...CLIENT, listing_ids: `${UNIT}, 66afac773445df0013074d3c` } });
+  assert.equal(closed.status, 400);
   assert.match(closed.json.error.message, /no active listing 66afac773445df0013074d3c on this account/);
-  for (const app of [refused, wrong, unknown]) assert.deepEqual(app.watched.keys(), [], "nothing is written for a connection that is refused");
-  const unsigned = await makeApp().call("POST", "/v1/connect", { fields: CLIENT }, { "bizplug-signature": "" });
-  assert.equal(unsigned.status, 401);
-  assert.equal(unsigned.json.error.code, "unauthorized");
+  // Guesty took the client id and secret, so the access token it gave is kept, sealed, under a name that stands for
+  // the two. Nothing else is: no client id, no secret, no listing id, no address.
+  assert.deepEqual(a.watched.kinds(), ["token"]);
+  for (const text of [CLIENT_ID, CLIENT_SECRET, "aaaaaaaaaaaaaaaaaaaaaaaa", "66afac773445df0013074d3c", UNIT, "book.azul.example", "tok-1"]) assert.ok(!shows(a.watched.text(), text), text);
+  // With the list corrected the business is connected, and Guesty was asked for one token in all three tries.
+  const ok = await a.call("POST", "/v1/connect", { fields: { ...CLIENT, listing_ids: UNIT } });
+  assert.equal(ok.status, 200);
+  assert.equal(a.guesty.to("/oauth2/token").length, 1);
+  assert.equal(a.guesty.tokenCount(), 1);
+  assert.deepEqual(a.watched.kinds(), ["token"]);
+  assert.equal((await a.call("GET", "/v1/units", undefined, auth(ok.json.connection_token))).status, 200);
 });
 
 test("connect: Guesty's limit of new tokens answers 503 with when to come back; an account with nothing to offer cannot connect", async () => {
@@ -69,7 +86,12 @@ test("connect: Guesty's limit of new tokens answers 503 with when to come back; 
   const r = await none.call("POST", "/v1/connect", { fields: CLIENT });
   assert.equal(r.status, 400);
   assert.match(r.json.error.message, /no active listings/);
-  assert.deepEqual(none.watched.keys(), []);
+  // Guesty's token for the credentials is kept for a next try; of the connection, nothing.
+  assert.deepEqual(none.watched.kinds(), ["token"]);
+  // The limit left nothing behind.
+  const limited = makeApp(fakeGuesty({ tokenStatus: 429 }));
+  await limited.call("POST", "/v1/connect", { fields: CLIENT });
+  assert.deepEqual(limited.watched.keys(), []);
 });
 
 test("connect needs well-formed fields, and asks Guesty for no token until they are", async () => {
@@ -169,7 +191,7 @@ test("an answer names a few of many: 50 listing ids Guesty does not have make a 
   assert.match(r.json.error.message, /no active listing aaaaaaaaaaaaaaaaaaaaaa00, .* and 45 more on this account/);
 });
 
-test("disconnect revokes the token on every instance that shares the store, and Guesty's access token goes with it", async () => {
+test("disconnect revokes the token on every instance that shares the store, and keeps of the connection only that it ended", async () => {
   const guesty = fakeGuesty();
   const deployment = secrets();
   const a = makeApp(guesty, deployment);
@@ -181,10 +203,18 @@ test("disconnect revokes the token on every instance that shares the store, and 
   // The other instance saw the connection work a moment ago: it asks the store again within a minute.
   a.advance(61_000);
   assert.equal((await b.call("GET", "/v1/status", undefined, auth(t))).status, 401);
-  // All that is kept of the connection is that it ended: its id, never its credentials.
-  assert.deepEqual(a.watched.kinds(), ["revoked"]);
-  assert.ok(!a.watched.text().includes(CLIENT_SECRET) && !a.watched.text().includes(CLIENT_ID));
+  // All that is kept of the connection is that it ended: its id, never its credentials. Guesty's access token is
+  // the client id's, not the connection's: it stays sealed where it is until it ends, a day after Guesty gave it.
+  assert.deepEqual(a.watched.kinds(), ["revoked", "token"]);
+  for (const text of [CLIENT_ID, CLIENT_SECRET, t, "tok-1"]) assert.ok(!shows(a.watched.text(), text), text);
   assert.equal(guesty.tokenCount(), 1);
+  a.advance(24 * 3600_000);
+  assert.deepEqual((await a.watched.live()).map((k) => k.replace(/:.*/, "")), ["revoked"]);
+  // The ended token stays ended, also for a business that connects again with the same credentials.
+  const again = await a.connect();
+  assert.equal((await a.call("GET", "/v1/status", undefined, auth(again))).status, 200);
+  assert.equal((await a.call("GET", "/v1/status", undefined, auth(t))).status, 401);
+  assert.equal((await b.call("GET", "/v1/status", undefined, auth(t))).status, 401);
 });
 
 test("a wrong or missing token answers 401", async () => {

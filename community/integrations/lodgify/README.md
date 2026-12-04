@@ -27,7 +27,7 @@ BizPlug signs, and the adapter checks it the way it checks BizPlug. Nothing leav
 
 ```
   ok    a connect without BizPlug's signature is refused (401)
-  ok    connect: "Lodgify: 3 rentals in EUR". The token is 164 characters: the connection itself, sealed. The adapter kept nothing.
+  ok    connect: "Lodgify: 3 rentals in EUR". The token is 164 characters: the connection itself, sealed. The adapter kept no copy of it.
   ok    the same signature a second time is refused (401)
   ok    quote 501-901, 2027-01-15 to 2027-01-17: 293.05 EUR, signed and verified; pay by host_confirms
   ok    book (host_confirms): requested, id NzAwMQ52J4BwT7NDHjCkoFFlHX8

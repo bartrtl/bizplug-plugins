@@ -191,14 +191,19 @@ test("changing the secret key: the old one keeps opening what it sealed until it
   // The new key seals, the previous one still opens: no business has to connect again.
   const turning = makeApp(guesty, { ...before, CONNECTION_SECRET_KEY: next, CONNECTION_SECRET_KEY_PREVIOUS: before.CONNECTION_SECRET_KEY }, undefined, { store: old.store, now: old.clock });
   assert.equal((await turning.call("GET", `/v1/calendar?unit=${UNIT}&from=2027-03-10&to=2027-03-11`, undefined, auth(token))).status, 200);
-  // Guesty's access token, sealed in the store with the old key, is read too: no new one is asked for.
-  assert.equal(guesty.tokenCount(), 1);
-  assert.equal(guesty.calls.at(-1)!.token, "tok-1");
-  // So are the hold's id, the note that the quote became it, and the booking link.
+  // Guesty's access token is kept under a name made with the first key, so after the change it is looked for under
+  // a new name: each client id asks Guesty for one new token, once. The one under the old name ends by itself.
+  assert.equal(guesty.tokenCount(), 2);
+  assert.equal(guesty.calls.at(-1)!.token, "tok-2");
+  assert.deepEqual(old.watched.kinds(), ["made", "token", "token"]);
+  await turning.call("GET", `/v1/calendar?unit=${UNIT}&from=2027-03-10&to=2027-03-11`, undefined, auth(token));
+  assert.equal(guesty.tokenCount(), 2);
+  // The hold's id, the note that the quote became it, and the booking link all still open.
   assert.equal((await turning.call("GET", `/v1/book/${hold.id}`, undefined, auth(token))).json.state, "held");
   assert.deepEqual((await turning.call("POST", "/v1/book", booking, auth(token))).json, hold);
   assert.equal(guesty.reservations.size, 1);
   assert.equal((await turning.browse(offer.offer.booking.direct_booking_url)).status, 302);
+  // A business that connects after the change uses the token kept since the change.
   const fresh = await turning.connect();
   assert.equal(guesty.tokenCount(), 2);
   // Once the old key is dropped, what it sealed is closed for good; what the new key sealed stays open.
@@ -206,7 +211,7 @@ test("changing the secret key: the old one keeps opening what it sealed until it
   assert.equal((await after.call("GET", "/v1/status", undefined, auth(token))).status, 401);
   assert.equal((await after.browse(offer.offer.booking.direct_booking_url)).status, 404);
   assert.equal((await after.call("GET", "/v1/status", undefined, auth(fresh))).status, 200);
-  assert.equal(guesty.tokenCount(), 2, "the token of the connection made since is still read");
+  assert.equal(guesty.tokenCount(), 2, "the token kept since the change is still read");
 });
 
 test("a failure nobody expected answers 503 without the error's text, and the log names it only", async () => {

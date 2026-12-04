@@ -33,7 +33,7 @@ your machine, and what your shell sets for the real Hospitable (`HOSPITABLE_...`
 
 ```
   ok    a connect without BizPlug's signature is refused (401)
-  ok    connect: "Hospitable: 1 property". The token is 147 characters: the connection itself, sealed. The adapter kept nothing.
+  ok    connect: "Hospitable: 1 property". The token is 147 characters: the connection itself, sealed. The adapter kept no copy of it.
   ok    the same signature a second time is refused (401)
   ok    a changed token is refused (401)
   ok    quote 0e8a6a53-9c1f-4b7e-a4a1-3f1d2c5b7a10, 2027-01-15 to 2027-01-17: 429.12 USD, signed and verified; pay by partner_link

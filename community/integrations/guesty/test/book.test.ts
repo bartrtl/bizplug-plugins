@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { auth, CLIENT_SECRET, fakeGuesty, gate, GUEST, logged, makeApp, NOW, PAYMENT, payloadOf, secrets, STAY, tapped, UNIT } from "./helpers.ts";
+import { auth, CLIENT_ID, CLIENT_SECRET, fakeGuesty, gate, GUEST, logged, makeApp, NOW, PAYMENT, payloadOf, secrets, STAY, tapped, UNIT } from "./helpers.ts";
 
 type App = ReturnType<typeof makeApp>;
 const BOOKING_ID = /^[A-Za-z0-9_-]{23,128}$/;
@@ -236,11 +236,12 @@ test("book bizplug_checkout: a 12-hour hold, confirmed once and its payment reco
     assert.equal(r.status, 400, "only the quoted total");
     assert.match(r.json.error.message, /The payment is not the quoted total/);
   }
-  for (const payment of [undefined, {}, { ...PAYMENT, provider: "paypal" }, { ...PAYMENT, reference: "" }, { ...PAYMENT, reference: "x".repeat(129) }, { ...PAYMENT, amount: 439.12 }, { ...PAYMENT, amount: -1 }, { ...PAYMENT, currency: 840 }]) {
+  for (const payment of [null, "paid", {}, { ...PAYMENT, provider: "paypal" }, { ...PAYMENT, reference: "" }, { ...PAYMENT, reference: "x".repeat(129) }, { ...PAYMENT, amount: 439.12 }, { ...PAYMENT, amount: -1 }, { ...PAYMENT, amount: "43912" }, { ...PAYMENT, currency: 840 }]) {
     const r = await confirm(a, t, id, payment);
-    assert.equal(r.status, 400);
+    assert.equal(r.status, 400, JSON.stringify(payment));
     assert.match(r.json.error.message, /payment needs provider, reference, amount \(minor units\) and currency/);
   }
+  assert.equal((await a.call("POST", `/v1/book/${id}/confirm`, {}, auth(t))).status, 400, "no payment at all");
   assert.equal(a.guesty.reservations.get(reservationId), "reserved");
   const [c1, c2] = await Promise.all([confirm(a, t, id), confirm(a, t, id)]);
   assert.deepEqual(c1.json, CONFIRMED);
@@ -332,6 +333,43 @@ test("the amount to pay is the one this adapter put in the hold's id: an id with
   assert.equal((await a.call("GET", `/v1/book/${longer}`, undefined, auth(t))).status, 404);
   assert.equal(a.guesty.to(RECORD).length, 0);
   assert.equal(a.guesty.reservations.get(hold.reservationId), "reserved");
+});
+
+test("a booking is read from its own reservation only: another one in Guesty's answer is never taken for it", async () => {
+  let answer: unknown = null;
+  const guesty = fakeGuesty({ on: (c) => (answer !== null && c.method === "GET" && c.path === "/v1/reservations-v3" ? Response.json(answer) : undefined) });
+  const a = makeApp(guesty);
+  const t = await a.connect();
+  const hold = await holdOn(a, t);
+  const request = (await book(a, t, (await quoteOf(a, t)).signature.jws, "host_confirms")).json;
+  const other = { _id: "65f0c0deffffffffffffffff", status: "confirmed", confirmationCode: "GY-OTHER" };
+  // One reservation comes back and it is not the one asked for: its status and its code say nothing about this
+  // booking, which reads as one Guesty does not have.
+  for (const shape of [{ reservations: [other] }, { results: [other] }, { data: [other] }, [other], { reservations: [{ reservationId: other._id, status: "confirmed", confirmationCode: "GY-OTHER" }] }]) {
+    answer = shape;
+    assert.deepEqual(await stateOf(a, t, hold.id), { state: "released" }, JSON.stringify(shape));
+    assert.deepEqual(await stateOf(a, t, request.id), { state: "declined" }, JSON.stringify(shape));
+    const paid = await confirm(a, t, hold.id);
+    assert.equal(paid.status, 409, JSON.stringify(shape));
+    assert.ok(!JSON.stringify(paid.json).includes("GY-OTHER"));
+  }
+  assert.equal(guesty.to(RECORD).length, 0, "no payment was recorded on the strength of another reservation");
+  assert.equal(guesty.to("/status").length, 0, "and nothing was confirmed or cancelled");
+  assert.deepEqual(a.watched.kinds(), ["made", "made", "token"]);
+  // Among several, the one with this id is found.
+  answer = { reservations: [other, { _id: hold.reservationId, status: "reserved", confirmationCode: "GY-MINE" }] };
+  assert.deepEqual(await stateOf(a, t, hold.id), { state: "held", hold_until: hold.hold_until });
+  // A single item that names no id at all is taken for the one asked for: the list was asked for this id alone.
+  answer = { reservations: [{ status: "confirmed", confirmationCode: "GY-MINE" }] };
+  assert.deepEqual(await stateOf(a, t, hold.id), { state: "confirmed", reservation_id: "GY-MINE" });
+  // Two without an id are not.
+  answer = { reservations: [{ status: "confirmed" }, { status: "confirmed" }] };
+  assert.deepEqual(await stateOf(a, t, hold.id), { state: "released" });
+  // An answer that is no list of reservations reads as none.
+  for (const odd of [{ reservations: "none" }, { reservations: [null, "x", 7] }, "ok", 7, {}]) {
+    answer = odd;
+    assert.deepEqual(await stateOf(a, t, hold.id), { state: "released" }, JSON.stringify(odd));
+  }
 });
 
 // ---------------------------------------------------------------- several instances
@@ -471,6 +509,7 @@ test("two connections whose Guesty accounts give the same reservation id neither
   /** Each account's reservation, by the access token of its connection. */
   const status = new Map<string, string>();
   const guesty = fakeGuesty({
+    clients: { [CLIENT_ID]: CLIENT_SECRET, "guesty-client-id-2": "guesty-client-secret-2" },
     on: (c) => {
       const account = c.token ?? "";
       if (c.path === RESERVE) {
@@ -487,7 +526,7 @@ test("two connections whose Guesty accounts give the same reservation id neither
   });
   const a = makeApp(guesty);
   const one = await a.connect();
-  const two = await a.connect();
+  const two = await a.connect({ client_id: "guesty-client-id-2", client_secret: "guesty-client-secret-2" });
   const h1 = (await book(a, one, (await quoteOf(a, one)).signature.jws)).json;
   const h2 = (await book(a, two, (await quoteOf(a, two)).signature.jws)).json;
   assert.notEqual(h1.id, h2.id, "the same reservation id, two booking ids");
@@ -733,7 +772,7 @@ test("book: only a quote this adapter signed, for this connection, for this stay
   await refused({ method: "bizplug_checkout" }, /The quote has expired; ask for a new one/);
   await refused({ method: "partner_link" }, /The quote has expired; ask for a new one/);
   assert.equal(guesty.to("/reservations-v3").length, 0, "none of them reached Guesty's reservations");
-  assert.deepEqual(a.watched.kinds(), ["token", "token"]);
+  assert.deepEqual(a.watched.kinds(), ["token"]);
 });
 
 // ---------------------------------------------------------------- when a step fails

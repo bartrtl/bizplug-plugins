@@ -31,7 +31,14 @@ hold again. Every request is signed the way BizPlug signs, and the adapter check
 Nothing leaves your machine.
 
 ```
-DEMO_OUTPUT
+  ok    a connect without BizPlug's signature is refused (401)
+  ok    connect: "Guesty: 1 listing". The token is 155 characters: the connection itself, sealed. The adapter kept no copy of it.
+  ok    the same signature a second time is refused (401)
+  ok    a changed token is refused (401)
+  ok    quote 66afac773445df0013074d3b, 2027-01-15 to 2027-01-17: 311.08 USD, signed and verified; pay by bizplug_checkout or host_confirms
+  ok    book (bizplug_checkout): held, id NjVmMGMwZGUwMDAwMDAwMDAwMDAwMDAxHzMxMTA4H1VTRB8xNzk2Mzk0ODkyIx1rFVwndUZA1fvbZtIRow
+  ok    the same quote booked again answers the same booking: one quote, one booking
+  ok    the hold was released again
 ```
 
 With a real Guesty account, still on your machine:
@@ -158,8 +165,15 @@ The listing (`listing/guesty.json`) asks for:
 BizPlug sends them once, signed, to `POST /v1/connect` and does not keep them. The adapter checks the credentials
 with Guesty (one of the day's five tokens, unless one is already kept for them) and the listings, and answers a
 connection token that carries all four, sealed (AES-256-GCM, with a key only the adapter has). BizPlug stores the
-token and cannot read it; the adapter stores no connection, not the secret, not the token and not a hash of it. TOKEN_SIZE_SENTENCE A connection
-that would not fit in the contract's 2,048 characters is refused with a message that says what to shorten.
+token and cannot read it; the adapter stores no connection, not the secret, not the token and not a hash of it.
+With a client id of 20 characters and a secret of 64, the token is about 240 characters, 340 with a booking page
+and 1,380 with 50 listing ids as well. A connection that would not fit in the contract's 2,048 characters is
+refused with a message that says what to shorten, before Guesty is asked for anything.
+
+When an access token is already kept for exactly this client id and secret, connecting asks Guesty for the listings
+with it and for no new token. So the two are known to have worked within the last 24 hours, not at this moment: a
+secret that was renewed in Guesty since then still connects here until that access token ends, and the connection
+then answers `401` with a message to connect again.
 
 ## Deploy
 
@@ -262,7 +276,11 @@ npm install            # only for the next line: TypeScript and Node's types
 npm run typecheck
 ```
 
-CONFORMANCE_PARAGRAPH
+With the stand-in Guesty, BizPlug's own conformance run (`bizplug integration test --book`, `@bizplug/cli`) passes
+all 17 of its checks, with nothing marked "to look at". `npm run demo -- --keep` leaves the adapter serving for it.
+With a booking page, the offer's booking link is the adapter's own `http://127.0.0.1` address: `@bizplug/cli` 0.5.3
+and later accept that with `--insecure-local`, and an earlier one reports `booking.direct_booking_url must be
+https`, a failure that only a local run has. The listing file passes `bizplug integration check`.
 
 ## Not verified against a live Guesty account
 
@@ -278,8 +296,10 @@ it:
   already given;
 - a guest without a phone (`phones: []`) and a one-word name (`lastName: "-"`) on a reservation;
 - that a `reserved` reservation releases its nights when its 12-hour `reservedUntil` passes;
-- that a reservation's id is short, plain text (24 letters and digits are expected; one that is not is refused,
-  because the booking id carries it);
+- that a reservation's id is short, plain text (24 letters and digits are expected; one longer than 40 characters,
+  or with anything but letters, digits, `_` and `-`, is refused, because the booking id carries it);
+- what the reservations list answers for an id it does not have (a booking whose reservation is not in the answer
+  reads as `released` for a hold and `declined` for a request);
 - how long an access token and a client secret are (both travel or are kept sealed; a connection that does not fit
   in a 2,048-character token is refused at connect);
 - whether automations can be kept from running on reservations created or cancelled through the API.

@@ -66,8 +66,8 @@ export function fakeGuesty(
     days?: (date: string) => Record<string, unknown> | null;
     /** Answer every token request with this status (429: the day's tokens are spent). */
     tokenStatus?: number;
-    /** The client ids and secrets that get a token. */
-    clients?: Record<string, string>;
+    /** The client ids that get a token, each with its secret (or the secrets it takes, when it has several). */
+    clients?: Record<string, string | string[]>;
     on?: (c: Call) => Response | undefined | Promise<Response | undefined>;
   } = {},
 ) {
@@ -91,7 +91,7 @@ export function fakeGuesty(
       if (opts.tokenStatus) return ok({ error: opts.tokenStatus === 429 ? "too_many_requests" : "invalid_client" }, opts.tokenStatus);
       const form = new URLSearchParams(init.body ?? "");
       const id = form.get("client_id") ?? "";
-      if (!Object.hasOwn(clients, id) || clients[id] !== form.get("client_secret")) return ok({ error: "invalid_client" }, 401);
+      if (!Object.hasOwn(clients, id) || ![clients[id]].flat().includes(form.get("client_secret") ?? "")) return ok({ error: "invalid_client" }, 401);
       const access = `tok-${issued.size + 1}`;
       issued.add(access);
       return ok({ token_type: "Bearer", expires_in: 86400, access_token: access, scope: "open-api" });
@@ -266,3 +266,18 @@ export const brokenStore = (words: string): Kv => {
 };
 /** The payload of a compact JWS, unchecked. */
 export const payloadOf = (jws: string) => JSON.parse(Buffer.from(jws.split(".")[1], "base64url").toString());
+
+/**
+ * True when `text` shows `word`: as it is, in hex, or in base64 (either alphabet) wherever in a longer value the word
+ * may start. For words of five characters or more: a shorter one could be there by chance.
+ */
+export function shows(text: string, word: string): boolean {
+  const forms = [word, Buffer.from(word).toString("hex")];
+  for (let before = 0; before < 3; before++) {
+    // The characters that depend on the word alone, whatever bytes come before and after it.
+    const all = Buffer.from("\0".repeat(before) + word).toString("base64");
+    const own = all.slice(Math.ceil((before * 8) / 6), Math.floor(((before + Buffer.byteLength(word)) * 8) / 6));
+    forms.push(own, own.replaceAll("+", "-").replaceAll("/", "_"));
+  }
+  return forms.some((f) => f.length >= 5 && text.includes(f));
+}

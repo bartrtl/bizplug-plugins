@@ -67,7 +67,7 @@ if (!token) {
   const r = await bizplug.call("POST", "/v1/connect", { body: { fields } });
   if (r.status !== 200 || typeof r.json?.connection_token !== "string") stop(`  FAIL  connect: ${said(r)}\n\nGive the listing's connect fields as key=value (the adapter's README lists them).`);
   token = r.json.connection_token;
-  ok(`connect: "${r.json.label}". The token is ${token.length} characters: the connection itself, sealed. The adapter kept nothing.`);
+  ok(`connect: "${r.json.label}". The token is ${token.length} characters: the connection itself, sealed. The adapter kept no copy of it.`);
 }
 
 // ---------- what the adapter must refuse ----------

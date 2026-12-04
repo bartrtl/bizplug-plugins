@@ -3,14 +3,14 @@
  *
  * It keeps no connection, no quote and no booking: a connection travels sealed in its own token, a quote in its
  * signed offer, a hold or a request in its id (../kit). What it does remember is little, and sealed: Guesty's access
- * token for a connection (Guesty gives five a day), which booking a quote became, so one quote makes one, and that a
- * hold's payment was recorded, so it is recorded once. `createGuesty` builds a fetch-style handler; server.ts runs
- * it on node:http.
+ * token for a client id and secret (Guesty gives a client id five a day), which booking a quote became, so one quote
+ * makes one, and that a hold's payment was recorded, so it is recorded once. `createGuesty` builds a fetch-style
+ * handler; server.ts runs it on node:http.
  */
 import { createHash } from "node:crypto";
 import { AdapterError, b64u, bad, createKit, createStayApp, json, type AdapterModule, type Conn, type Env, type FetchLike, type Kv } from "../../kit/src/index.ts";
 import { loadConfig } from "./config.ts";
-import { GuestyClient, GuestyError, GuestyRateLimited, GuestyTokens, NotSent, requestToken, type Access, type GuestyDay, type GuestyListing, type TokenShelf } from "./guesty.ts";
+import { GuestyClient, GuestyError, GuestyRateLimited, GuestyTokens, NotSent, type Access, type Credentials, type GuestyDay, type GuestyListing, type TokenShelf } from "./guesty.ts";
 import { fromMinor } from "./money.ts";
 import { alternatives, bookingHost, bookingPage, calendarDays, DATE, dayNo, isoDay, isoSeconds, pickRatePlan, rulesOf, stayProblem, toUnit, UNIT_ID } from "./mapping.ts";
 
@@ -97,7 +97,7 @@ export function createGuesty(env: Env, deps: Deps = {}) {
   const cfg = loadConfig(env);
   const kit = createKit<Connection>(cfg, deps);
   const { now } = kit;
-  // Kept in memory, every restart would ask Guesty for a new token per connection, and it gives five a day.
+  // Kept in memory, every restart would ask Guesty for a new token per client id, and it gives five a day.
   if (!cfg.local && !kit.store.durable)
     throw new Error(
       "Guesty gives each client id five access tokens a day, so they must survive a restart: set STORE_URL=file:./data/adapters.db for one machine, or a redis:// or mongodb:// address for several (kit/README.md: The store)",
@@ -120,25 +120,31 @@ export function createGuesty(env: Env, deps: Deps = {}) {
   const keep = (key: string, value: unknown, ttlMs: number) => kit.secrets.set(key, JSON.stringify(value), ttlMs);
 
   /**
-   * Guesty's access tokens: one entry per connection, sealed for its own key, so a copy of the store opens nothing.
-   * Written when a business connects and at each renewal, by one instance at a time.
+   * Guesty's access tokens: one entry per client id and secret, whichever connection it was first asked for, since
+   * Guesty counts its five a day per client id. The entry's name is a keyed name of the credentials, the same on
+   * every instance, and its value is sealed for that name: a copy of the store opens nothing and says nothing about
+   * a client id or a secret. Written when Guesty gives a token, by one instance at a time.
    */
-  const tokenKey = (connectionId: string) => `token:${connectionId}`;
+  const tokenKey = (name: string) => `token:${name}`;
   const shelf: TokenShelf = {
-    async read(connectionId) {
-      const a = await kept<Access>(tokenKey(connectionId));
+    async read(name) {
+      const a = await kept<Access>(tokenKey(name));
       return a && typeof a.token === "string" && a.token && Number.isFinite(a.expiresAt) && Number.isFinite(a.at) ? a : null;
     },
-    write: (connectionId, access, ttlMs) => keep(tokenKey(connectionId), access, ttlMs),
-    claim: (connectionId, ms) => kit.store.add(`renewing:${connectionId}`, "1", ms),
-    release: (connectionId) => kit.store.delete(`renewing:${connectionId}`),
-    forget: (connectionId) => kit.store.delete(tokenKey(connectionId)),
+    write: (name, access, ttlMs) => keep(tokenKey(name), access, ttlMs),
+    claim: (name, ms) => kit.store.add(`renewing:${name}`, "1", ms),
+    release: (name) => kit.store.delete(`renewing:${name}`),
     // Asked of the store now, not from this process's memory of a minute ago: one of the day's five tokens is
-    // about to be spent, or was just written.
+    // about to be spent.
     removed: (connectionId) => kit.revoked(connectionId, { fresh: true }),
   };
   const tokens = new GuestyTokens({ tokenUrl: cfg.guestyTokenUrl, fetch: kit.fetch, now, shelf, name: cfg.name, ...(deps.sleep ? { sleep: deps.sleep } : {}) });
-  const clientOf = (conn: Connected) => new GuestyClient({ api: cfg.guestyApi, fetch: kit.fetch }, (refused) => tokens.token(conn, refused), conn.listingIds);
+  /** Whose access token a connection calls Guesty with: the one of its client id and secret. */
+  const credentialsOf = (conn: Connected): Credentials => ({ id: conn.id, name: kit.secrets.name(conn.clientId, conn.clientSecret), clientId: conn.clientId, clientSecret: conn.clientSecret });
+  const clientOf = (conn: Connected) => {
+    const credentials = credentialsOf(conn);
+    return new GuestyClient({ api: cfg.guestyApi, fetch: kit.fetch }, (refused) => tokens.token(credentials, refused), conn.listingIds);
+  };
 
   /** One at a time per hold in this process, so a doubled confirm confirms once without asking the store twice. */
   async function locked<T>(key: string, fn: () => Promise<T>): Promise<T> {
@@ -584,39 +590,36 @@ export function createGuesty(env: Env, deps: Deps = {}) {
     // here, before Guesty is asked for one of the day's five access tokens.
     const conn: Connected = { id: kit.tokens.newId(), clientId, clientSecret, listingIds, ...(bookingUrl ? { bookingUrl } : {}) };
     const connectionToken = kit.tokens.issue(conn);
-    let got: { token: string; expiresIn: number };
+    // Guesty's access token for this client id and secret: the one already kept for exactly these two, else one new
+    // one from Guesty, which says whether it takes them. It is kept at once, under the credentials' name: it is good
+    // whatever the check of the listings says next, so connecting again with a corrected list asks Guesty for none.
     try {
-      got = await requestToken(kit.fetch, cfg.guestyTokenUrl, clientId, clientSecret);
+      await tokens.token(credentialsOf(conn));
     } catch (e) {
-      if (e instanceof GuestyError) throw bad("Guesty refused this client id and secret.");
+      if (e instanceof AdapterError && e.code === "unauthorized") throw bad("Guesty refused this client id and secret.");
       throw e;
     }
-    const access: Access = { token: got.token, expiresAt: now() + got.expiresIn * 1000, at: now() };
-    // The account is checked with the token Guesty just gave, held in this process only: nothing is written for a
-    // connection that is refused.
-    tokens.hold(conn.id, access);
     let list: GuestyListing[];
     try {
       list = sorted(await clientOf(conn).listings());
-      const missing = listingIds.filter((x) => !list.some((l) => l._id === x));
-      // A few are named: the message stays within what stay/1 allows however many are missing.
-      if (missing.length) throw bad(`Guesty has no active listing ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ` and ${missing.length - 5} more` : ""} on this account.`);
-      if (!list.length) throw bad("This Guesty account has no active listings.");
     } catch (e) {
-      tokens.drop(conn.id);
       throw unknownFrom(e);
     }
-    // Guesty's access token is what is kept: sealed, under the new connection's id, for every instance to use.
-    await tokens.keep(conn.id, access);
+    const missing = listingIds.filter((x) => !list.some((l) => l._id === x));
+    // A few are named: the message stays within what stay/1 allows however many are missing.
+    if (missing.length) throw bad(`Guesty has no active listing ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ` and ${missing.length - 5} more` : ""} on this account.`);
+    if (!list.length) throw bad("This Guesty account has no active listings.");
     remember(listingsCache, conn.id, { at: now(), list }, MAX_CACHED);
     return json(200, { connection_token: connectionToken, label: labelOf(list.length) });
   }
 
-  /** After DELETE /v1/connect: the token opens nothing any more, and what was kept for it goes. */
+  /**
+   * After DELETE /v1/connect: the connection's token opens nothing any more, on any instance (the kit wrote that).
+   * Guesty's access token is left to end by itself, sealed, within its 24 hours: it belongs to the client id, whose
+   * other connections use it, and no call can reach it without that client id and its secret.
+   */
   async function disconnected(conn: Connected) {
     listingsCache.delete(conn.id);
-    // Sealed, and gone by itself when it ends: a store that cannot delete it now does not undo the disconnect.
-    await tokens.forget(conn.id).catch(() => console.error(`${cfg.name}: a disconnected connection's access token could not be deleted from the store`));
   }
 
   // ---------- stay/1 ----------
@@ -635,7 +638,7 @@ export function createGuesty(env: Env, deps: Deps = {}) {
     ...(deps.deadlines ? { deadlines: deps.deadlines } : {}),
   });
   // Only on localhost: anywhere else the adapter did not start.
-  const notes = kit.store.durable ? [] : ["no STORE_URL: Guesty's access tokens are kept in memory, and every restart asks Guesty for a new one per connection (it gives five a day)"];
+  const notes = kit.store.durable ? [] : ["no STORE_URL: Guesty's access tokens are kept in memory, and every restart asks Guesty for a new one per client id (it gives five a day); set STORE_URL=file:./.dev/guesty.db to keep them across restarts"];
   return { handle, cfg, kit, notes };
 }
 

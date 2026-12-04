@@ -1,16 +1,22 @@
 /**
- * Guesty's access tokens. Guesty gives a client id five a day, so a connection's token is asked for once, kept
- * sealed in the store, used by every instance that shares the store, and renewed by one of them at a time.
+ * Guesty's access tokens. Guesty gives a client id five a day, so a token belongs to the client id and secret it was
+ * given for: it is asked for once, kept sealed in the store under a name only this deployment can make, used by
+ * every connection made with those credentials on every instance that shares the store, and renewed by one of them
+ * at a time.
  */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { auth, CLIENT_ID, CLIENT_SECRET, fakeGuesty, logged, makeApp, secrets, tapped, UNIT } from "./helpers.ts";
+import type { Kv } from "../../kit/src/index.ts";
+import { auth, CLIENT, CLIENT_ID, CLIENT_SECRET, fakeGuesty, gate, logged, makeApp, secrets, shows, tapped, UNIT } from "./helpers.ts";
 
 const CAL = `/v1/calendar?unit=${UNIT}&from=2027-03-01&to=2027-03-02`;
 const DAY = 86_400_000;
 const unauthorized = () => new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
-/** The connection id, as the store names the connection's token. */
-const idOf = (app: ReturnType<typeof makeApp>) => app.watched.keys().find((k) => k.startsWith("token:"))!.slice("token:".length);
+/** The name the store keeps the one token under. */
+const nameOf = (app: ReturnType<typeof makeApp>) => app.watched.keys().find((k) => k.startsWith("token:"))!.slice("token:".length);
+/** How often Guesty's token service was asked, whatever it answered. */
+const asked = (guesty: ReturnType<typeof fakeGuesty>) => guesty.to("/oauth2/token").length;
 
 test("token: one Guesty token for many calls, coalesced, renewed 5 minutes early, one retry on a token 401", async () => {
   let reject401 = 0;
@@ -45,27 +51,39 @@ test("token: one Guesty token for many calls, coalesced, renewed 5 minutes early
   assert.deepEqual(a.watched.kinds(), ["token"]);
 });
 
-test("token: kept sealed under the connection's own name, and opened only by this deployment", async () => {
+test("token: kept sealed, under a name of the client id and secret that only this deployment can make", async () => {
   const guesty = fakeGuesty();
   const deployment = secrets();
   const a = makeApp(guesty, deployment);
   const t = await a.connect();
   const keys = a.watched.keys();
   assert.equal(keys.length, 1);
-  assert.match(keys[0], /^token:[A-Za-z0-9_-]{16}$/);
-  // Neither the token's text nor anything of the connection can be read in what is stored.
+  assert.match(keys[0], /^token:[A-Za-z0-9_-]{22}$/);
+  // The name stands for the credentials, and is the same on every instance of the deployment.
+  const name = a.kit.secrets.name(CLIENT_ID, CLIENT_SECRET);
+  assert.equal(keys[0], `token:${name}`);
+  assert.equal(makeApp(guesty, deployment).kit.secrets.name(CLIENT_ID, CLIENT_SECRET), name);
+  // Without the deployment's secret key it cannot be made: another deployment's is another name, and it is no plain
+  // hash of the two, so a copy of the store cannot be used to test a guessed secret.
+  assert.notEqual(makeApp(guesty).kit.secrets.name(CLIENT_ID, CLIENT_SECRET), name);
+  for (const guess of [CLIENT_ID + CLIENT_SECRET, `${CLIENT_ID}:${CLIENT_SECRET}`, `${CLIENT_ID}\n${CLIENT_SECRET}`, `${CLIENT_ID.length}:${CLIENT_ID}${CLIENT_SECRET.length}:${CLIENT_SECRET}`]) {
+    for (const algorithm of ["sha256", "sha1", "md5"]) assert.ok(!createHash(algorithm).update(guess).digest("base64url").startsWith(name.slice(0, 16)), `${algorithm} ${guess}`);
+  }
+  // Neither the client id, the secret nor Guesty's token can be read in what is stored: not as text, not in base64
+  // or hex, not in the key and not in the value's own bytes.
+  const stored = a.watched.text();
   const value = a.watched.kept.get(`guesty:${keys[0]}`)!;
   const bytes = Buffer.from(value, "base64url").toString("latin1");
-  for (const text of ["tok-1", "expiresAt", CLIENT_ID, CLIENT_SECRET, t]) assert.ok(!value.includes(text) && !bytes.includes(text) && !a.watched.text().includes(text), text);
+  for (const text of ["tok-1", "expiresAt", CLIENT_ID, CLIENT_SECRET, t]) assert.ok(!shows(stored, text) && !bytes.includes(text), text);
   // This deployment's key opens it.
   assert.equal(JSON.parse((await a.kit.secrets.get(keys[0]))!).token, "tok-1");
   // Another deployment's does not, on the very same store.
   const stranger = makeApp(guesty, {}, undefined, { store: a.store, now: a.clock });
   assert.equal(await stranger.kit.secrets.get(keys[0]), null);
-  // Nor does it open under another name: a token copied to another connection's entry is nothing there.
-  await a.store.set("guesty:token:another-connection", value);
-  assert.equal(await a.kit.secrets.get("token:another-connection"), null);
-  await a.store.delete("guesty:token:another-connection");
+  // Nor does it open under another name: a token copied to another client id's entry is nothing there.
+  await a.store.set("guesty:token:another-client-id", value);
+  assert.equal(await a.kit.secrets.get("token:another-client-id"), null);
+  await a.store.delete("guesty:token:another-client-id");
   // It ends with the token: a day on, the store answers nothing for it.
   a.advance(DAY + 1);
   assert.deepEqual(await a.watched.live(), []);
@@ -91,31 +109,68 @@ test("token: a second instance on the same store uses the token the first one go
   assert.deepEqual(alone.watched.kinds(), ["token"]);
 });
 
-test("token: each connection has its own, also two connections of one Guesty account", async () => {
+test("token: one for a client id and secret, however often a business connects with them, on whichever instance", async () => {
   const guesty = fakeGuesty();
-  const a = makeApp(guesty);
+  const deployment = secrets();
+  const a = makeApp(guesty, deployment);
+  const b = makeApp(guesty, deployment, undefined, { store: a.store, now: a.clock });
   const first = await a.connect();
-  const second = await a.connect();
-  assert.notEqual(first, second);
-  assert.equal(guesty.tokenCount(), 2, "connecting an account again costs one of its five tokens of the day");
-  assert.deepEqual(a.watched.kinds(), ["token", "token"]);
-  // Disconnecting one leaves the other's alone.
-  await a.call("DELETE", "/v1/connect", undefined, auth(first));
-  assert.deepEqual(a.watched.kinds(), ["revoked", "token"]);
-  assert.equal((await a.call("GET", CAL, undefined, auth(second))).status, 200);
-  assert.equal(guesty.tokenCount(), 2);
+  const second = await a.connect({ listing_ids: UNIT });
+  const third = await b.connect({ booking_url: "https://book.azul.example/stay" });
+  assert.equal(new Set([first, second, third]).size, 3, "three connections");
+  assert.equal(asked(guesty), 1, "Guesty was asked for one token");
+  assert.deepEqual(a.watched.kinds(), ["token"]);
+  for (const [app, t] of [[b, first], [a, second], [a, third], [b, third]] as const) assert.equal((await app.call("GET", CAL, undefined, auth(t))).status, 200);
+  assert.ok(guesty.to("/v1/").every((c) => c.token === "tok-1"));
+  // A day's worth of connecting again (a developer trying things out) costs nothing more.
+  for (let i = 0; i < 10; i++) await (i % 2 ? a : b).connect();
+  assert.equal(asked(guesty), 1);
+  assert.deepEqual(a.watched.kinds(), ["token"]);
 });
 
-test("token: when it ends, the instances that share the store get one new token between them", async () => {
+test("token: what is kept is for the very client id and secret it was given for: with another secret Guesty is asked, and its token is another entry", async () => {
+  const NEW_SECRET = "guesty-client-secret-2";
+  const guesty = fakeGuesty({ clients: { [CLIENT_ID]: [CLIENT_SECRET, NEW_SECRET], "guesty-client-id-2": CLIENT_SECRET } });
+  const a = makeApp(guesty);
+  const t = await a.connect();
+  // A secret Guesty does not take. Knowing the client id is not enough to be given the kept token: Guesty decides.
+  const wrong = await a.call("POST", "/v1/connect", { fields: { client_id: CLIENT_ID, client_secret: "not-the-secret" } });
+  assert.equal(wrong.status, 400);
+  assert.match(wrong.json.error.message, /Guesty refused this client id and secret/);
+  assert.equal(asked(guesty), 2, "Guesty was asked");
+  assert.equal(new URLSearchParams(guesty.to("/oauth2/token")[1].body as string).get("client_secret"), "not-the-secret");
+  assert.deepEqual(a.watched.kinds(), ["token"], "and nothing was kept for it");
+  // A second secret Guesty does take (the business made a new one): Guesty is asked, and the token has its own entry.
+  const renewed = await a.connect({ client_secret: NEW_SECRET });
+  assert.equal(asked(guesty), 3);
+  assert.equal(guesty.tokenCount(), 2);
+  // So has another client id with the very same secret.
+  const other = await a.connect({ client_id: "guesty-client-id-2" });
+  assert.equal(guesty.tokenCount(), 3);
+  assert.deepEqual(a.watched.kinds(), ["token", "token", "token"]);
+  assert.equal(new Set(a.watched.keys()).size, 3);
+  // Each connection calls Guesty with the token of its own credentials.
+  for (const [connection, token] of [[t, "tok-1"], [renewed, "tok-2"], [other, "tok-3"], [t, "tok-1"]] as const) {
+    assert.equal((await a.call("GET", CAL, undefined, auth(connection))).status, 200);
+    assert.equal(guesty.calls.at(-1)!.token, token);
+  }
+  assert.equal(guesty.tokenCount(), 3);
+  // Nothing in the store says which client id or secret an entry is for.
+  for (const text of [CLIENT_ID, CLIENT_SECRET, NEW_SECRET, "guesty-client-id-2", "not-the-secret", "tok-1", "tok-2", "tok-3"]) assert.ok(!shows(a.watched.text(), text), text);
+});
+
+test("token: when it ends, the instances and connections that share it get one new token between them", async () => {
   const guesty = fakeGuesty();
   const deployment = secrets();
   const a = makeApp(guesty, deployment);
   const b = makeApp(guesty, deployment, undefined, { store: a.store, now: a.clock });
   const t = await a.connect();
+  const u = await b.connect();
   await b.call("GET", CAL, undefined, auth(t));
   a.advance(DAY - 4 * 60_000);
-  // Both at the same moment, twice each. One asks Guesty; the other waits a quarter of a second and reads the store.
-  const answers = await Promise.all([a.call("GET", CAL, undefined, auth(t)), b.call("GET", CAL, undefined, auth(t)), a.call("GET", CAL, undefined, auth(t)), b.call("GET", CAL, undefined, auth(t))]);
+  // Both instances at the same moment, for both connections. One asks Guesty; the other waits a quarter of a second
+  // and reads the store.
+  const answers = await Promise.all([a.call("GET", CAL, undefined, auth(t)), b.call("GET", CAL, undefined, auth(u)), a.call("GET", CAL, undefined, auth(u)), b.call("GET", CAL, undefined, auth(t))]);
   assert.deepEqual(answers.map((r) => r.status), [200, 200, 200, 200]);
   assert.equal(guesty.tokenCount(), 2);
   assert.ok(guesty.to("/calendar/").slice(-4).every((c) => c.token === "tok-2"));
@@ -130,7 +185,7 @@ test("token: one that another instance already replaced is not replaced again", 
   const b = makeApp(guesty, deployment, undefined, { store: a.store, now: a.clock });
   const t = await a.connect();
   await b.call("GET", CAL, undefined, auth(t));
-  // Guesty stops taking tok-1 (the business made new keys, say). The first instance to notice replaces it.
+  // Guesty stops taking tok-1. The first instance to notice replaces it.
   a.advance(11 * 60_000);
   refuse = "tok-1";
   assert.equal((await a.call("GET", CAL, undefined, auth(t))).status, 200);
@@ -141,6 +196,43 @@ test("token: one that another instance already replaced is not replaced again", 
   assert.equal(guesty.calls.at(-1)!.token, "tok-2");
 });
 
+test("token: a refused one is replaced once in ten minutes for a client id, not once for each of its connections", async () => {
+  const refused = new Set<string>();
+  const guesty = fakeGuesty({ on: (c) => (c.token && refused.has(c.token) ? unauthorized() : undefined) });
+  const deployment = secrets();
+  const a = makeApp(guesty, deployment);
+  const b = makeApp(guesty, deployment, undefined, { store: a.store, now: a.clock });
+  const one = await a.connect();
+  const two = await b.connect();
+  assert.equal(guesty.tokenCount(), 1);
+  a.advance(11 * 60_000);
+  // Guesty stops taking the token. The first connection to notice has it replaced,
+  refused.add("tok-1");
+  assert.equal((await a.call("GET", CAL, undefined, auth(one))).status, 200);
+  assert.equal(guesty.tokenCount(), 2);
+  // and the other connection, on the other instance, finds the new one.
+  assert.equal((await b.call("GET", CAL, undefined, auth(two))).status, 200);
+  assert.equal(guesty.tokenCount(), 2);
+  // Guesty refuses the new one too. Neither connection gets another within ten minutes, on either instance,
+  refused.add("tok-2");
+  for (const [app, t] of [[a, one], [b, two], [a, two], [b, one]] as const) {
+    const r = await app.call("GET", CAL, undefined, auth(t));
+    assert.equal(r.status, 401);
+    assert.match(r.json.error.message, /Guesty refused the saved access; reconnect the Guesty account/);
+  }
+  // and connecting again does not get one either.
+  const again = await a.call("POST", "/v1/connect", { fields: CLIENT });
+  assert.equal(again.status, 401);
+  assert.match(again.json.error.message, /Guesty refused the saved access/);
+  assert.equal(guesty.tokenCount(), 2, "one forced renewal, not one each");
+  assert.equal(asked(guesty), 2);
+  // Ten minutes after the last one, one more, for both.
+  a.advance(10 * 60_000);
+  assert.equal((await b.call("GET", CAL, undefined, auth(two))).status, 200);
+  assert.equal((await a.call("GET", CAL, undefined, auth(one))).status, 200);
+  assert.equal(guesty.tokenCount(), 3);
+});
+
 test("token: while another instance renews, a call waits five seconds at most, then says try again; a claim nobody finished ends by itself", async () => {
   const guesty = fakeGuesty();
   let waits = 0;
@@ -148,7 +240,7 @@ test("token: while another instance renews, a call waits five seconds at most, t
   const t = await a.connect();
   a.advance(DAY - 4 * 60_000);
   // Another instance took the claim and stopped before it saved anything.
-  assert.equal(await a.store.add(`guesty:renewing:${idOf(a)}`, "1", 15_000), true);
+  assert.equal(await a.store.add(`guesty:renewing:${nameOf(a)}`, "1", 15_000), true);
   const r = await a.call("GET", CAL, undefined, auth(t));
   assert.equal(r.status, 503);
   assert.match(r.json.error.message, /Guesty's access for this connection is being renewed; try again shortly/);
@@ -161,26 +253,76 @@ test("token: while another instance renews, a call waits five seconds at most, t
   assert.equal(guesty.tokenCount(), 2);
 });
 
-test("token: none is asked for a connection that was disconnected on another instance", async () => {
+test("token: disconnecting one of two connections leaves the other working on the same token; the one that ended can ask Guesty for none", async () => {
   const guesty = fakeGuesty();
   const deployment = secrets();
   const a = makeApp(guesty, deployment);
   const b = makeApp(guesty, deployment, undefined, { store: a.store, now: a.clock });
-  const t = await a.connect();
-  // The second instance sees the connection work, on a call that never reaches Guesty: it holds no token yet.
-  assert.equal((await b.call("GET", "/v1/calendar?unit=x&from=bad&to=bad", undefined, auth(t))).status, 400);
-  await a.call("DELETE", "/v1/connect", undefined, auth(t));
-  // For a minute it still takes the token for live. It needs Guesty's access token now, finds none, and looks
-  // at the store before it would spend one.
+  const gone = await a.connect();
+  const stays = await a.connect();
+  // Half a minute before the token must be renewed, the second instance sees both connections work.
+  a.advance(DAY - 5 * 60_000 - 30_000);
+  for (const t of [gone, stays]) assert.equal((await b.call("GET", CAL, undefined, auth(t))).status, 200);
+  assert.deepEqual((await a.call("DELETE", "/v1/connect", undefined, auth(gone))).json, { ok: true });
+  // The token is not taken away with the connection: it is the client id's.
+  assert.deepEqual(a.watched.kinds(), ["revoked", "token"]);
+  assert.equal((await a.call("GET", CAL, undefined, auth(stays))).status, 200);
+  assert.equal((await a.call("GET", CAL, undefined, auth(gone))).status, 401);
+  assert.equal(guesty.tokenCount(), 1);
+  // Now the token must be renewed. The second instance still takes the ended connection for live (it saw it work
+  // less than a minute ago), but it asks the store before it would spend one of the day's five: Guesty hears nothing.
+  a.advance(31_000);
   const before = guesty.calls.length;
-  const r = await b.call("GET", CAL, undefined, auth(t));
+  const r = await b.call("GET", CAL, undefined, auth(gone));
   assert.equal(r.status, 401);
   assert.match(r.json.error.message, /This connection was removed/);
   assert.equal(guesty.calls.length, before, "Guesty was asked nothing");
-  assert.equal(guesty.tokenCount(), 1);
-  // Having looked, it knows: the next call is refused as any revoked token is.
-  assert.match((await b.call("GET", CAL, undefined, auth(t))).json.error.message, /Unknown or revoked connection token/);
-  assert.deepEqual(a.watched.kinds(), ["revoked"]);
+  // The connection that stays gets the new token, once, for both instances.
+  assert.equal((await b.call("GET", CAL, undefined, auth(stays))).status, 200);
+  assert.equal((await a.call("GET", CAL, undefined, auth(stays))).status, 200);
+  assert.equal(guesty.tokenCount(), 2);
+  // Having looked, the second instance knows: the ended connection is refused as any revoked token is.
+  assert.match((await b.call("GET", CAL, undefined, auth(gone))).json.error.message, /Unknown or revoked connection token/);
+  assert.equal(guesty.tokenCount(), 2);
+});
+
+test("token: a connection that waits on a renewal begun for one that has ended is not refused with it", async () => {
+  const guesty = fakeGuesty();
+  const deployment = secrets();
+  const a = makeApp(guesty, deployment);
+  const door = gate();
+  let hold = false;
+  // The second instance's store, with one look at whether a connection has ended held until the test lets it go.
+  const slow: Kv = {
+    ...a.store,
+    get: async (key) => {
+      if (hold && key.includes(":revoked:")) {
+        hold = false;
+        await door.wait();
+      }
+      return a.store.get(key);
+    },
+  };
+  const b = makeApp(guesty, deployment, undefined, { store: slow, now: a.clock });
+  const gone = await a.connect();
+  const stays = await a.connect();
+  a.advance(DAY - 5 * 60_000 - 30_000);
+  for (const t of [gone, stays]) assert.equal((await b.call("GET", CAL, undefined, auth(t))).status, 200);
+  await a.call("DELETE", "/v1/connect", undefined, auth(gone));
+  a.advance(31_000);
+  // The ended connection's call begins the renewal and is held at its look at the store.
+  hold = true;
+  const first = b.call("GET", CAL, undefined, auth(gone));
+  await door.reached;
+  // The live connection's call arrives meanwhile, and waits on the renewal under way for its client id.
+  const second = b.call("GET", CAL, undefined, auth(stays));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  door.open();
+  assert.equal((await first).status, 401);
+  // That renewal ends without a token, for a reason that is the other connection's alone: this one asks for itself.
+  assert.equal((await second).status, 200);
+  assert.equal(guesty.tokenCount(), 2);
+  assert.equal(guesty.calls.at(-1)!.token, "tok-2");
 });
 
 test("token: a refused one is not replaced for a connection that was disconnected meanwhile", async () => {
@@ -198,10 +340,10 @@ test("token: a refused one is not replaced for a connection that was disconnecte
   assert.equal(r.status, 401);
   assert.match(r.json.error.message, /This connection was removed/);
   assert.equal(guesty.tokenCount(), 1);
-  assert.deepEqual(a.watched.kinds(), ["revoked"]);
+  assert.deepEqual(a.watched.kinds(), ["revoked", "token"]);
 });
 
-test("token: a disconnect that arrives while Guesty answers a renewal leaves nothing of the connection but that it ended", async () => {
+test("token: a disconnect that arrives while Guesty answers a renewal refuses that call, and the new token stays for the client id's other connections", async () => {
   let during: (() => Promise<void>) | null = null;
   const guesty = fakeGuesty({
     on: async (c) => {
@@ -217,14 +359,19 @@ test("token: a disconnect that arrives while Guesty answers a renewal leaves not
   const a = makeApp(guesty, deployment);
   const b = makeApp(guesty, deployment, undefined, { store: a.store, now: a.clock });
   const t = await a.connect();
+  const other = await a.connect();
   a.advance(DAY - 4 * 60_000);
   during = async () => assert.deepEqual((await b.call("DELETE", "/v1/connect", undefined, auth(t))).json, { ok: true });
   const r = await a.call("GET", CAL, undefined, auth(t));
   assert.equal(r.status, 401);
   assert.match(r.json.error.message, /This connection was removed/);
   assert.equal(guesty.tokenCount(), 2, "Guesty had already given the token");
-  // The new token was written and then taken away again: no entry of the connection is left, and no claim.
-  assert.deepEqual(a.watched.kinds(), ["revoked"]);
+  // It was kept, and no claim is left: the other connection uses it on both instances, and Guesty is not asked again.
+  assert.deepEqual(a.watched.kinds(), ["revoked", "token"]);
+  assert.equal((await a.call("GET", CAL, undefined, auth(other))).status, 200);
+  assert.equal((await b.call("GET", CAL, undefined, auth(other))).status, 200);
+  assert.ok(guesty.to("/calendar/").slice(-2).every((c) => c.token === "tok-2"));
+  assert.equal(guesty.tokenCount(), 2);
   assert.equal((await a.call("GET", CAL, undefined, auth(t))).status, 401);
 });
 
@@ -259,7 +406,7 @@ test("token: a renewed one that cannot be written is still used; the write is tr
   assert.equal(guesty.tokenCount(), 4);
 });
 
-test("token: when the store cannot be read, Guesty is asked for nothing and the call answers 503", async () => {
+test("token: when the store cannot be read, Guesty is asked for nothing: a call answers 503, and so does connecting", async () => {
   const guesty = fakeGuesty();
   const deployment = secrets();
   const a = makeApp(guesty, deployment);
@@ -276,8 +423,15 @@ test("token: when the store cannot be read, Guesty is asked for nothing and the 
   // A new token asked for without the store would spend the day's five unseen.
   assert.equal(guesty.calls.length, before);
   assert.deepEqual(lines, ["bizplug-guesty: the store failed while Guesty's access token was looked up Error"]);
+  // Connecting looks for the kept token first, so it stops there too, before Guesty is asked for one.
+  const connecting = await logged(() => b.call("POST", "/v1/connect", { fields: CLIENT }));
+  assert.equal(connecting.result.status, 503);
+  assert.equal(connecting.result.json.error.message, "The adapter could not answer.");
+  assert.deepEqual(connecting.lines, ["bizplug-guesty: the store failed while Guesty's access token was looked up Error"]);
+  assert.equal(guesty.calls.length, before);
   down = false;
   assert.equal((await b.call("GET", CAL, undefined, auth(t))).status, 200);
+  assert.equal((await b.call("POST", "/v1/connect", { fields: CLIENT })).status, 200);
   assert.equal(guesty.tokenCount(), 1);
 });
 
@@ -325,23 +479,30 @@ test("token: an answer of Guesty's token service that cannot be read is a 503, a
   const r = await silent.call("POST", "/v1/connect", { fields: { client_id: CLIENT_ID, client_secret: CLIENT_SECRET } });
   assert.equal(r.status, 503);
   assert.equal(r.json.error.message, "Guesty did not answer.");
+  assert.deepEqual(silent.watched.keys(), []);
 });
 
-test("token: a disconnect holds although the stored token cannot be deleted", async () => {
+test("token: a disconnect writes that the connection ended and nothing else; Guesty's token is left to end by itself", async () => {
   const guesty = fakeGuesty();
   const deployment = secrets();
   const a = makeApp(guesty, deployment);
   const t = await a.connect();
-  const flaky = tapped(a.store, (op, key) => {
-    if (op === "delete" && key.includes(":token:")) throw new Error("store down");
-  });
-  const b = makeApp(guesty, deployment, undefined, { store: flaky, now: a.clock });
-  const { result, lines } = await logged(() => b.call("DELETE", "/v1/connect", undefined, auth(t)));
-  assert.deepEqual(result.json, { ok: true });
-  assert.deepEqual(lines, ["bizplug-guesty: a disconnected connection's access token could not be deleted from the store"]);
+  /** What the second instance does to the store, without the used request signatures. */
+  const done: string[] = [];
+  const b = makeApp(guesty, deployment, undefined, { store: tapped(a.store, (op, key) => void (key.includes(":jti:") || done.push(`${op} ${key.replace(/^guesty:/, "").replace(/:.*/, "")}`))), now: a.clock });
+  assert.deepEqual((await b.call("DELETE", "/v1/connect", undefined, auth(t))).json, { ok: true });
+  assert.deepEqual(done, ["get revoked", "set revoked"]);
   assert.equal((await b.call("GET", CAL, undefined, auth(t))).status, 401);
+  // The instance that made the connection a moment ago asks the store again within a minute.
+  a.advance(61_000);
   assert.equal((await a.call("GET", CAL, undefined, auth(t))).status, 401);
-  // What is left is sealed, and gone by itself when the token ends.
+  // What is left of Guesty's token is sealed, opens for nobody without the client id and its secret, and is gone
+  // by itself when the token ends. That the connection ended stays.
+  assert.deepEqual(a.watched.kinds(), ["revoked", "token"]);
+  assert.ok(!shows(a.watched.text(), "tok-1") && !shows(a.watched.text(), CLIENT_SECRET) && !shows(a.watched.text(), CLIENT_ID));
   a.advance(DAY + 1);
-  assert.deepEqual(await a.watched.live(), [`revoked:${idOf(a)}`]);
+  assert.deepEqual((await a.watched.live()).map((k) => k.replace(/:.*/, "")), ["revoked"]);
+  // Connecting again a day later asks Guesty for a new one, as any first connect does.
+  await a.connect();
+  assert.equal(guesty.tokenCount(), 2);
 });
